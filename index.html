@@ -371,7 +371,7 @@ const CATS=['Food & drink','Outdoors','Arts & culture','At home','Adventure','Da
 // identity = SHA-256 of the signed-in email; the real addresses live only in the Firebase console
 const PARTNERS={A:{name:'Mr. Soccerboy',emailHash:'9ed83fa4276eb047b246d4ad094cf8daf2bef8187f2c97e98a67c8294c30f929'},B:{name:'Ms. Chairgirl',emailHash:'e8f60b7542c1a41a288c21f2d65ac96ef6c299fa71f1fa8bbce7859cc2e93cd9'}};
 let db=null;
-const S={ready:false,cfgOk:false,authKnown:false,user:null,settings:null,places:{},ideas:[],dates:[],photos:[],colls:[],
+const S={ready:false,cfgOk:false,authKnown:false,user:null,settings:null,lost:null,places:{},ideas:[],dates:[],photos:[],colls:[],
   me:localStorage.getItem('dj_me')||null,
   tab:'ideas',view:'days',finding:false,feed:10,wall:90,ideaFilter:'all',ver:null,backup:null};
 const TITLE_MAX=80;                 // ~3 wrapped lines in a sheet head at 390px
@@ -811,25 +811,37 @@ function boot(){
   try{db.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(e){}
   firebase.auth().onAuthStateChanged(async u=>{S.authKnown=true;S.user=u;if(u){await applyIdentity(u);subscribe()}render()});
 }
+// A listener that errors is finished: it never reports again. If that comes before its first
+// answer, what it feeds would sit there empty, as if nothing had ever been saved (and offer to
+// import the starter list), so the app says it couldn't load. After that, what's on screen stands.
+function listen(ref,take){
+  let had=false;
+  ref.onSnapshot(q=>{had=true;take(q);render()},e=>{
+    console.error(e);
+    if(had)return toast('Database error — check your Firestore rules',4000);
+    S.lost=errCode(e);render();
+  });
+}
 let subbed=false;
 function subscribe(){
   if(subbed)return;subbed=true;
-  db.collection('meta').doc('settings').onSnapshot(d=>{S.settings=d.exists?d.data():{};S.ready=true;render()},
-    e=>{console.error(e);S.ready=true;render();toast('Database error — check your Firestore rules',4000)});
+  listen(db.collection('meta').doc('settings'),d=>{S.settings=d.exists?d.data():{};S.ready=true});
   db.collection('meta').doc('places').onSnapshot(d=>{S.places=d.exists?d.data():{};render()},e=>console.error(e));
-  db.collection('ideas').onSnapshot(q=>{S.ideas=q.docs.map(d=>({id:d.id,...d.data()}));S.ideas.sort((a,b)=>(b.created||0)-(a.created||0));render()});
-  db.collection('dates').onSnapshot(q=>{S.dates=q.docs.map(d=>({id:d.id,...d.data()}));S.dates.sort((a,b)=>(b.day||'').localeCompare(a.day||'')||(b.created||0)-(a.created||0));render()});
-  db.collection('collections').onSnapshot(q=>{S.colls=q.docs.map(d=>({id:d.id,...d.data()}));S.colls.sort((a,b)=>(b.created||0)-(a.created||0));render()});
-  db.collection('photos').onSnapshot(q=>{S.photos=q.docs.map(d=>({id:d.id,...d.data()}));S.photos.sort((a,b)=>(a.created||0)-(b.created||0));refreshPhotoGrid();render()});
+  listen(db.collection('ideas'),q=>{S.ideas=q.docs.map(d=>({id:d.id,...d.data()}));S.ideas.sort((a,b)=>(b.created||0)-(a.created||0))});
+  listen(db.collection('dates'),q=>{S.dates=q.docs.map(d=>({id:d.id,...d.data()}));S.dates.sort((a,b)=>(b.day||'').localeCompare(a.day||'')||(b.created||0)-(a.created||0))});
+  listen(db.collection('collections'),q=>{S.colls=q.docs.map(d=>({id:d.id,...d.data()}));S.colls.sort((a,b)=>(b.created||0)-(a.created||0))});
+  listen(db.collection('photos'),q=>{S.photos=q.docs.map(d=>({id:d.id,...d.data()}));S.photos.sort((a,b)=>(a.created||0)-(b.created||0));refreshPhotoGrid()});
 }
 
 // ══════════ main render ══════════
 const JUL='<div class="jul" role="img" aria-label="July 19">JUL<b>19</b></div>';
 const waiting=()=>`<div class="hello">${JUL}<h1>ConsoliDated</h1><p class="q">Loading…</p></div>`;
+const lostScreen=()=>`<div class="hello">${JUL}<h1>ConsoliDated</h1><p>Couldn’t load your dates (${esc(S.lost)})</p>
+ <button class="btn" onclick="location.reload()">Try again</button><button class="btn ghost" onclick="signOut()">Sign out</button></div>`;
 let lastScreen=null,lastPlace='';
 function render(){
   const app=$('app'),bar=$('bar');
-  const screen=!S.cfgOk?'cfg':!S.authKnown?'wait':!S.user?'login':!S.ready?'load':!S.settings?'setup':!S.me?'who':'main';
+  const screen=!S.cfgOk?'cfg':!S.authKnown?'wait':!S.user?'login':S.lost?'lost':!S.ready?'load':!S.me?'who':'main';
   const fo=document.activeElement;
   // don't clobber typing during same-screen refreshes — but never block a screen change
   if(screen===lastScreen&&fo&&app.contains(fo)&&/INPUT|TEXTAREA|SELECT/.test(fo.tagName))return;
@@ -839,6 +851,7 @@ function render(){
   if(!S.cfgOk)put(app,configHelp());
   else if(!S.authKnown)put(app,waiting());
   else if(!S.user)put(app,loginScreen());
+  else if(S.lost)put(app,lostScreen());
   else if(!S.ready)put(app,waiting());
   else if(!S.me)put(app,whoAmI());
   else{
