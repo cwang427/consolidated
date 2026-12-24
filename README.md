@@ -1,6 +1,6 @@
 # ConsoliDated
 
-A private little web app for two: a shared date-idea list, a journal of dates that happened (with each partner's own reflections and photos from the day), a calendar/album view of your history, and maps that always show both home bases — including your route across the city on multi-stop days.
+A private little web app for two: a shared date-idea list, a journal of dates that happened (with each partner's own reflections and photos from the day), your history as days, a year, a wall of photos, or a map — with both home bases always on it, and your route across the city on multi-stop days.
 
 Runs free on **GitHub Pages** (hosting) + **Firebase Firestore** (database, Spark plan — no credit card). Photos are compressed in the browser and stored right in Firestore, so there's no separate photo-storage service to pay for.
 
@@ -50,13 +50,15 @@ The app walks you through it: sign in with your own login (once per device — i
 ## How it works / good to know
 - **Ideas** each have a category, an optional location, and a private-ish notes box per partner (you write in yours; you can read each other's).
 - **Lists** — start a line with `-` and it becomes a bullet. In an idea's **details** those bullets are tickable: a watchlist, recipes to try, games to play. Tick one and it drops into a collapsed *Done* list with the date, so the live list stays short and nothing gets lost. Bullets in notes and reflections are just bullets.
-- **Ticking off ideas:** "We did this" on an idea marks it done; it moves to the ✓ Done list at the bottom of the Ideas tab, which keeps every idea you've done with how many times. "We did it again" adds another time without adding another card.
+- **Ticking off ideas:** "We did this" on an idea marks it done; it moves to Done at the bottom of Ideas, which keeps every idea you've done with how many times. "We did it again" adds another time without adding another line.
+- **Can't decide?** "Pick one for us", beside Someday, picks an undated idea at random from the category you're looking at.
 - **Logging a date** happens from the Journal (the + button), for today or any past day. Add every stop of a long day out — with 2+ stops the map draws the route. Photos and reflections are added on the memory's page after saving.
-- **Photos** are resized to ~1600px JPEG on your phone before upload, so each is roughly 200–500 KB. The free 1 GB Firestore tier holds ~3,000 photos. They're "screen quality," not print-res originals — keep the originals in your camera roll.
-- **Journal** flips between a month-by-month list and a calendar; tap any marked day to relive it.
-- **Album** is a shared home for photos and clips that don't belong to one date. Tap **+** on that tab to add some. Group related ones into a **collection** with its own title and description, and caption any Album photo from the photo viewer. **Select** (above any photo grid) lets you tick several at once to move or delete them.
+- **Photo size:** photos are resized to ~1600px JPEG on your phone before upload, so each is roughly 200–500 KB. The free 1 GB Firestore tier holds ~3,000 photos. They're "screen quality," not print-res originals — keep the originals in your camera roll.
+- **Journal** shows the same memories four ways: **Days** (everything, newest first), **Year** (a calendar with your photos on it), **Photos**, and **Map**. Each memory takes its color from its cover photo.
+- **Photos** in the Journal is every photo you have, newest first. Tap **+** there to add some that don't belong to one date. Group those into a **collection** with its own title and description, and caption them from the photo viewer. **Select** lets you tick several at once to move or delete them; a memory's own photos can be deleted there but not moved.
+- **Deleting a memory** takes both of you: one moves it to the trash (in Settings), the other confirms. Either can restore it.
 - **Free-tier math**: Firestore's Spark plan gives 1 GB storage, 50K reads and 20K writes per day. Two people can't realistically dent the daily quotas; storage is the only number to watch, and the app keeps photos small.
 - **Backup**: Settings → Backup. **Prepare backup** gathers everything (including every full-size photo) into one JSON file, then **Save backup** hands it to your phone — on iOS that's the share sheet, so pick *Save to Files*. It's two taps because iOS only lets a page hand over a file from inside a real tap, and gathering the photos takes a moment. If any photo can't be read it says so rather than quietly leaving it out.
 
 ## Customizing
-It's one file. Colors live in the `:root` CSS variables at the top; categories in the `CATS` array. Ask Claude to change anything.
+It's one file. Type, spacing, and the plain colors live in the `:root` CSS variables at the top (`DESIGN.md` explains the look); categories in the `CATS` array. Ask Claude to change anything.

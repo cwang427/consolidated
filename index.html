@@ -25,18 +25,19 @@
   --quiet:.74;                       /* opacity of secondary text, on any ground */
   --rule:#0000002e;                  /* hairline between rows, white pages only */
 
-  /* Type. One family, three weights. --fit (set per title by fit()) steps long names down. */
+  /* Type. One family, three weights, one size per role: a name in a list (memory, idea, month,
+     settings heading) is --fs-name, the name a page is about is --fs-page. */
   --font:"Radio Canada Big",-apple-system,system-ui,sans-serif;
   --w-normal:400; --w-mid:500; --w-bold:700;
-  --fs-s:13px; --fs-m:15px; --fs-l:17px; --fs-say:22px; --fs-name:25px; --fs-day:31px;
-  --fs-next:42px; --fs-page:44px; --fs-pick:58px;
+  --fs-s:13px; --fs-m:15px; --fs-l:17px; --fs-say:22px; --fs-name:26px; --fs-page:40px; --fs-pick:58px;
 
   /* Rhythm and shape. Corners are square everywhere except round buttons and map dots. */
   --gutter:16px; --gap:2px; --edge:2px; --tap:44px; --bar:56px; --wide:560px;
 
   --safe-b:env(safe-area-inset-bottom,0px); --safe-l:env(safe-area-inset-left,0px); --safe-r:env(safe-area-inset-right,0px);
 }
-*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+*,::before,::after{box-sizing:border-box}
+*{min-width:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 html,body{margin:0;padding:0}
 body{background:var(--paper);color:var(--ink);font:16px/1.45 var(--font);letter-spacing:-.01em;overscroll-behavior-y:none;-webkit-font-smoothing:antialiased}
@@ -62,11 +63,11 @@ code{background:#eee;padding:1px 5px;font-size:var(--fs-m);overflow-wrap:anywher
 .top h1{font-size:var(--fs-say)}
 .tools,.views{display:flex}
 .tools button,.ib{width:var(--tap);height:var(--tap);display:grid;place-items:center;flex:none}
-.views{gap:8px;margin-left:-5px;font-size:var(--fs-l);font-weight:var(--w-bold)}
+.views{gap:8px;margin-left:-5px;font-size:var(--fs-l)}
 .views button{min-width:var(--tap);min-height:var(--tap);padding:0 5px;text-align:center;opacity:var(--quiet)}
-.on-line{text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:3px}
-.views .on-line,#bar .on-line{opacity:1}
-#bar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding-bottom:var(--safe-b);font-size:var(--fs-l);font-weight:var(--w-bold)}
+/* one rule everywhere: bold is where you are, an underline is something to tap */
+[aria-current],.cats [aria-pressed=true]{opacity:1!important;font-weight:var(--w-bold)}
+#bar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding-bottom:var(--safe-b);font-size:var(--fs-l)}
 #bar button{min-height:var(--bar);text-align:center;opacity:var(--quiet)}
 #bar .add{width:64px;display:grid;place-items:center;opacity:1}
 .wh{padding:0 var(--gutter) 30px}
@@ -88,25 +89,25 @@ code{background:#eee;padding:1px 5px;font-size:var(--fs-m);overflow-wrap:anywher
 /* The frame: something waiting to happen, or to be written. */
 .frame{display:flex;flex-direction:column;width:100%;border:var(--edge) solid var(--k);padding:14px}
 .next{aspect-ratio:3/2;margin:4px 0 14px}
-.next .h{font-size:calc(var(--fs-next)*var(--fit,1));margin-top:4px}
+.next .h{font-size:var(--fs-page)}
 .next .foot{margin-top:auto;padding-top:14px;display:flex;justify-content:space-between;gap:14px}
 .next .foot span+span{text-align:right}
 .blank{min-height:280px;margin-top:4px}
-.blank .h{font-size:var(--fs-next);margin-bottom:10px}
+.blank .h{font-size:var(--fs-page);margin-bottom:10px}
 .blank .btn{margin-top:auto}
 
 /* ---- ideas ---- */
 .cats{display:flex;margin:0 calc(-1*var(--gutter));padding:0 3px;overflow-x:auto;scrollbar-width:none;font-size:var(--fs-m)}
 .cats::-webkit-scrollbar,.strip::-webkit-scrollbar{display:none}
 .cats button{flex:none;padding:0 9px;text-align:center;min-width:var(--tap);min-height:var(--tap);opacity:var(--quiet)}
-.cats button[aria-pressed=true]{opacity:1;font-weight:var(--w-bold)}
 .li{display:flex;width:100%;justify-content:space-between;align-items:baseline;gap:14px;min-height:46px;padding:7px 0}
 .li .h{font-size:var(--fs-name);line-height:1.1}
 .li .q{font-size:var(--fs-s);flex:none;max-width:40%;text-align:right}
 .li.done .h{text-decoration:line-through;text-decoration-thickness:2px;opacity:var(--quiet)}
 #pick{background:var(--ink);color:var(--paper);--g:var(--ink);--k:var(--paper);height:100%}
 #pick .sheet-body{display:flex;flex-direction:column;padding:14px var(--gutter) calc(18px + var(--safe-b))}
-#pick h1{font-size:calc(var(--fs-pick)*var(--fit,1));margin:10px 0 auto;padding-bottom:20px}
+#pick h1{font-size:calc(var(--fs-pick)*var(--fit,1));margin:10px 0 12px}
+#pick p{margin-bottom:auto;padding-bottom:20px}
 #pick .ib{margin:-6px -6px 0 auto}
 
 /* ---- days ---- */
@@ -114,16 +115,15 @@ code{background:#eee;padding:1px 5px;font-size:var(--fs-m);overflow-wrap:anywher
 .day:active{opacity:1}
 .day .t{display:block;padding:14px var(--gutter) 18px}
 .day .s{display:block;font-size:var(--fs-m)}
-.day .h{font-size:calc(var(--fs-day)*var(--fit,1));margin:3px 0 7px}
-.day.bare{--g:var(--paper);--k:var(--ink);background:var(--g);color:var(--k);border-bottom:var(--edge) solid var(--k)}
-.day.bare .t{padding:20px var(--gutter) 22px}
-.day.bare .t .h{font-size:calc(var(--fs-next)*var(--fit,1))}
+.day .h{font-size:var(--fs-name);margin-bottom:5px}
+.day.bare{--g:var(--paper);--k:var(--ink);background:var(--g);color:var(--k)}
+.day.bare+.day.bare{border-top:1px solid var(--rule)}
 .ph{position:relative;display:block;overflow:hidden;width:100%}
 .ph img{width:100%;height:100%;object-fit:cover}
 .lead{max-height:min(460px,84dvh)}
 .jrow{display:flex;gap:var(--gap)}
 .jrow+.jrow,.jrow+.lab,.lead+.jrow{margin-top:var(--gap)}
-.tag{position:absolute;right:0;bottom:0;padding:3px 8px;background:#111;color:#fff;font-size:var(--fs-s);font-weight:var(--w-bold);line-height:1.4;pointer-events:none}
+.tag{position:absolute;right:0;bottom:0;padding:3px 0 1px 8px;background:var(--g);color:var(--k);font-size:var(--fs-s);font-weight:var(--w-bold);line-height:1.4;pointer-events:none}   /* a notch in the photo, so it can't be taken for a button */
 .more{position:absolute;inset:0;display:grid;place-items:center;background:#0009;color:#fff;font-size:var(--fs-say);font-weight:var(--w-bold)}
 #more{height:1px}
 .hit{display:flex;width:100%;align-items:center;gap:14px;padding:5px 0;min-height:82px}
@@ -193,9 +193,9 @@ code{background:#eee;padding:1px 5px;font-size:var(--fs-m);overflow-wrap:anywher
 .busy .float{display:none}               /* selecting and arranging bring their own bar */
 .page .t{padding:18px var(--gutter) 14px}
 .page .t.high{padding-top:66px}
-.page h1{font-size:calc(var(--fs-page)*var(--fit,1));margin:4px 0 12px}
+.page h1{font-size:var(--fs-page);margin:0 0 10px}
 .in{padding:0 var(--gutter)}
-.places{display:flex;flex-wrap:wrap;gap:4px 10px}
+.places{margin-top:2px;display:flex;flex-wrap:wrap;gap:4px 10px}
 .places i{font-style:normal;opacity:var(--quiet)}
 
 /* ---- reflections and notes ---- */
@@ -209,7 +209,7 @@ code{background:#eee;padding:1px 5px;font-size:var(--fs-m);overflow-wrap:anywher
 .small .ro,.small textarea{font-size:var(--fs-l);line-height:1.42;letter-spacing:-.01em}
 
 /* ---- lists in user text ---- */
-.body{font-size:var(--fs-l);overflow-wrap:anywhere}
+.body{margin-top:14px;font-size:var(--fs-l);overflow-wrap:anywhere}
 .rt-p{white-space:pre-wrap}
 .rt-p+.md-list,.md-list+.rt-p{margin-top:8px}
 .md-list{list-style:none;margin:2px 0;padding:0}
@@ -268,15 +268,18 @@ label,.lb{display:flex;justify-content:space-between;align-items:flex-end;min-he
 .map .leaflet-tile-pane{filter:grayscale(1) contrast(.86) brightness(1.1)}
 .leaflet-container{font:inherit;background:#e9e9e9}
 #bigmap{height:calc(100dvh - 152px - var(--safe-b));min-height:240px}
-.mapkeys{display:flex;align-items:center;gap:18px;height:var(--tap);padding:0 var(--gutter);font-size:var(--fs-m);font-weight:var(--w-bold)}
-.box{position:relative;height:var(--tap);padding-left:33px}
+.mapkeys{display:flex;align-items:center;gap:16px;height:var(--tap);padding:0 var(--gutter);font-size:var(--fs-m);font-weight:var(--w-bold)}
+.box{position:relative;height:var(--tap);padding-left:31px;white-space:nowrap}
+.box .pin-idea{display:inline-block;width:16px;height:16px;border-width:5px;transform:none;margin-left:2px;vertical-align:-2px}
 .mapkeys select{width:auto;font-size:16px;margin-left:auto;min-height:var(--tap);border:0;padding:0 24px 0 6px;background-position:right 2px center;max-width:46%;text-overflow:ellipsis}
-.pin-home{width:max-content;display:flex;align-items:center;gap:5px;background:#111;color:#fff;padding:3px 8px 3px 5px;font-size:var(--fs-s);font-weight:var(--w-bold);line-height:1.4;white-space:nowrap;transform:translate(-50%,-50%)}
+.pin-home{width:max-content;display:flex;align-items:center;gap:5px;background:#111;color:#fff;padding:3px 8px 3px 5px;font-size:var(--fs-s);font-weight:var(--w-bold);line-height:1.4;white-space:nowrap;box-shadow:0 0 0 1.5px #fff;transform:translate(-50%,-50%)}
 .tight .pin-home b{display:none}.tight .pin-home{padding:3px 5px}
 .pin-home b{font-weight:inherit}
 .pin-n{background:#111;color:#fff;box-shadow:0 0 0 2px #fff;transform:translate(-50%,-50%)}
 .pin-idea{width:20px;height:20px;border-radius:50%;background:#fff;border:6px solid #111;box-shadow:0 0 0 2px #fff;transform:translate(-50%,-50%)}
-.pin-mem{position:relative;width:46px;height:46px;border:2px solid #fff;background:#111;box-shadow:0 1px 5px #0007;transform:translate(-50%,-50%)}
+.pin-mem{position:relative;width:46px;height:46px;border:2px solid #fff;background:#111;box-shadow:0 1px 5px #0007;transform:translate(-50%,calc(-100% - 7px))}
+/* it stands on its spot, so a home at the same spot stays in view under it */
+.pin-mem::after{content:'';position:absolute;left:50%;top:100%;margin:1px 0 0 -7px;border:7px solid transparent;border-top-color:#fff;border-bottom:0}
 .leaflet-container .pin-mem img{position:absolute;inset:0;width:100%!important;height:100%!important;object-fit:cover}
 .leaflet-container .leaflet-control-attribution{font-size:12px;color:#444}
 .pin-mem i{position:absolute;right:-9px;top:-9px;min-width:22px;height:22px;padding:0 5px;border-radius:11px;background:#111;color:#fff;font-style:normal;font-size:var(--fs-s);font-weight:var(--w-bold);line-height:22px;text-align:center}
@@ -452,6 +455,7 @@ function relDay(i){
 // the year only where it isn't this one
 const thisYear=ds=>ds.slice(0,4)===todayStr().slice(0,4);
 const dayRange=i=>{const e=ideaEnd(i);return e>i.when?(thisYear(e)?fmtRange(i.when,e).replace(/, \d{4}$/,''):fmtRange(i.when,e)):dayShort(i.when)};
+const whenLine=i=>{const r=relDay(i);return ideaEnd(i)<todayStr()?'Was '+dayRange(i):r?`${r[0].toUpperCase()+r.slice(1)}, ${dayRange(i)}`:dayRange(i)};
 const whenShort=i=>!i.when?'':ideaEnd(i)<todayStr()?'was '+dayRange(i):relDay(i)||dayRange(i);
 // "We did this" is a tally on the idea, not a link to a memory: a real date usually spans
 // several activities, and memories are logged from the Journal. `did` holds one timestamp
@@ -485,14 +489,14 @@ async function undoDid(id){
 
 // ══════════ drawing ══════════
 const IC={plus:'<path d="M12 5v14M5 12h14"/>',search:'<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>',
-  gear:'<path d="M4 8h9M19 8h1M4 16h1M11 16h9"/><circle cx="16" cy="8" r="2.6"/><circle cx="8" cy="16" r="2.6"/>',
+  gear:'<circle cx="12" cy="12" r="2.6"/><circle cx="12" cy="12" r="6.6"/><circle cx="12" cy="12" r="8.7" stroke-width="2.8" stroke-linecap="butt" stroke-dasharray="3.42 3.413" stroke-dashoffset="1.71"/>',
   x:'<path d="m6 6 12 12M18 6 6 18"/>',lock:'<rect x="5" y="11" width="14" height="9"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
   left:'<path d="m14.5 5-7 7 7 7"/>',right:'<path d="m9.5 5 7 7-7 7"/>',up:'<path d="m5 14.5 7-7 7 7"/>',down:'<path d="m5 9.5 7 7 7-7"/>',
   pen:'<path d="M5 19l1-4.5L16.5 4 20 7.5 9.5 18z"/>',star:'<path d="m12 4 2.5 5.2 5.7.8-4.1 4 1 5.7L12 17l-5.1 2.7 1-5.7-4.1-4 5.7-.8z"/>',
   home:'<path d="M4 11.5 12 5l8 6.5M6.5 10v9h11v-9"/>'};
 const icon=(n,s=24)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
 const ib=(n,label,js,more='')=>`<button class="ib" aria-label="${esc(label)}" onclick="${js}" ${more}>${icon(n)}</button>`;
-// long names step down in size rather than running out of room
+// for "Pick one for us", which has to fit one screen: long names step down in size
 const fitT=t=>{const n=[...(t||'')].length;return n>24?` style="--fit:${n>44?.6:.78}"`:''};
 
 // Drawing goes through put()/patch(), which leave the page alone when nothing in it has
@@ -793,7 +797,7 @@ function render(){
   }
   paintTop();
 }
-const onLine=on=>on?' class="on-line" aria-current="page"':'';
+const onLine=on=>on?' aria-current="page"':'';
 const adds=()=>S.tab==='ideas'?'Add an idea':S.view==='photos'?'Add photos':'Log a date';
 function barHTML(){
   return `<button${onLine(S.tab==='ideas')} onclick="setTab('ideas')">Ideas</button>
@@ -842,7 +846,7 @@ function verHTML(){
   const v=S.ver,me=`<b>${esc(BUILD)}</b>`;
   if(v==='…')return `${me} · checking…`;
   if(!v)return `${me}<br><button class="txt" onclick="checkBuild()">Check for updates</button>`;
-  if(v==='?')return `${me} · couldn’t check<br><button class="txt" onclick="checkBuild()">Try again</button>`;
+  if(v==='?')return `${me} · couldn’t check for updates<br><button class="txt" onclick="checkBuild()">Try again</button>`;
   if(v===BUILD)return `${me} · up to date<br><button class="txt" onclick="checkBuild()">Check again</button>`;
   return `${me} · <b>${esc(v)} is live</b>
    <button class="btn" onclick="location.reload()">Reload to update</button>`;
@@ -1006,7 +1010,7 @@ function mkMap(elId){
 // their house marks (the name is still a tap away).
 function homeMarkers(m,skip){
   const homes=((S.settings&&S.settings.homes)||[]).filter((h,ix)=>h&&h.lat!=null&&ix!==skip).map(h=>({at:[h.lat,h.lng],name:labelOf({...h,name:h.label||''})}));
-  homes.forEach(h=>L.marker(h.at,{icon:L.divIcon({className:'',html:`<div class="pin-home">${icon('home',17)}<b>${esc(h.name)}</b></div>`,iconSize:[0,0]}),zIndexOffset:-500}).addTo(m).bindPopup(`<span class="h">${esc(h.name)}</span>`));
+  homes.forEach(h=>L.marker(h.at,{icon:L.divIcon({className:'',html:`<div class="pin-home">${icon('home',17)}<b>${esc(h.name)}</b></div>`,iconSize:[0,0]}),zIndexOffset:m===bigMap?1000:-500}).addTo(m).bindPopup(`<span class="h">${esc(h.name)}</span>`));
   if(homes.length>1){
     const w=homes.map(h=>18+h.name.length*4.2);           // about half a label's width, in px
     const tidy=()=>{const [a,b]=homes.map(h=>m.latLngToLayerPoint(h.at));m.getContainer().classList.toggle('tight',Math.abs(a.x-b.x)<w[0]+w[1]&&Math.abs(a.y-b.y)<28)};
@@ -1196,7 +1200,7 @@ function clearSearch(which){
 function searchBox(){
   const which=findOf(),v=which==='idea'?S.ideaQ:S.memQ;
   return `<div class="find"><div class="fld">
-    <input type="search" id="${which}-q" aria-label="Search ${which==='idea'?'ideas':'memories'}" placeholder="${which==='idea'?'Title, note or place':'Title, place or thoughts'}" value="${esc(v||'')}" enterkeyhint="search" onkeydown="if(event.key==='Enter')this.blur()" oninput="${which}Search(this.value)">
+    <input type="search" id="${which}-q" aria-label="Search ${which==='idea'?'ideas':'memories'}" placeholder="${which==='idea'?'Title, note, or place':'Title, place, or thoughts'}" value="${esc(v||'')}" enterkeyhint="search" onkeydown="if(event.key==='Enter')this.blur()" oninput="${which}Search(this.value)">
     ${ib('x','Clear search',`clearSearch('${which}')`,`id="${which}-x" ${v?'':'hidden'}`)}</div>
     <button class="txt" onclick="closeFind()">Cancel</button></div>`;
 }
@@ -1225,8 +1229,8 @@ function ideaListHTML(){
   const soon=open.filter(i=>i.when&&ideaEnd(i)>=today).sort((a,b)=>a.when.localeCompare(b.when));
   const rest=open.filter(i=>!soon.includes(i)),n=soon[0];
   if(!list.length)return `<p class="lab">Nothing in ${esc(S.ideaFilter)} yet</p>`;
-  return (n?`<button class="frame next" onclick="openIdea('${n.id}')"><span>${relDay(n)==='on now'?'On now':['Next',relDay(n)].filter(Boolean).join(', ')}</span><span class="h"${fitT(n.title)}>${esc(n.title)}</span>
-      <span class="foot"><span>${dayRange(n)}</span><span>${n.loc?esc(labelOf(n.loc)):''}</span></span></button>`:'')
+  return (n?`<button class="frame next" onclick="openIdea('${n.id}')"><span class="h">${esc(n.title)}</span>
+      <span class="foot"><span>${whenLine(n)}</span><span>${n.loc?esc(labelOf(n.loc)):''}</span></span></button>`:'')
     +soon.slice(1).map(i=>ideaRow(i)).join('')
     +(rest.length?`<div class="lab"><span>Someday</span>${pickable().length>1?`<button class="txt" onclick="pickIdea()">Pick one for us</button>`:''}</div>`+rest.map(i=>ideaRow(i)).join(''):'')
     +(done.length?`<p class="lab">Done</p>`+done.map(i=>ideaRow(i)).join(''):'');
@@ -1254,17 +1258,17 @@ function pickIdea(){
 function pickNext(){const l=pickable().filter(i=>i.id!==pickId);if(l.length)pickId=l[Math.floor(Math.random()*l.length)].id}
 function pickHTML(){
   const i=S.ideas.find(x=>x.id===pickId);if(!i)return'';
-  return `<div class="sheet-body">${ib('x','Close','closeTop()')}<p>${esc(i.category||'')}</p><h1${fitT(i.title)}>${esc(i.title)}</h1>
+  return `<div class="sheet-body">${ib('x','Close','closeTop()')}<h1${fitT(i.title)}>${esc(i.title)}</h1><p>${esc(i.category||'')}</p>
     <div class="pair"><button class="btn" onclick="closeTop();openIdea('${i.id}')">This one</button><button class="btn ghost" onclick="pickNext();$('pick').innerHTML=pickHTML()">Another</button></div></div>`;
 }
 
 function openIdea(id){
   const i=S.ideas.find(x=>x.id===id);if(!i)return;
-  const facts=[i.category&&esc(i.category),i.when&&[ideaEnd(i)<todayStr()?'was '+dayRange(i):dayRange(i),relDay(i)].filter(Boolean).join(', ')].filter(Boolean).join(' · ');
+  const facts=[i.category&&esc(i.category),i.when&&whenLine(i)].filter(Boolean).join(' · ');
   openOverlay(`
    <div class="sheet-body page">
      ${pageHead(i.title,`openIdeaForm('${id}')`)}
-     <div class="t high" id="phead"><p>${facts}</p><h1${fitT(i.title)}>${esc(i.title)}</h1>
+     <div class="t high" id="phead"><h1>${esc(i.title)}</h1><p>${facts}</p>
        <div id="idea-body" class="body">${ideaBody(i)}</div></div>
      ${i.loc?`<div class="in"><h3 class="lab">${esc(labelOf(i.loc))}</h3>${i.loc.addr&&i.loc.addr!==labelOf(i.loc)?`<p class="note" style="margin:-8px 0 8px">${esc(i.loc.addr)}</p>`:''}<div id="ideamap" class="map"></div>${extMapLinks(i.loc)}</div>`:''}
      <div class="small">${noteBoxes('idea',id,i.notes)}</div>
@@ -1500,11 +1504,13 @@ function drawMore(){
   else return;
   paintJournal();
 }
+// All of a day's photos come before its name: words under a picture read as its caption, so a
+// strip placed below the name looked as if it belonged to the next day.
 const whereOf=d=>(d.locs||[]).map(l=>esc(labelOf(l))).join(' → ');
 function dayHTML(d){
   const cov=coverOf(d),rest=photosOf(d.id).filter(p=>p!==cov),where=whereOf(d);
-  return `<button class="day${cov?'':' bare'}" data-mem="${d.id}"${cov?` data-tone="${cov.id}"`:''} onclick="openDate('${d.id}')">${cov?still(cov,{cls:'lead',sharp:true}):''}
-    <span class="t"><span class="s">${dayLine(d.day)}</span><span class="h"${fitT(d.title)}>${esc(d.title)}</span>${where?`<span class="s">${where}</span>`:''}</span>${stripHTML(rest)}</button>`;
+  return `<button class="day${cov?'':' bare'}" data-mem="${d.id}"${cov?` data-tone="${cov.id}"`:''} onclick="openDate('${d.id}')">${cov?still(cov,{cls:'lead',sharp:true}):''}${stripHTML(rest)}
+    <span class="t"><span class="h">${esc(d.title)}</span><span class="s">${dayLine(d.day)}${where?' · '+where:''}</span></span></button>`;
 }
 // one row of what else is in there; past about four photos the last one says how many more
 function stripHTML(list){
@@ -1522,7 +1528,7 @@ function hitHTML(d){
 function paintHits(){
   const el=$('mem-list');if(!el)return;
   const q=(S.memQ||'').trim().toLowerCase(),found=liveDates().filter(d=>!q||hits(memHay(d),q));
-  patch(el,[`<p class="lab">${!found.length?`Nothing matches “${esc(S.memQ.trim())}”`:q?count(found.length,'match','matches'):count(found.length,'memory','memories')}</p>`].concat(found.map(hitHTML)));
+  patch(el,[`<p class="lab">${!found.length?`Nothing matches “${esc(S.memQ.trim())}”`:q?count(found.length,'match','matches'):'All memories'}</p>`].concat(found.map(hitHTML)));
 }
 
 // Every month from now (or a memory logged ahead) back to the oldest one. Empty months
@@ -1601,7 +1607,7 @@ function photoPage(id,{title,over='',under='',rest='',edit}){
    <div class="sheet-body page">
      ${pageHead(title,edit,'curDateId=null;closeTop()')}
      <div id="plead"></div>
-     <div class="t" id="phead">${over?`<p>${over}</p>`:''}<h1${fitT(title)}>${esc(title)}</h1>${under}</div>
+     <div class="t" id="phead"><h1>${esc(title)}</h1>${over?`<p>${over}</p>`:''}${under}</div>
      <div id="psec"></div>
      ${rest}
    </div>`,title);
@@ -1700,7 +1706,7 @@ function paintPhotos(){
       </div>
       <div id="wallbar"></div><div id="wall"></div><div id="more"></div>`}`);
   put($('colls'),S.colls.length?`<div class="strip">${S.colls.map(collCardHTML).join('')}</div>`:`<p class="note">Group related photos under one title</p>`);
-  put($('wallbar'),sel?selBarHTML(ALL):all.length?`<div class="lab in"><span>${count(all.length,'photo')}</span><button class="txt" onclick="selStart(ALL)">Select</button></div>`:'');
+  put($('wallbar'),sel?selBarHTML(ALL):all.length?`<div class="lab in"><span>All photos</span><button class="txt" onclick="selStart(ALL)">Select</button></div>`:'');
   const wall=$('wall');if(wall)patch(wall,photoRows(ALL,all.slice(0,S.wall).map((p,ix)=>({p,ix})),2.6));
 }
 function collCardHTML(c){
@@ -2304,7 +2310,7 @@ function mapKeysHTML(){
   const cats=CATS.filter(c=>mappedIdeas().some(i=>i.category===c));
   if(bigShow.cat!=='all'&&!cats.includes(bigShow.cat))bigShow.cat='all';
   const box=(k,l)=>`<button class="box" role="checkbox" aria-checked="${bigShow[k]}" onclick="bigSet({${k}:!bigShow.${k}})">${l}</button>`;
-  return box('mems','Dates')+box('ideas','Ideas')
+  return box('mems','Memories')+box('ideas','Ideas <span class="pin-idea"></span>')
     +(bigShow.ideas&&cats.length>1?`<select aria-label="Which ideas" onchange="bigSet({cat:this.value})">${['all'].concat(cats).map(c=>`<option value="${esc(c)}"${bigShow.cat===c?' selected':''}>${c==='all'?'All ideas':esc(c)}</option>`).join('')}</select>`:'');
 }
 function bigSet(o){blurActive();Object.assign(bigShow,o);render()}
@@ -2351,7 +2357,7 @@ function bigPins(){
     const box=L.latLngBounds(all.map(g=>[g.lat,g.lng]));
     mk.on('click',()=>{
       if(all.length>1&&bigMap.getBoundsZoom(box,false,[90,90])>bigMap.getZoom())return bigMap.fitBounds(box,{padding:[60,60]});
-      L.popup({offset:[0,-4]}).setLatLng([g.lat,g.lng]).setContent(placePopup(all)).openOn(bigMap);
+      L.popup({offset:[0,-34]}).setLatLng([g.lat,g.lng]).setContent(placePopup(all)).openOn(bigMap);
     });
   });
 }
@@ -2376,7 +2382,7 @@ function settingsView(){
    <section class="set"><h2>Home base</h2><p class="note">Both homes show on every map</p>
      ${bothKeys().map(k=>{const ix=k==='A'?0:1,h=homes[ix],mine=k===S.me,set=h&&h.lat!=null;return `<div class="stop"><span class="w"><b>${esc(pname(k))}</b><span>${set?esc(h.addr||h.label):'Not set yet'}</span></span>${mine?`<button class="txt" onclick="pickHome(${ix})">${set?'Change':'Set'}</button>`:''}</div>`}).join('')}
    </section>
-   ${trash.length?`<section class="set"><h2>Trash</h2>${trash.map(d=>{const mine=d.trash.by===S.me;return `<div class="stop free"><span class="w"><b>${esc(d.title)}</b><span>${dayShort(d.day)}. Trashed by ${mine?'you':esc(pname(d.trash.by))}.${mine?` Deleted forever once ${esc(pname(otherOf(S.me)))} confirms.`:''}</span></span></div>
+   ${trash.length?`<section class="set"><h2>Trash</h2>${trash.map(d=>{const mine=d.trash.by===S.me;return `<div class="stop free"><span class="w"><b>${esc(d.title)}</b><span>Dated ${dayShort(d.day)}, trashed by ${mine?`you. Deleted forever once ${esc(pname(otherOf(S.me)))} confirms.`:esc(pname(d.trash.by))}</span></span></div>
      <div class="acts"><button class="txt" onclick="restoreDate('${d.id}')">Restore</button>${mine?'':`<button class="txt" onclick="hardDeleteDate('${d.id}')">Delete forever</button>`}</div>`}).join('')}</section>`:''}
    <section class="set"><h2>Backup</h2><p class="note">Everything, photos included, in one file</p><div id="backupbox">${backupHTML()}</div></section>
    <section class="set"><h2>Account</h2><p class="note">Signed in as ${esc(S.user.email||'')}</p><button class="txt" onclick="signOut()">Sign out</button></section>
@@ -2417,7 +2423,7 @@ function backupHTML(){
   const b=S.backup;
   if(b==='working')return `<button class="btn" disabled>${esc(S.backupMsg||'Preparing…')}</button>`;
   if(b&&b.name)return `<button class="btn" onclick="saveBackup()">Save backup (${esc(b.size)})</button>
-    <p class="note">${esc(b.name)}${b.missing?` · ${b.missing} photo${b.missing===1?'':'s'} couldn’t be read`:''}</p>`;
+    <p class="note">${esc(b.name)}</p>${b.missing?`<p><b>${count(b.missing,'photo')} couldn’t be read and ${b.missing===1?'is':'are'} not in it</b></p>`:''}`;
   return `<button class="btn" onclick="makeBackup()">Prepare backup</button>${b==='error'?`<p class="note">${esc(S.backupMsg||'')}</p>`:''}`;
 }
 async function makeBackup(){
@@ -2476,7 +2482,7 @@ function loginScreen(){return `<div class="hello">${JUL}<h1>ConsoliDated</h1><p>
  <label for="li-email" style="margin-top:28px">Email</label><input id="li-email" type="email" autocomplete="username" placeholder="your sign-in email">
  <label for="li-pass">Password</label><input id="li-pass" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
  <button class="btn" onclick="doLogin()">Unlock</button>
- <p class="note" id="li-err" role="alert" style="margin-top:12px"></p></div>`}
+ <p id="li-err" role="alert" style="margin-top:12px;font-weight:var(--w-bold)"></p></div>`}
 async function doLogin(){
   const e=$('li-email').value.trim(),p=$('li-pass').value;
   if(!e||!p)return toast('Email and password, please');
