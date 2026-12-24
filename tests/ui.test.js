@@ -155,7 +155,7 @@ test('G10','a line of explanation is there only if something would be lost witho
  await pg.evaluate("closeAll();setTab('settings')");await pg.getByText('check for updates').waitFor();const set=await lines("S.ver=BUILD;paintVer()");eq(set.map(t=>t.replace(/^[\d-]+\.\d+/,'(build)')),['you@example.com','(build), up to date'],'Settings');eq(await pg.locator('#verline button').count(),0,'opening Settings already checked:');
  for(const js of["app.innerHTML=loginScreen()","app.innerHTML=whoAmI()"])eq(await lines(js.replace('app',"document.getElementById('app')")),[],js)});
 test('G11','an empty screen has a name and a way to start, and only the Gallery needs a line',async pg=>{
- const t=async v=>{await go(pg,v);return (await pg.locator('#body .card').allInnerTexts()).join(' ').replace(/\s+/g,' ').trim()};
+ const t=async v=>{await go(pg,v);return (await pg.locator(v==='Album'?'#colls,#loose':'#pages').allInnerTexts()).join(' ').replace(/\s+/g,' ').trim()};
  eq(await t('Dates'),'No dates yet');eq(await t('Album'),'Collections New collection Gallery Photos that aren’t from a date go here')},{fx:f=>{f.dates=[];f.photos=[];f.colls=[];return f}});
 test('G12','the title counts down only once you are close to the end',async pg=>{
  await pg.evaluate(()=>openIdeaForm(''));const f=dlg(pg).getByLabel(/^Title/),c=()=>pg.locator('#f-count').textContent();
@@ -300,6 +300,25 @@ test('R19','what can be tapped looks like it: a filled pill, or a row with an ar
 test('R31','an arrow marks a row that opens something, and never decorates a button',async pg=>{
  const d=await pg.evaluate(()=>icon('right',18).match(/<path[^>]*>/)[0]),n=()=>pg.evaluate(d=>[...document.querySelectorAll('.txt,.btn,.hero em')].filter(e=>e.innerHTML.replace(/><\/path>/g,'/>').includes(d)).map(e=>e.textContent),d);
  eq(await n(),[],'Ideas');await go(pg);eq(await n(),[],'Dates');yes(await btn(pg,'See 2025').isVisible(),'no way to the year before')},{fx:years});
+test('R32','photos and maps lie straight on the wall, never on a second sheet of paper',async pg=>{
+ const paper=()=>pg.evaluate(()=>{const top=[...document.querySelectorAll('.sheet')].pop()||document.body,bg=getComputedStyle(document.documentElement).getPropertyValue('--paper').trim(),c=document.createElement('i');c.style.background=bg;top.append(c);const p=getComputedStyle(c).backgroundColor;c.remove();
+  const on=e=>{for(let x=e.parentElement;x&&x!==top;x=x.parentElement)if(getComputedStyle(x).backgroundColor===p)return true;return false};
+  const l=[...top.querySelectorAll('.ph,.map')].filter(e=>e.getClientRects().length&&!e.closest('.month'));return[l.length>0,l.filter(on).length]});
+ await go(pg,'Album');eq(await paper(),[true,0],'Album');await find(pg).fill('drawings');eq(await paper(),[true,0],'search');await btn(pg,'Clear search').click();
+ await pg.evaluate("openDate('m1')");eq(await paper(),[true,0],'a date');await pg.evaluate("closeAll();openIdea(S.ideas.find(i=>i.loc).id)");eq(await paper(),[true,0],'an idea')},{fx:rich});
+test('R33','Settings is one sheet, and only its parts have a line between them',async pg=>{
+ await pg.evaluate("setTab('settings')");eq(await pg.locator('#app .card').count(),1,'sheets:');
+ const line=l=>l.evaluateAll(e=>e.map(x=>parseFloat(getComputedStyle(x).borderTopWidth)+parseFloat(getComputedStyle(x).borderBottomWidth)>0));
+ eq(await line(pg.locator('.set')),[false,true,true,true,true],'parts');eq(await line(pg.locator('.set .stop')),[false,false],'the two homes')},{fx:rich});
+test('R34','in arrange mode the cover is named on the photo, and each photo keeps its own buttons',async pg=>{
+ await pg.evaluate("openDate('m2');toggleArrange()");const c=dlg(pg).locator('.sq>div');
+ const tagged=()=>c.evaluateAll(e=>e.map(x=>[/Cover/.test(x.textContent),!!x.querySelector('[aria-pressed=true]')]));eq((await tagged()).filter(x=>x[0]).length,1,'covers:');yes((await tagged()).every(x=>x[0]===x[1]),'the tag and the star disagree');
+ const x=await dlg(pg).locator('.arr').evaluateAll(e=>e.slice(0,2).map(r=>[...r.children].map(b=>{const q=b.getBoundingClientRect();return[q.left,q.right]})));
+ yes(x[1][0][0]-x[0][2][1]>2*(x[0][1][0]-x[0][0][1]),'a photo’s buttons are nearer the next photo’s than each other')});
+test('R35','facts stand apart by a mark or a place, never by a dot',async pg=>{
+ const dots=()=>pg.evaluate(()=>([...document.querySelectorAll('.sheet')].pop()||document.body).innerText.split('\n').filter(l=>l.includes(' · ')));
+ await pg.evaluate("openIdea(S.ideas.find(i=>i.when&&i.when>'2026-12-24').id)");eq(await dots(),[],'an idea');eq(await dlg(pg).locator('.facts svg').count(),2,'marks:');
+ await pg.evaluate("closeAll();openDateForm('')");await pg.evaluate(()=>{homePlaces()[0]&&0;document.getElementById('loc-q').value='a';locSuggest()});yes(await dlg(pg).getByText('been here').first().isVisible(),'no known places');eq(await dots(),[],'the places')},{fx:f=>{rich(f);f.dates.forEach(d=>(d.locs||[]).forEach(l=>l.addr='1 Sample St'));return f}});
 test('R22','the hint in the search field fits on a small phone',async pg=>{
  await go(pg);const [need,room]=await find(pg).evaluate(e=>{const s=getComputedStyle(e),c=document.createElement('canvas').getContext('2d');c.font=`${s.fontWeight} ${s.fontSize} ${s.fontFamily}`;return[c.measureText(e.placeholder).width,e.offsetWidth-['paddingLeft','paddingRight','borderLeftWidth','borderRightWidth'].reduce((n,k)=>n+parseFloat(s[k]),0)]});yes(need<=room,`needs ${need}, has ${room}`)},{vp:{width:360,height:640}});
 test('R23','the month button is never blank, even when the first date arrives under an open sheet',async pg=>{

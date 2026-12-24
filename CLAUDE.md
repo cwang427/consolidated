@@ -61,8 +61,10 @@ else may be tapped except pictures. Test R19 checks this on every screen, becaus
 whose buttons looked like text was turned down for exactly that. A button's face is `--btn`, which
 its container sets, so a new kind of surface sets `--btn` rather than restyling buttons.
 
-`.card` is a piece of paper on the wall. It isn't called `.page` because `.sheet-body.page` already
-means a full-screen page rather than a form or a low sheet.
+`.card` is a piece of paper on the wall; `.open` is a section without one, for photos and maps, which
+are paper already (test R32); `.part` is one part of a sheet, with a line above it. `.card` isn't
+called `.page` because `.sheet-body.page` already means a full-screen page rather than a form or a
+low sheet.
 
 Two gotchas from an earlier restyle: a token whose value contains the literal it replaces will
 self-reference if you rewrite declarations by search-and-replace (`--font-body:var(--font-body)`

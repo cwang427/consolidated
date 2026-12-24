@@ -6,7 +6,8 @@ calendar on it, and the prints you've stuck up. Warm, relaxed, and sincere, neve
 ## The rules
 
 1. **Three shapes say what a thing does.** A filled pill with an edge under it is a button. A row
-   with an arrow opens something. Anything else is only text or a picture, and does nothing.
+   with an arrow opens something. Anything else is only text or a picture, and does nothing. Round
+   means you can tap it; paper has crisp corners.
 2. **The page never gets longer with the years.** Dates show one year at a time, in months, and one
    button reaches any other month. Nothing scrolls sideways.
 3. **You find a day by when it was, what it looked like, and what you did.** So every date shows its
@@ -16,6 +17,9 @@ calendar on it, and the prints you've stuck up. Warm, relaxed, and sincere, neve
 5. **Every word and mark earns its place.** It stays only if someone would lose something without
    it. A name that needs explaining gets a better name, never a subtitle. `tests/words.json`
    lists every word that passed, and why each line of explanation did.
+6. **A sheet of paper is there to hold words.** A list, a note, a month. Photos and maps are paper
+   already, so they lie straight on the wall, and small facts share one sheet instead of having one
+   each.
 
 Also fixed: no hearts or couples-app imagery, no emoji in the app's own words (yours are left
 alone), no small labels above titles, no heading built as a count, no serifs or handwriting, and
@@ -28,7 +32,7 @@ All of these are variables in `:root` at the top of `index.html`. Change them th
 | Color | Value | Used for |
 |---|---|---|
 | `--wall` | `#f8e2a6` | the page behind everything |
-| `--paper` | `#fffaf0` | cards, forms, the bottom bar, and buttons on the wall |
+| `--paper` | `#fffaf0` | sheets of paper, forms, the bottom bar, and buttons on the wall |
 | `--ink`, `--soft` | `#43302a`, `#735a4c` | text, and secondary text |
 | `--red`, `--red-edge` | `#a3333d`, `#742029` | the main action and its edge, where you are, calendar bands |
 | `--fill`, `--edge` | `#fbe9bd`, `#dcb865` | a button on paper, and the edge under every button |
@@ -53,7 +57,7 @@ thin strokes or curled ends. Buttons are 16 to 17.5px.
 | Shape and rhythm | Value | |
 |---|---|---|
 | `--gutter` | 14px | page margin |
-| `--round` | 14px | corners of a card |
+| `--round` | 5px | corners of a sheet of paper |
 | `--tap` | 44px | smallest tap target, and the height of a pill |
 | `--bar` | 66px | bottom bar |
 | `--wide` | 560px | widest the column gets |
@@ -64,7 +68,7 @@ thin strokes or curled ends. Buttons are 16 to 17.5px.
 |---|---|
 | Calendar page with a cranberry band | a month of dates, the next dated idea, or JUL 19 |
 | Nail and string | what hangs from it is the one thing to look at: the next date, or the idea just picked |
-| White print | a photo |
+| White print | a photo, or a map |
 | Print with kraft corners | the photo that leads a page |
 | Small pile of prints | a collection |
 | Kraft envelope | your partner has written; share yours to open it |

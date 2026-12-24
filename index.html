@@ -12,7 +12,7 @@
 <meta name="theme-color" content="#f8e2a6">
 <!-- Bump this on every deploy. Settings reads it, and compares it against the copy
      live on Pages, so you can tell whether your phone is showing the latest. -->
-<meta name="build" content="2026-12-24.9">
+<meta name="build" content="2026-12-24.10">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&display=swap" rel="stylesheet">
@@ -32,7 +32,7 @@
   --w-normal:400; --w-bold:600;
   --fs-s:14.5px; --fs-m:17.5px; --fs-l:21.5px; --fs-xl:29px; --fs-day:41px; --fs-hero:78px;
 
-  --gutter:14px; --tap:44px; --bar:66px; --wide:560px; --round:14px;
+  --gutter:14px; --tap:44px; --bar:66px; --wide:560px; --round:5px;
 
   --safe-b:env(safe-area-inset-bottom,0px);
 }
@@ -81,6 +81,7 @@ code{background:var(--fill);padding:1px 5px;border-radius:4px;font-size:var(--fs
 .li>small{flex:none;max-width:40%;text-align:right}
 .li>svg:last-child{color:var(--soft)}
 .leaf{flex:none;border-radius:7px;overflow:hidden;text-align:center;background:#fff;box-shadow:var(--lift);line-height:1;color:var(--red);width:44px;height:44px;display:grid;place-items:center}
+.leaf.bare{background:none;box-shadow:none;width:34px}
 .leaf.date{width:60px;height:auto;display:block;place-items:normal;font-weight:var(--w-bold)}
 .leaf.date i{display:block;font-style:normal;background:var(--red);color:#fff;font-size:var(--fs-s);padding:4px 0}
 .leaf.date b{display:block;padding:7px 0 6px}
@@ -90,6 +91,16 @@ code{background:var(--fill);padding:1px 5px;border-radius:4px;font-size:var(--fs
 .card>header,#wallbar>header{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;min-height:30px;margin-bottom:10px}
 .card header h2{flex:1}
 .card.list{padding-block:5px}
+/* straight on the wall: pictures and maps are paper already */
+.open{margin:0 0 24px}
+#hits>.open:first-child{padding-top:8px}
+.open>header,.open #wallbar>header{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;margin:0 2px 12px}
+.open .stop{border-color:var(--edge)}
+.part{padding:14px 0;border-top:1.5px solid var(--line)}
+.part:first-child{border-top:0;padding-top:0}.part:last-child{padding-bottom:0}
+.part>header{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:30px}
+.part>header+*{margin-top:6px}
+.set .stop{border:0;min-height:52px}
 .card>.list{margin-bottom:-6px}
 .card>.btn,.card>.txt,.card>.acts{margin-top:12px}
 .card.blank{text-align:center;padding:26px 20px 24px}
@@ -205,6 +216,7 @@ code{background:var(--fill);padding:1px 5px;border-radius:4px;font-size:var(--fs
 #psec .acts{margin-top:12px}
 .facts{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
 .facts svg{color:var(--red)}
+.facts svg:not(:first-child){margin-left:5px}
 
 /* ---- selecting and arranging ---- */
 .pick::after{content:"";position:absolute;top:6px;right:6px;width:28px;height:28px;border-radius:50%;border:2.5px solid #fff;background:#43302a66;box-shadow:0 0 0 1px #43302a55}
@@ -214,12 +226,12 @@ code{background:var(--fill);padding:1px 5px;border-radius:4px;font-size:var(--fs
 .selbar b{flex:1 0 auto}
 .selbar .acts{gap:8px}
 .selbar .txt{padding:0 14px}
-#wallbar .selbar{margin-top:-14px;border-radius:var(--round) var(--round) 0 0}
+#wallbar .selbar{margin-top:0}
 #wallbar{display:contents}               /* or the bar could only stick inside its own height */
 #loose>.row:first-child{margin-top:0}
-.sq{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px 12px}
+.sq{display:grid;grid-template-columns:repeat(auto-fill,minmax(142px,1fr));gap:20px 22px}
 .sq .ph{aspect-ratio:1!important}
-.arr{display:flex;justify-content:space-between;margin-top:8px}
+.arr{display:flex;justify-content:center;gap:5px;margin-top:8px}
 .arr [aria-pressed=true]{background:var(--red);color:#fff;box-shadow:0 2px 0 var(--red-edge)}
 .arr [aria-pressed=true] svg{fill:currentColor}
 
@@ -290,7 +302,8 @@ label,.lb{display:flex;justify-content:space-between;align-items:center;min-heig
 .ask .pair{margin-top:18px}
 
 /* ---- maps ---- */
-.map{height:240px;z-index:1;isolation:isolate;border-radius:10px;overflow:hidden}
+.map{height:240px;z-index:1;isolation:isolate;border-radius:4px;overflow:hidden}
+.open .map{border:5px solid #fff;box-shadow:var(--lift);height:250px}
 .map .leaflet-tile-pane{filter:sepia(.45) saturate(.85) brightness(1.03)}
 .leaflet-container{font:inherit;background:#f3e6c8}
 .card .map+*{margin-top:6px}
@@ -877,7 +890,7 @@ function topHTML(){
 }
 const VIEWS=[['dates','Dates'],['album','Album'],['map','Map']];
 const SHELL={ideas:'',dates:'<div id="views"></div><div id="pages"></div>',
-  album:'<div id="views"></div><section id="colls" class="card"></section><section id="loose" class="card"><div id="wallbar"></div><div id="wall"></div><div id="more"></div></section>',
+  album:'<div id="views"></div><section id="colls" class="open"></section><section id="loose" class="open"><div id="wallbar"></div><div id="wall"></div><div id="more"></div></section>',
   map:'<div id="views"></div><div id="mapkeys" class="mapkeys"></div><div id="bigmap" class="map"></div>'};
 // The outside is only drawn when you change tab or view, so nothing the other phone does can take
 // the search field away while you type.
@@ -1206,7 +1219,7 @@ function noteBoxes(kind,id,notes,sealed,blind){
   const gate=kind==='date'&&!!blind;
   return bothKeys().map(k=>{
     const mine=k===S.me,v=(notes&&notes[k])||'',other=otherOf(k);
-    const say=(body,c='')=>`<section class="card say ${c}"><h3>${who(k)}${esc(pname(k))}</h3>${body}</section>`;
+    const say=(body,c='')=>`<section class="${kind==='idea'?'part':'card'} say ${c}"><h3>${who(k)}${esc(pname(k))}</h3>${body}</section>`;
     if(mine)return say(`<textarea id="nb-${kind}-${k}" aria-label="${kind==='idea'?'Your notes':'Your reflection'}" placeholder="${kind==='idea'?'Links, cravings, plans…':'What do you remember?'}" oninput="autoGrow(this,true)" onfocus="caretAfterKeyboard(this)" onblur="saveNote('${kind}','${id}','${k}')">${esc(v)}</textarea>
       ${!gate?'':shared(sealed,k)
         ?`<p class="note">Shared. Later edits show up straight away.</p>`
@@ -1316,8 +1329,8 @@ function ideaHits(q){
 // every year at once, so each result says which day; then any collection that matches
 function dateHits(q){
   const l=liveDates().filter(d=>hits(memHay(d),q)),c=S.colls.filter(c=>hits([c.title,c.desc,...photosOf(c.id).map(p=>p.caption)],q));
-  return (l.length?`<section class="card"><header><h2>Dates</h2><small>${l.length} found</small></header><div class="grid">${l.slice(0,SHOWN).map(d=>dateCell(d,true)).join('')}</div>${l.length>SHOWN?`<p class="note" style="margin-top:14px">Showing the newest ${SHOWN}</p>`:''}</section>`:'')
-    +(c.length?`<section class="card"><header><h2>Collections</h2><small>${c.length} found</small></header><div class="grid">${c.map(collCardHTML).join('')}</div></section>`:'');
+  return (l.length?`<section class="open"><header><h2>Dates</h2><small>${l.length} found</small></header><div class="grid">${l.slice(0,SHOWN).map(d=>dateCell(d,true)).join('')}</div>${l.length>SHOWN?`<p class="note" style="margin-top:14px">Showing the newest ${SHOWN}</p>`:''}</section>`:'')
+    +(c.length?`<section class="open"><header><h2>Collections</h2><small>${c.length} found</small></header><div class="grid">${c.map(collCardHTML).join('')}</div></section>`:'');
 }
 const count=(n,one,many)=>`${n} ${n===1?one:many||one+'s'}`;
 // Someday: everything not dated ahead and not done. Chips narrow it, and only it.
@@ -1325,7 +1338,7 @@ const ahead=i=>i.when&&ideaEnd(i)>=todayStr();
 const someday=()=>S.ideas.filter(i=>!didOf(i).length&&!ahead(i));
 const catNow=()=>someday().some(i=>i.category===S.ideaFilter)?S.ideaFilter:'all';
 const inCat=()=>{const c=catNow();return someday().filter(i=>c==='all'||i.category===c)};
-const catLeaf=i=>`<span class="leaf">${icon(i.category)}</span>`;
+const catLeaf=i=>`<span class="leaf bare">${icon(i.category)}</span>`;
 // a run inside one month reads "16–18"; one that crosses into the next shows its first day
 const dayRun=i=>{const a=dayBits(i.when),e=ideaEnd(i),b=dayBits(e);return e>i.when&&a.m===b.m&&a.y===b.y?`${a.d}–${b.d}`:`${a.d}`};
 const dateLeaf=i=>`<span class="leaf date"><i>${dayBits(i.when).mon}</i><b>${dayRun(i)}</b></span>`;
@@ -1374,7 +1387,7 @@ function pickHTML(){
 
 function openIdea(id){
   const i=S.ideas.find(x=>x.id===id);if(!i)return;
-  const facts=[i.category&&esc(i.category),i.when&&whenLine(i)].filter(Boolean).join(' · ');
+  const facts=[i.category&&esc(i.category),i.when&&whenLine(i)].filter(Boolean).join(icon('cal',20));
   openOverlay(`
    <div class="sheet-body page">
      ${pageHead(i.title,`openIdeaForm('${id}')`)}
@@ -1382,7 +1395,7 @@ function openIdea(id){
      ${i.desc?`<section class="card"><div id="idea-body" class="body">${ideaBody(i)}</div></section>`:''}
      <div id="idea-did">${didHTML(i)}</div>
      ${i.loc?whereHTML([i.loc],'ideamap',extMapLinks(i.loc)):''}
-     ${noteBoxes('idea',id,i.notes)}
+     <div class="card">${noteBoxes('idea',id,i.notes)}</div>
      <button class="txt" onclick="delIdea('${id}')">Delete idea</button>
    </div>`,i.title);
   pageStrip();
@@ -1401,7 +1414,7 @@ function openIdeaForm(id){
   F={locs:i&&i.loc?[canonLoc(i.loc)]:[],max:1};
   openOverlay(`${formHead(i?'Edit idea':'New idea',`saveIdea('${id||''}')`)}
    <div class="sheet-body pad form">
-     <label for="f-title">Title<span class="count" id="f-count"></span></label><input id="f-title" maxlength="${TITLE_MAX}" oninput="titleCount()" value="${esc(i?i.title:'')}" placeholder="Picnic at the botanical garden">
+     <label for="f-title">Title<span class="count" id="f-count"></span></label><input id="f-title" maxlength="${TITLE_MAX}" oninput="titleCount()" value="${esc(i?i.title:'')}">
      <label for="f-cat">Category</label><select id="f-cat">${CATS.map(c=>`<option ${i&&i.category===c?'selected':''}>${c}</option>`).join('')}</select>
      <div class="row2">
        <div><div class="lb"><label for="f-when">Day</label><button type="button" class="txt" id="f-when-x" aria-label="Clear the day" onclick="clearWhen()">Clear</button></div>
@@ -1568,8 +1581,8 @@ async function searchPlaces(q){
 function placeBtn(p,tag){
   const l={name:p.name,lat:p.lat,lng:p.lng,addr:p.addr||null};
   const payload=esc(JSON.stringify(l));
-  const sub=[p.addr&&p.addr!==p.name?p.addr:'',tag||''].filter(Boolean).join(' · ');
-  return `<button type="button" class="li" onclick='addLoc(JSON.parse(this.dataset.l))' data-l="${payload}"><span class="t">${esc(p.name)}${sub?`<small>${esc(sub)}</small>`:''}</span>${icon('plus',20)}</button>`;
+  const sub=p.addr&&p.addr!==p.name?p.addr:'';
+  return `<button type="button" class="li" onclick='addLoc(JSON.parse(this.dataset.l))' data-l="${payload}"><span class="t">${esc(p.name)}${sub?`<small>${esc(sub)}</small>`:''}</span>${tag?`<small>${esc(tag)}</small>`:''}${icon('plus',20)}</button>`;
 }
 // typing alone surfaces spots you've already used — by label or by address — so a place
 // you've been can be re-entered without going near the network
@@ -1666,7 +1679,7 @@ function openDateForm(id){
   F={locs:d?(d.locs||[]).map(canonLoc):[],max:8};
   openOverlay(`${formHead(d?'Edit date':'Log a date',`saveDate('${id||''}')`)}
    <div class="sheet-body pad form">
-     <label for="f-title">What did you do?<span class="count" id="f-count"></span></label><input id="f-title" maxlength="${TITLE_MAX}" oninput="titleCount()" value="${esc(d?d.title:'')}" placeholder="Sunset picnic + gelato walk">
+     <label for="f-title">What did you do?<span class="count" id="f-count"></span></label><input id="f-title" maxlength="${TITLE_MAX}" oninput="titleCount()" value="${esc(d?d.title:'')}">
      <label for="f-day">Day</label><input type="date" id="f-day" value="${d?d.day:todayStr()}">
      <label for="loc-q">Stops along the way</label>${locPickerHTML()}
    </div>`,d?'Edit date':'Log a date');
@@ -1726,7 +1739,7 @@ function openDate(id){
     return pts.concat(line);
   });
 }
-const whereHTML=(locs,map,more='')=>`<section class="card"><header><h2>Where</h2></header><div id="${map}" class="map"></div><div>${locs.map((l,ix)=>`<div class="stop">${map==='ideamap'?`<span class="pin-idea">${icon('bulb',19)}</span>`:`<span class="n">${locs.length>1?ix+1:''}</span>`}${stopName(labelOf(l),l.addr)}</div>`).join('')}</div>${more}</section>`;
+const whereHTML=(locs,map,more='')=>`<section class="open"><header><h2>Where</h2></header><div id="${map}" class="map"></div><div>${locs.map((l,ix)=>`<div class="stop">${map==='ideamap'?`<span class="pin-idea">${icon('bulb',19)}</span>`:`<span class="n">${locs.length>1?ix+1:''}</span>`}${stopName(labelOf(l),l.addr)}</div>`).join('')}</div>${more}</section>`;
 const stopName=(name,addr)=>`<span class="w"><b>${esc(name)}</b>${addr&&addr!==name?`<span>${esc(addr)}</span>`:''}</span>`;
 // deleting is two-person: one of you moves it to the trash, the other confirms (or
 // either restores). Guards accidental taps by asking first.
@@ -1782,7 +1795,7 @@ function photoSection(owner){
   const add=(l,c)=>`<button class="${c}" onclick="pickPhotos('${owner}')">${icon('plus',20)}${l}</button>`,fromAlbum=coll&&photosOf(ALBUM).length?`<button class="txt" onclick="openCollPick('${owner}')">Add from Gallery</button>`:'';
   if(!ph.length)return [`<section class="card blank"><h2>No photos yet</h2>${add('Add photos','btn')}${fromAlbum}</section>`];
   if(selecting(owner))return [selBarHTML(owner),...photoRows(owner,ph,1.9)];
-  if(arrangeMode)return [`<div class="selbar"><b>The star marks the cover</b><button class="txt" onclick="toggleArrange()">Done</button></div>`,`<div class="sq">${ph.map(({p,ix})=>`<div><span class="ph">${pic(p)}${secsTag(p)}</span>
+  if(arrangeMode)return [`<div class="selbar"><b>Arrange</b><button class="txt" onclick="toggleArrange()">Done</button></div>`,`<div class="sq">${ph.map(({p,ix})=>`<div><span class="ph">${pic(p)}${p===cov?'<span class="tag">Cover</span>':secsTag(p)}</span>
       <div class="arr">${ib('left',`Move photo ${ix+1} earlier`,`movePhoto('${owner}',${ix},-1)`,ix===0?'disabled':'')}${ib('star',`Make photo ${ix+1} the cover`,`setCover('${owner}','${p.id}')`,`aria-pressed="${p===cov}"`)}${ib('right',`Move photo ${ix+1} later`,`movePhoto('${owner}',${ix},1)`,ix===ph.length-1?'disabled':'')}</div></div>`).join('')}</div>`];
   return [...photoRows(owner,ph.filter(x=>x.p!==cov),1.9),`<div class="acts">${add('Add photos or a clip','txt')}${fromAlbum}${ph.length>1?`<button class="txt" onclick="toggleArrange()">Arrange</button>`:''}<button class="txt" onclick="selStart('${owner}')">Select</button></div>`];
 }
@@ -2517,14 +2530,14 @@ function openPlace(name,ids){
 function closeSettings(){setTab(S.from||'ideas')}
 function settingsView(){
   const st=S.settings,homes=st.homes||[],trash=S.dates.filter(d=>d.trash);
-  const card=(t,b,h=t)=>`<section class="card set"><header><h2>${h}</h2></header>${b}</section>`;
-  return `<header class="top"><button class="txt" style="padding-left:11px" onclick="closeSettings()">${icon('left',20)}Back</button></header><h1 style="padding:2px 4px 14px">Settings</h1>`
+  const card=(t,b,h=t,end='')=>`<section class="part set"><header><h2>${h}</h2>${end}</header>${b}</section>`;
+  return `<header class="top"><button class="txt" style="padding-left:11px" onclick="closeSettings()">${icon('left',20)}Back</button></header><h1 style="padding:2px 4px 14px">Settings</h1><div class="card">`
    +card('Homes',`${bothKeys().map(k=>{const ix=k==='A'?0:1,h=homes[ix],mine=k===S.me,set=h&&h.lat!=null;return `<div class="stop">${who(k)}<span class="w"><b>${esc(pname(k))}</b><span>${set?esc(h.addr||h.label):'Not set yet'}</span></span>${mine?`<button class="txt" onclick="pickHome(${ix})">${set?'Change':'Set'}</button>`:''}</div>`}).join('')}`)
    +(trash.length?card('Trash',trash.map(d=>{const mine=d.trash.by===S.me;return `<div class="bin"><b>${esc(d.title)}</b><p class="note">Dated ${dayShort(d.day)}, trashed by ${mine?`you. Deleted forever once ${esc(pname(otherOf(S.me)))} confirms.`:esc(pname(d.trash.by))}</p>
      <div class="acts" style="margin-top:10px"><button class="txt" onclick="restoreDate('${d.id}')">Restore</button>${mine?'':`<button class="txt" onclick="hardDeleteDate('${d.id}')">Delete forever</button>`}</div></div>`}).join(''),`Trash${toDecide()?` <i>${toDecide()}<span class="sr"> for you to decide</span></i>`:''}`):'')
    +card('Backup',`<div id="backupbox">${backupHTML()}</div>`)
-   +card('Account',`<p>${esc(S.user.email||'')}</p><button class="txt" onclick="signOut()">Sign out</button>`)
-   +card('Version',`<div id="verline">${verHTML()}</div>`);
+   +card('Account',`<p class="note">${esc(S.user.email||'')}</p>`,'Account',`<button class="txt" onclick="signOut()">Sign out</button>`)
+   +card('Version',`<div id="verline">${verHTML()}</div>`)+'</div>';
 }
 function setMe(k){S.me=k;localStorage.setItem('dj_me',k);render();toast(`Hi, ${pname(k)}`)}
 function pickHome(ix){

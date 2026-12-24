@@ -19,6 +19,7 @@
   "All ideas",
   "All years",
   "Another",
+  "Apple Maps",
   "Arrange",
   "Arts & culture",
   "At home",
@@ -30,6 +31,7 @@
   "Collections",
   "Coming up",
   "ConsoliDated",
+  "Cover",
   "Dates",
   "Day",
   "Day trip",
@@ -46,6 +48,7 @@
   "Food & drink",
   "Gallery",
   "Go to",
+  "Google Maps",
   "Homes",
   "Ideas",
   "Import our list of #",
@@ -134,6 +137,12 @@
    ],
    "lost": "that there is something to read, and what opens it"
   },
+  "Arts & culture In # days, (month) #": {
+   "on": [
+    "an idea with a place"
+   ],
+   "lost": "what kind of idea it is, and when"
+  },
   "Dated (month) #, trashed by Ms. Chairgirl": {
    "on": [
     "settings"
@@ -195,12 +204,6 @@
    ],
    "lost": "what an empty Gallery is for, since there is no photo to show it"
   },
-  "Picnic at the botanical garden": {
-   "on": [
-    "an idea form"
-   ],
-   "lost": "nothing: a candidate to cut"
-  },
   "Private until you’ve both shared": {
    "on": [
     "a date",
@@ -233,23 +236,11 @@
    ],
    "lost": "that checklists exist: nothing else shows it"
   },
-  "Sunset picnic + gelato walk": {
-   "on": [
-    "a date form"
-   ],
-   "lost": "nothing: a candidate to cut"
-  },
   "That’s the beginning": {
    "on": [
     "dates"
    ],
    "lost": "that the list ends here, rather than stopping short"
-  },
-  "The star marks the cover": {
-   "on": [
-    "arranging"
-   ],
-   "lost": "what the star does"
   },
   "Ticked off (#)": {
    "on": [
