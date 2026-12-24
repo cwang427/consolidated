@@ -85,6 +85,7 @@ code{background:#eee;padding:1px 5px;font-size:var(--fs-m);overflow-wrap:anywher
 .acts{display:flex;flex-wrap:wrap;gap:0 22px}
 .lab{display:flex;justify-content:space-between;align-items:center;gap:14px;min-height:var(--tap);margin:20px 0 2px;font-size:var(--fs-m);font-weight:var(--w-bold)}
 .note{font-size:var(--fs-m);opacity:var(--quiet)}
+.note svg{display:inline-block;vertical-align:-2px}
 
 /* The frame: something waiting to happen, or to be written. */
 .frame{display:flex;flex-direction:column;width:100%;border:var(--edge) solid var(--k);padding:14px}
@@ -113,11 +114,13 @@ code{background:#eee;padding:1px 5px;font-size:var(--fs-m);overflow-wrap:anywher
 /* ---- days ---- */
 .day{display:block;width:100%;background:var(--g);color:var(--k);transition:background .35s,color .35s}
 .day:active{opacity:1}
-.day .t{display:block;padding:14px var(--gutter) 18px}
+.day .t{display:block;padding:12px var(--gutter) 26px}   /* nearer its own photos than the next day's */
 .day .s{display:block;font-size:var(--fs-m)}
 .day .h{font-size:var(--fs-name);margin-bottom:5px}
 .day.bare{--g:var(--paper);--k:var(--ink);background:var(--g);color:var(--k)}
-.day.bare+.day.bare{border-top:1px solid var(--rule)}
+.day.bare{padding:16px var(--gutter)}
+.day.bare .t{padding:12px 14px 14px;border:var(--edge) solid}
+.day.bare+.day.bare{padding-top:0}
 .ph{position:relative;display:block;overflow:hidden;width:100%}
 .ph img{width:100%;height:100%;object-fit:cover}
 .lead{max-height:min(460px,84dvh)}
@@ -140,7 +143,8 @@ code{background:#eee;padding:1px 5px;font-size:var(--fs-m);overflow-wrap:anywher
 .gr>span{color:#6b6b6b}
 .gr img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .gr .now{color:var(--ink);font-weight:var(--w-bold);box-shadow:inset 0 0 0 var(--edge) var(--ink)}
-.gr .bare{background:var(--ink);color:var(--paper);font-weight:var(--w-bold)}
+.gr .bare{font-weight:var(--w-bold);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
+.gr .tag{padding:2px 0 0 5px;line-height:1.2}
 .gr.dow{position:sticky;top:52px;z-index:2;background:var(--paper)}
 .gr.dow>*{aspect-ratio:auto;height:26px}
 
@@ -271,7 +275,7 @@ label,.lb{display:flex;justify-content:space-between;align-items:flex-end;min-he
 .mapkeys{display:flex;align-items:center;gap:16px;height:var(--tap);padding:0 var(--gutter);font-size:var(--fs-m);font-weight:var(--w-bold)}
 .box{position:relative;height:var(--tap);padding-left:31px;white-space:nowrap}
 .box .pin-idea{display:inline-block;width:16px;height:16px;border-width:5px;transform:none;margin-left:2px;vertical-align:-2px}
-.mapkeys select{width:auto;font-size:16px;margin-left:auto;min-height:var(--tap);border:0;padding:0 24px 0 6px;background-position:right 2px center;max-width:46%;text-overflow:ellipsis}
+.mapkeys select{width:auto;field-sizing:content;font-size:16px;margin-left:-4px;min-height:var(--tap);border:0;padding:0 24px 0 6px;background-position:right 2px center;max-width:46%;text-overflow:ellipsis}
 .pin-home{width:max-content;display:flex;align-items:center;gap:5px;background:#111;color:#fff;padding:3px 8px 3px 5px;font-size:var(--fs-s);font-weight:var(--w-bold);line-height:1.4;white-space:nowrap;box-shadow:0 0 0 1.5px #fff;transform:translate(-50%,-50%)}
 .tight .pin-home b{display:none}.tight .pin-home{padding:3px 5px}
 .pin-home b{font-weight:inherit}
@@ -844,11 +848,11 @@ function paintVer(){const el=$('verline');if(el)el.innerHTML=verHTML()}
 
 function verHTML(){
   const v=S.ver,me=`<b>${esc(BUILD)}</b>`;
-  if(v==='…')return `${me} · checking…`;
-  if(!v)return `${me}<br><button class="txt" onclick="checkBuild()">Check for updates</button>`;
-  if(v==='?')return `${me} · couldn’t check for updates<br><button class="txt" onclick="checkBuild()">Try again</button>`;
-  if(v===BUILD)return `${me} · up to date<br><button class="txt" onclick="checkBuild()">Check again</button>`;
-  return `${me} · <b>${esc(v)} is live</b>
+  if(v==='…')return `<span class="note">${me} · checking…</span>`;
+  if(!v)return `<span class="note">${me}</span><br><button class="txt" onclick="checkBuild()">Check for updates</button>`;
+  if(v==='?')return `<span class="note">${me} · couldn’t check for updates</span><br><button class="txt" onclick="checkBuild()">Try again</button>`;
+  if(v===BUILD)return `<span class="note">${me} · up to date</span><br><button class="txt" onclick="checkBuild()">Check again</button>`;
+  return `<span class="note">${me} · </span><b>${esc(v)} is live</b>
    <button class="btn" onclick="location.reload()">Reload to update</button>`;
 }
 // ══════════ overlays ══════════
@@ -1100,8 +1104,8 @@ function noteBoxes(kind,id,notes,sealed,blind){
     if(mine)return say(`<textarea id="nb-${kind}-${k}" aria-label="${kind==='idea'?'Your notes':'Your reflection'}" placeholder="${kind==='idea'?'Links, cravings, plans…':'What do you remember?'}" oninput="autoGrow(this,true)" onfocus="caretAfterKeyboard(this)" onblur="saveNote('${kind}','${id}','${k}')">${esc(v)}</textarea>
       ${!gate?'':shared(sealed,k)
         ?`<p class="note">Shared. Later edits show up straight away.</p>`
-        :`<button class="btn" onclick="shareRefl('${id}','${k}')">${icon('lock',20)}Share with ${esc(pname(other))}</button>
-          <p class="note">Only you can see this. Once you’ve both shared, you’ll each see the other’s.</p>`}`);
+        :`<button class="btn" onclick="shareRefl('${id}','${k}')">Share with ${esc(pname(other))}</button>
+          <p class="note">${icon('lock',16)} Only you can see this. Once you’ve both shared, you’ll each see the other’s.</p>`}`);
     // the partner's words must not reach the page at all while sealed
     if(gate&&!(shared(sealed,k)&&shared(sealed,S.me)))
       return say(shared(sealed,k)?`<p class="ro">Written and waiting. Share yours to open it.</p>`:`<p class="ro q">Nothing shared yet</p>`);
@@ -1510,7 +1514,7 @@ const whereOf=d=>(d.locs||[]).map(l=>esc(labelOf(l))).join(' → ');
 function dayHTML(d){
   const cov=coverOf(d),rest=photosOf(d.id).filter(p=>p!==cov),where=whereOf(d);
   return `<button class="day${cov?'':' bare'}" data-mem="${d.id}"${cov?` data-tone="${cov.id}"`:''} onclick="openDate('${d.id}')">${cov?still(cov,{cls:'lead',sharp:true}):''}${stripHTML(rest)}
-    <span class="t"><span class="h">${esc(d.title)}</span><span class="s">${dayLine(d.day)}${where?' · '+where:''}</span></span></button>`;
+    <span class="t"><span class="h">${esc(d.title)}</span><span class="s">${dayLine(d.day)}${where?' · '+where:''}${cov?'':' · No photos yet'}</span></span></button>`;
 }
 // one row of what else is in there; past about four photos the last one says how many more
 function stripHTML(list){
@@ -1550,7 +1554,7 @@ function monthHTML(y,m,by,now){
   let c='<i></i>'.repeat(new Date(y,m-1,1).getDay());
   for(let d=1;d<=n;d++){
     const ds=`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`,es=by[ds],cov=es&&es.map(coverOf).find(Boolean);
-    c+=es?`<button${cov?'':' class="bare"'} aria-label="${esc(es.map(e=>e.title).join(', '))}, ${name} ${d}" onclick="dayTap('${ds}')">${cov?pic(cov):d}</button>`
+    c+=es?`<button${cov?'':' class="bare"'} aria-label="${esc(es.map(e=>e.title).join(', '))}, ${name} ${d}" onclick="dayTap('${ds}')">${cov?`${pic(cov)}<b class="tag">${d}</b>`:d}</button>`
       :`<span${ds===now?' class="now"':''}>${d}</span>`;
   }
   return `<section><h2>${name}</h2><div class="gr">${c}</div></section>`;
@@ -1677,7 +1681,7 @@ function photoRows(owner,list,per){
 function photoSectionHTML(owner){
   const ph=photosOf(owner).map((p,ix)=>({p,ix})),coll=collOf(owner),cov=leadOf(owner);
   const add=`onclick="pickPhotos('${owner}')">Add photos or a clip</button>`,fromAlbum=coll&&photosOf(ALBUM).length?`<button class="txt" onclick="openCollPick('${owner}')">Add from Photos</button>`:'';
-  if(!ph.length)return `<div class="in"><div class="frame blank"><p class="h">No photos yet</p><p>${coll?'The first one becomes the cover':'The first one leads this page and gives it its color'}</p><button class="btn" ${add}</div>${fromAlbum}</div>`;
+  if(!ph.length)return `<div class="in"><div class="frame blank"><p class="h">No photos yet</p><p>${coll?'The first one becomes the cover':'The first one sets this page’s color'}</p><button class="btn" ${add}</div>${fromAlbum}</div>`;
   if(selecting(owner))return selBarHTML(owner)+photoRows(owner,ph,1.9).join('');
   if(arrangeMode)return `<div class="selbar"><b>The star marks the cover</b><button onclick="toggleArrange()">Done</button></div><div class="sq">${ph.map(({p,ix})=>`<div><span class="ph">${pic(p)}${secsTag(p)}</span>
       <div class="arr"><button aria-label="Move photo ${ix+1} earlier" onclick="movePhoto('${owner}',${ix},-1)" ${ix===0?'disabled':''}>${icon('left')}</button><button aria-label="Make photo ${ix+1} the cover" aria-pressed="${p===cov}" onclick="setCover('${owner}','${p.id}')">${icon('star')}</button><button aria-label="Move photo ${ix+1} later" onclick="movePhoto('${owner}',${ix},1)" ${ix===ph.length-1?'disabled':''}>${icon('right')}</button></div></div>`).join('')}</div>`;
@@ -2311,7 +2315,7 @@ function mapKeysHTML(){
   if(bigShow.cat!=='all'&&!cats.includes(bigShow.cat))bigShow.cat='all';
   const box=(k,l)=>`<button class="box" role="checkbox" aria-checked="${bigShow[k]}" onclick="bigSet({${k}:!bigShow.${k}})">${l}</button>`;
   return box('mems','Memories')+box('ideas','Ideas <span class="pin-idea"></span>')
-    +(bigShow.ideas&&cats.length>1?`<select aria-label="Which ideas" onchange="bigSet({cat:this.value})">${['all'].concat(cats).map(c=>`<option value="${esc(c)}"${bigShow.cat===c?' selected':''}>${c==='all'?'All ideas':esc(c)}</option>`).join('')}</select>`:'');
+    +(bigShow.ideas&&cats.length>1?`<select aria-label="Which ideas" onchange="bigSet({cat:this.value})">${['all'].concat(cats).map(c=>`<option value="${esc(c)}"${bigShow.cat===c?' selected':''}>${c==='all'?'All':esc(c)}</option>`).join('')}</select>`:'');
 }
 function bigSet(o){blurActive();Object.assign(bigShow,o);render()}
 // one entry per distinct place, however many times you've been, latest visit first
@@ -2386,7 +2390,7 @@ function settingsView(){
      <div class="acts"><button class="txt" onclick="restoreDate('${d.id}')">Restore</button>${mine?'':`<button class="txt" onclick="hardDeleteDate('${d.id}')">Delete forever</button>`}</div>`}).join('')}</section>`:''}
    <section class="set"><h2>Backup</h2><p class="note">Everything, photos included, in one file</p><div id="backupbox">${backupHTML()}</div></section>
    <section class="set"><h2>Account</h2><p class="note">Signed in as ${esc(S.user.email||'')}</p><button class="txt" onclick="signOut()">Sign out</button></section>
-   <section class="set"><h2>Version</h2><div id="verline" class="note">${verHTML()}</div></section></div>`;
+   <section class="set"><h2>Version</h2><div id="verline">${verHTML()}</div></section></div>`;
 }
 function setMe(k){S.me=k;localStorage.setItem('dj_me',k);render();toast(`Hi, ${pname(k)}`)}
 function pickHome(ix){
