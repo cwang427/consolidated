@@ -296,7 +296,8 @@ label,.lb{display:flex;justify-content:space-between;align-items:center;min-heig
 #bigmap{height:calc(100dvh - 184px - var(--bar) - var(--safe-b));min-height:260px;margin:0 calc(-1*var(--gutter)) calc(-14px);border-radius:0}
 .mapkeys{display:flex;align-items:center;gap:8px;padding:0 0 10px}
 .mapkeys .chips{margin:0;flex-wrap:nowrap;flex:none}
-.mapkeys select{width:auto;field-sizing:content;font-size:16px;font-weight:var(--w-bold);min-height:var(--tap);border:0;border-radius:22px;padding:0 36px 0 14px;min-width:0;background:var(--caret) right 12px center no-repeat var(--btn);text-overflow:ellipsis}
+.mapkeys .kind{position:relative;display:flex;min-width:0}.kind svg{position:absolute;left:12px;top:12px;color:var(--red);pointer-events:none}
+.mapkeys select{width:auto;field-sizing:content;font-size:16px;font-weight:var(--w-bold);min-height:var(--tap);border:0;border-radius:22px;padding:0 36px 0 37px;min-width:0;background:var(--caret) right 12px center no-repeat var(--btn);text-overflow:ellipsis}
 .pin-home{width:max-content;display:flex;align-items:center;gap:5px;background:var(--ink);color:#fff;border-radius:15px;padding:4px 11px 4px 7px;font-size:var(--fs-s);line-height:1.4;white-space:nowrap;box-shadow:0 0 0 1.5px #fff;transform:translate(-50%,-50%)}
 /* with no room for the names, a home is a little house, outlined so two close ones stay two */
 .tight .leaflet-marker-icon:has(.pin-home){filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff)}
@@ -359,7 +360,7 @@ label,.lb{display:flex;justify-content:space-between;align-items:center;min-heig
 
 :root{--tick:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E");
   --caret:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' fill='none' stroke='%2343302a' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m1.5 1.5 5.5 5.5 5.5-5.5'/%3E%3C/svg%3E")}
-@media(max-width:374px){.seg button{padding:0 11px}.chips button{padding:0 12px 0 10px}.mapkeys select{padding-left:10px}}
+@media(max-width:374px){.seg button{padding:0 11px}.chips button{padding:0 12px 0 10px}}
 @media(prefers-reduced-motion:reduce){*,::before,::after{animation-duration:0s!important;transition-duration:0s!important}}
 </style>
 </head>
@@ -502,7 +503,7 @@ const lastDid=i=>{const d=didOf(i);return d.length?d[d.length-1]:0};
 const timesTxt=n=>n===1?'once':n===2?'twice':`${n} times`;
 function didHTML(i){
   const d=didOf(i);
-  if(!d.length)return `<button class="btn" onclick="markDid('${i.id}')">We did this</button><p class="note">This idea moves to Done. You can do it again.</p>`;
+  if(!d.length)return `<button class="btn" onclick="markDid('${i.id}')">We did this</button><p class="note">This idea moves to Done, at the end of Ideas</p>`;
   return `<section class="card"><header><h2>Done ${timesTxt(d.length)}</h2></header><button class="btn" onclick="markDid('${i.id}')">We did it again</button>
     <button class="txt" onclick="undoDid('${i.id}')">Undo last time</button></section>`;
 }
@@ -2442,7 +2443,7 @@ function mapKeysHTML(){
   // one control for ideas: which kind, or none
   const now=bigShow.ideas?bigShow.cat:'none',o=(v,l)=>`<option value="${esc(v)}"${v===now?' selected':''}>${esc(l)}</option>`;
   return `<div class="chips">${chip(bigShow.mems,'Visited','bigSet({mems:!bigShow.mems})',{at:`role="checkbox" aria-checked="${bigShow.mems}"`})}</div>`
-    +(cats.length?`<select aria-label="Ideas on the map" onchange="bigIdeas(this.value)">${o('all','All ideas')}${cats.length>1?cats.map(c=>o(c,c)).join(''):''}${o('none','No ideas')}</select>`:'');
+    +(cats.length?`<span class="kind">${icon('bulb',19)}<select aria-label="Ideas on the map" onchange="bigIdeas(this.value)">${o('all','All ideas')}${cats.length>1?cats.map(c=>o(c,c)).join(''):''}${o('none','No ideas')}</select></span>`:'');
 }
 const bigIdeas=v=>bigSet(v==='none'?{ideas:false}:{ideas:true,cat:v});
 function bigSet(o){blurActive();Object.assign(bigShow,o);render()}

@@ -146,7 +146,7 @@ test('I4','ticking, doing again and taking one off',async pg=>{
  await btn(pg,'We did this').click();yes(await dlg(pg).getByText('Done once').isVisible(),'not counted');await btn(pg,'We did it again').click();yes(await dlg(pg).getByText('Done twice').isVisible(),'not twice');
  await btn(pg,'Undo last time').click();await dlg(pg).getByRole('button',{name:'Take one off'}).click();yes(await dlg(pg).getByText('Done once').isVisible(),'not taken off')});
 test('I7','an idea’s page says where it goes once done, and that your partner can read your notes',async pg=>{
- await btn(pg,/Oakland/).click();yes(await dlg(pg).getByText('This idea moves to Done. You can do it again.').isVisible(),'done');yes(await dlg(pg).getByText('Ms. Chairgirl can read this too').isVisible(),'notes')});
+ await btn(pg,/Oakland/).click();yes(await dlg(pg).getByText('This idea moves to Done, at the end of Ideas').isVisible(),'done');yes(await dlg(pg).getByText('Ms. Chairgirl can read this too').isVisible(),'notes')});
 test('I8','a dated row adds only what its little calendar leaf leaves out',async pg=>{
  eq(await btn(pg,/Getaway cabin/).locator('small').textContent(),'2027')},{fx:rich});
 test('G7','one place is marked beside its address as it is on the map',async pg=>{
@@ -172,6 +172,8 @@ test('G1','the map shows dates and ideas, and either can be hidden',async pg=>{
  const l=pg.getByRole('combobox',{name:'Ideas on the map'}),v=pg.getByRole('checkbox',{name:'Visited'});const o=await l.locator('option').allTextContents();eq([o[0],o.at(-1)],['All ideas','No ideas']);
  await l.selectOption('No ideas');await pg.waitForTimeout(200);eq(await n(),[a[0],0]);await v.click();await pg.waitForTimeout(200);eq(await n(),[0,0]);
  await l.selectOption('Outdoors');await pg.waitForTimeout(200);const b=await n();yes(!b[0]&&b[1]>0&&b[1]<5,'one kind '+b);await l.selectOption('All ideas');await v.click();await pg.waitForTimeout(200);eq(await n(),a)});
+test('G9','the ideas control wears the same bulb as the pins it shows',async pg=>{
+ await go(pg,'Map');await pg.waitForTimeout(400);eq(await pg.evaluate(()=>{const p=e=>e.querySelector('svg path').getAttribute('d'),s=document.querySelector('#mapkeys select').parentElement;return s.querySelector('svg')&&p(s)===p(document.querySelector('#bigmap .pin-idea'))}),true)});
 test('G8','homes too close to tell apart share one pin that names both',async pg=>{
  await go(pg,'Map');await pg.waitForTimeout(700);const vis=()=>pg.evaluate(()=>[...document.querySelectorAll('#bigmap .pin-home')].filter(e=>e.getClientRects().length).map(e=>[...e.querySelectorAll('svg')].filter(x=>x.getClientRects().length).length));
  await pg.evaluate(()=>{bigMap.setZoom(6,{animate:false})});await pg.waitForTimeout(200);eq(await vis(),[2]);
