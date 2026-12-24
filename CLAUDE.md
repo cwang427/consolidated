@@ -91,14 +91,26 @@ pass. That is how the Times New Roman bug was caught.
 - `[hidden]{display:none!important}` exists because component CSS uses `display:flex` — removing it re-exposes the bottom bar on the login screen.
 - Emoji/theming: the user wants **minimal love/heart theming**. No emoji in the app's own words or icons (`IC` holds the drawn icons); what the couple wrote, `SEED` included, is left alone. The calendar mark on the sign-in screens is a custom `.jul` element showing **JUL 19** (a date meaningful to the user — the 📆 emoji hardcodes July 17, don't swap back). Home-screen icon is `apple-touch-icon.png`, a single date fruit (the pun).
 - The Year view runs from the later of this month and the newest memory's month back to the oldest memory's, **empty months included** (`yearParts()`): the gaps are worth seeing. Two memories on one day open a short list (`dayTap`).
-- Test suite resets to one canonical `FIXTURE()` at the start of every section (`resetFixture()`), so a section that mutates state can't silently break later ones — that had happened repeatedly.
 - `SEED` array = one-tap import of the couple's original idea list; shown only while the `ideas` collection is empty.
 
 ## Testing
 
-**The test suite lives in the session scratchpad, not the repo, so it can be lost** — the ~500-check suite was, between sessions. Changes since then were verified with focused per-feature harnesses. Any suite kept in this public repo must use placeholder emails only (identity matching hashes real ones, so fixtures that need a real partner identity should set `S.me` directly instead).
+`cd tests && npm install && npm test` runs everything in about a minute. It opens the real
+`index.html` in a phone-sized headless browser, on sample data, with a stand-in database that
+records every write; nothing signs in or reaches the real one.
 
-No test framework. Verify changes headlessly with Playwright: load `index.html` with CDN scripts stubbed from npm packages (`leaflet`, `firebase` UMD builds), inject state into the global `S` object, assert on DOM, screenshot at 390×844. Firebase network calls can't run in tests — inject state instead of signing in.
+- `ui.test.js`: what a person sees and taps. `ONLY=N2,D1 node ui.test.js` runs a few;
+  `ONLY=S1 SHOTS=<folder>` also saves a picture of every screen.
+- `writes.test.js`: every action that saves something must write exactly what `writes.json` says.
+  A difference means the stored data would change, so treat it as a stop, not a file to refresh.
+- `bugs.test.js`: faults that came back once.
+
+Write the failing test first, and never weaken one to get a pass. Look at the pictures too: the
+tests passed while a memory was opening scrolled past its cover. The tests don't cover Safari, a
+real phone, or signing in.
+
+**The repo is public.** Sample data only: placeholder emails, made-up homes, and the Creative
+Commons photos credited in `photo-credits.json`. A test that needs an identity sets `S.me`.
 
 ## Free-tier numbers (for advice consistency)
 
