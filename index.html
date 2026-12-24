@@ -12,7 +12,7 @@
 <meta name="theme-color" content="#f8e2a6">
 <!-- Bump this on every deploy. Settings reads it, and compares it against the copy
      live on Pages, so you can tell whether your phone is showing the latest. -->
-<meta name="build" content="2026-12-24.6">
+<meta name="build" content="2026-12-24.7">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&display=swap" rel="stylesheet">
@@ -94,6 +94,7 @@ code{background:var(--fill);padding:1px 5px;border-radius:4px;font-size:var(--fs
 .card>.btn,.card>.txt,.card>.acts{margin-top:12px}
 .card.blank{text-align:center;padding:26px 20px 24px}
 .card.blank h2{margin-bottom:6px}
+.card>header:last-child,.card.blank h2:last-child{margin-bottom:0}
 .note{font-size:var(--fs-s);color:var(--soft)}
 .note svg{display:inline-block;vertical-align:-2px}
 
@@ -231,6 +232,7 @@ code{background:var(--fill);padding:1px 5px;border-radius:4px;font-size:var(--fs
 .seal{background:linear-gradient(152deg,#efcfa6 50%,#0000 50.3%) 0 0/50% 74px no-repeat,linear-gradient(-152deg,#efcfa6 50%,#0000 50.3%) 100% 0/50% 74px no-repeat,#e3b98a;text-align:center;padding:36px 16px 18px}
 .seal h3{flex-direction:column;gap:6px;margin-bottom:2px}
 .seal .who{width:52px;height:52px;background:var(--paper);box-shadow:var(--shade)}
+.seal p{text-wrap:balance}
 
 /* ---- lists in user text ---- */
 .body{overflow-wrap:anywhere}
@@ -339,8 +341,8 @@ label,.lb{display:flex;justify-content:space-between;align-items:center;min-heig
 
 /* ---- sign in, first run, settings, pick one ---- */
 .hello{min-height:100dvh;margin-bottom:calc(-14px - var(--bar) - var(--safe-b));padding:max(20px,5dvh) 0 28px}
-.hello h1{text-align:center;margin:16px 0 4px;font-size:34px}
-.hello>p{text-align:center;margin-bottom:18px}
+.hello h1{text-align:center;margin:16px 0 18px;font-size:34px}
+.hello>p{text-align:center;margin:-14px 0 18px}
 .hello .btn+.btn{margin-top:14px}
 .hello .card .btn{margin-top:18px}
 .jul{width:128px;margin:0 auto;padding-bottom:10px;text-align:center;overflow:hidden;line-height:1;font-weight:var(--w-bold);font-size:var(--fs-l)}
@@ -401,10 +403,11 @@ const S={ready:false,cfgOk:false,authKnown:false,user:null,settings:null,lost:nu
 const TITLE_MAX=80;                 // ~3 wrapped lines in a sheet head at 390px
 // maxlength stops typing without saying why, so the field says how much room is left.
 // Titles saved before the cap can exceed it, so the over case has to read sensibly too.
+// silent until the end is near: before that it is a number nobody asked for
 function titleCount(){
   const el=$('f-title'),out=$('f-count');if(!el||!out)return;
   const left=TITLE_MAX-[...el.value].length;            // count characters, not UTF-16 units
-  out.textContent=left>=0?`${left} left`:`${-left} over`;
+  out.textContent=left>20?'':left>=0?`${left} left`:`${-left} over`;
   out.classList.toggle('low',left<=10);
 }
 const $=id=>document.getElementById(id);
@@ -503,7 +506,7 @@ const lastDid=i=>{const d=didOf(i);return d.length?d[d.length-1]:0};
 const timesTxt=n=>n===1?'once':n===2?'twice':`${n} times`;
 function didHTML(i){
   const d=didOf(i);
-  if(!d.length)return `<button class="btn" onclick="markDid('${i.id}')">We did this</button><p class="note">This idea moves to Done, at the end of Ideas</p>`;
+  if(!d.length)return `<button class="btn" onclick="markDid('${i.id}')">We did this</button>`;
   return `<section class="card"><header><h2>Done ${timesTxt(d.length)}</h2></header><button class="btn" onclick="markDid('${i.id}')">We did it again</button>
     <button class="txt" onclick="undoDid('${i.id}')">Undo last time</button></section>`;
 }
@@ -517,7 +520,7 @@ function markDid(id){
 }
 async function undoDid(id){
   const find=()=>S.ideas.find(x=>x.id===id),n=didOf(find()).length;if(!n)return;
-  if(!await ask(n>1?'Take one off the count?':'Not done after all?',n>1?'Take one off':'Mark not done',{text:n>1?`It’ll read done ${timesTxt(n-1)}.`:'It goes back on the list.'}))return;
+  if(!await ask(n>1?'Take one off the count?':'Not done after all?',n>1?'Take one off':'Mark not done'))return;
   const i=find(),t=lastDid(i);if(!t)return;
   i.did=didOf(i).filter(x=>x!==t);paintDid(i);
   db.collection('ideas').doc(id).update({did:firebase.firestore.FieldValue.arrayRemove(t)})
@@ -922,11 +925,11 @@ function paintVer(){const el=$('verline');if(el)el.innerHTML=verHTML()}
 
 function verHTML(){
   const v=S.ver,me=`<b>${esc(BUILD)}</b>`;
-  if(v==='…')return `<p class="note">${me} · checking…</p>`;
+  if(v==='…')return `<p class="note">${me}, checking…</p>`;
   if(!v)return `<p class="note">${me}</p><button class="txt" onclick="checkBuild()">Check for updates</button>`;
-  if(v==='?')return `<p class="note">${me} · couldn’t check for updates</p><button class="txt" onclick="checkBuild()">Try again</button>`;
-  if(v===BUILD)return `<p class="note">${me} · up to date</p><button class="txt" onclick="checkBuild()">Check again</button>`;
-  return `<p>${me} · <b>${esc(v)} is live</b></p>
+  if(v==='?')return `<p class="note">${me}, couldn’t check for updates</p><button class="txt" onclick="checkBuild()">Try again</button>`;
+  if(v===BUILD)return `<p class="note">${me}, up to date</p>`;
+  return `<p>${me}, <b>${esc(v)} is live</b></p>
    <button class="btn" onclick="location.reload()">Reload to update</button>`;
 }
 // ══════════ overlays ══════════
@@ -1205,10 +1208,10 @@ function noteBoxes(kind,id,notes,sealed,blind){
     const mine=k===S.me,v=(notes&&notes[k])||'',other=otherOf(k);
     const say=(body,c='')=>`<section class="card say ${c}"><h3>${who(k)}${esc(pname(k))}</h3>${body}</section>`;
     if(mine)return say(`<textarea id="nb-${kind}-${k}" aria-label="${kind==='idea'?'Your notes':'Your reflection'}" placeholder="${kind==='idea'?'Links, cravings, plans…':'What do you remember?'}" oninput="autoGrow(this,true)" onfocus="caretAfterKeyboard(this)" onblur="saveNote('${kind}','${id}','${k}')">${esc(v)}</textarea>
-      ${kind==='idea'?`<p class="note">${esc(pname(other))} can read this too</p>`:!gate?'':shared(sealed,k)
+      ${!gate?'':shared(sealed,k)
         ?`<p class="note">Shared. Later edits show up straight away.</p>`
         :`<button class="btn" onclick="shareRefl('${id}','${k}')">Share with ${esc(pname(other))}</button>
-          <p class="note">${icon('lock',16)} Only you can see this. Once you’ve both shared, you’ll each see the other’s.</p>`}`);
+          <p class="note">${icon('lock',16)} Private until you’ve both shared</p>`}`);
     // the partner's words must not reach the page at all while sealed
     if(gate&&!(shared(sealed,k)&&shared(sealed,S.me)))
       return shared(sealed,k)?say('<p class="ro">Already written. Share yours to read it.</p>','seal'):say('<p class="ro q">Nothing shared yet</p>');
@@ -1313,7 +1316,7 @@ function ideaHits(q){
 // every year at once, so each result says which day; then any collection that matches
 function dateHits(q){
   const l=liveDates().filter(d=>hits(memHay(d),q)),c=S.colls.filter(c=>hits([c.title,c.desc,...photosOf(c.id).map(p=>p.caption)],q));
-  return (l.length?`<section class="card"><header><h2>Dates</h2><small>${l.length} found</small></header><div class="grid">${l.slice(0,SHOWN).map(d=>dateCell(d,true)).join('')}</div>${l.length>SHOWN?`<p class="note" style="margin-top:14px">These are the newest ${SHOWN}. Another word narrows it down.</p>`:''}</section>`:'')
+  return (l.length?`<section class="card"><header><h2>Dates</h2><small>${l.length} found</small></header><div class="grid">${l.slice(0,SHOWN).map(d=>dateCell(d,true)).join('')}</div>${l.length>SHOWN?`<p class="note" style="margin-top:14px">Showing the newest ${SHOWN}</p>`:''}</section>`:'')
     +(c.length?`<section class="card"><header><h2>Collections</h2><small>${c.length} found</small></header><div class="grid">${c.map(collCardHTML).join('')}</div></section>`:'');
 }
 const count=(n,one,many)=>`${n} ${n===1?one:many||one+'s'}`;
@@ -1339,7 +1342,7 @@ function heroHTML(i){
     <small>${ideaEnd(i)>i.when?whenLine(i):`${b.weekday}${r?', '+r:''}`}</small><span class="big">${esc(i.title)}</span>${i.loc?`<small>${esc(labelOf(i.loc))}</small>`:''}<em>Open${icon('right',18)}</em></button>`;
 }
 function ideasHTML(){
-  if(!S.ideas.length)return `<section class="card blank"><h2>No ideas yet</h2><p>Tap Add idea to write down the first one</p><button class="btn" onclick="importSeed()">Import our list of ${SEED.length}</button></section>`;
+  if(!S.ideas.length)return `<section class="card blank"><h2>No ideas yet</h2><button class="btn" onclick="importSeed()">Import our list of ${SEED.length}</button></section>`;
   // dated ideas that haven't passed come first, soonest first, and the very next one hangs on
   // the wall, so a time-bound idea can't quietly scroll out of mind. Done ideas go last.
   const done=S.ideas.filter(i=>didOf(i).length).sort((a,b)=>lastDid(b)-lastDid(a));
@@ -1401,21 +1404,22 @@ function openIdeaForm(id){
      <label for="f-title">Title<span class="count" id="f-count"></span></label><input id="f-title" maxlength="${TITLE_MAX}" oninput="titleCount()" value="${esc(i?i.title:'')}" placeholder="Picnic at the botanical garden">
      <label for="f-cat">Category</label><select id="f-cat">${CATS.map(c=>`<option ${i&&i.category===c?'selected':''}>${c}</option>`).join('')}</select>
      <div class="row2">
-       <div><div class="lb"><label for="f-when">Date</label><button type="button" class="txt" aria-label="Clear the date" onclick="clearWhen()">Clear</button></div>
-         <input type="date" id="f-when" value="${i&&i.when?i.when:''}"></div>
-       <div><div class="lb"><label for="f-until">Through</label><button type="button" class="txt" aria-label="Clear the last day" onclick="clearWhen('until')">Clear</button></div>
-         <input type="date" id="f-until" value="${i&&i.until?i.until:''}"></div>
+       <div><div class="lb"><label for="f-when">Day</label><button type="button" class="txt" id="f-when-x" aria-label="Clear the day" onclick="clearWhen()">Clear</button></div>
+         <input type="date" id="f-when" oninput="whenBtns()" value="${i&&i.when?i.when:''}"></div>
+       <div><div class="lb"><label for="f-until">Last day</label><button type="button" class="txt" id="f-until-x" aria-label="Clear the last day" onclick="clearWhen('until')">Clear</button></div>
+         <input type="date" id="f-until" oninput="whenBtns()" value="${i&&i.until?i.until:''}"></div>
      </div>
-     <p class="note">Only for ideas tied to a date. “Through” is the last day, if there’s more than one.</p>
      <div class="lb"><label for="f-desc">Details</label><button type="button" class="txt" id="f-tolist" onclick="toList()" ${i&&splittable(i.desc)?'':'hidden'}>Split into a list</button></div><textarea id="f-desc" placeholder="Start a line with - to make a checklist" oninput="autoGrow(this,true)" onfocus="caretAfterKeyboard(this)">${esc(i?i.desc:'')}</textarea>
      <label for="loc-q">Place</label>${locPickerHTML()}
    </div>`,i?'Edit idea':'New idea');
-  drawLocPicker();titleCount();
+  drawLocPicker();titleCount();whenBtns();
 }
 // date inputs have no clear affordance on iOS, so an entry made by mistake needs a way
 // out. Each clear touches only its own field: an end left without a start is still a
 // perfectly good single date, and saveIdea() normalises it into one.
-function clearWhen(which){$(which==='until'?'f-until':'f-when').value=''}
+// It keeps its room when hidden, so filling a date doesn't push the field down.
+const whenBtns=()=>['f-when','f-until'].forEach(id=>{$(id+'-x').style.visibility=$(id).value?'':'hidden'});
+function clearWhen(which){$(which==='until'?'f-until':'f-when').value='';whenBtns()}
 function saveIdea(id){
   const title=$('f-title').value.trim();if(!title)return toast('Give it a title');
   let when=$('f-when').value||null,until=$('f-until').value||null;
@@ -1592,7 +1596,7 @@ function paintJournal(){
   const live=liveDates(),y=yearNow(),onMap=S.view==='map';
   put($('views'),`<div class="seg" role="group" aria-label="Show">${VIEWS.map(([k,l])=>`<button aria-pressed="${S.view===k}" onclick="setView('${k}')">${l}</button>`).join('')}</div>`
     +(live.length&&S.view!=='album'?`<button class="txt" id="jump" onclick="openJump()"><span id="here"></span>${icon('down',18)}</button>`:''));
-  if(S.view==='dates'){yearOn=y;patch($('pages'),live.length?yearParts(y):[`<section class="card blank"><h2>No dates yet</h2><p>Tap Log a date to add your first. Past ones count too.</p></section>`])}
+  if(S.view==='dates'){yearOn=y;patch($('pages'),live.length?yearParts(y):[`<section class="card blank"><h2>No dates yet</h2></section>`])}
   else if(onMap){put($('mapkeys'),mapKeysHTML());setTimeout(drawBigMap,30)}
   else paintAlbum();
 }
@@ -1665,7 +1669,6 @@ function openDateForm(id){
      <label for="f-title">What did you do?<span class="count" id="f-count"></span></label><input id="f-title" maxlength="${TITLE_MAX}" oninput="titleCount()" value="${esc(d?d.title:'')}" placeholder="Sunset picnic + gelato walk">
      <label for="f-day">Day</label><input type="date" id="f-day" value="${d?d.day:todayStr()}">
      <label for="loc-q">Stops along the way</label>${locPickerHTML()}
-     ${d?'':'<p class="note">Photos and thoughts come next</p>'}
    </div>`,d?'Edit date':'Log a date');
   drawLocPicker();titleCount();
 }
@@ -1728,7 +1731,7 @@ const stopName=(name,addr)=>`<span class="w"><b>${esc(name)}</b>${addr&&addr!==n
 // deleting is two-person: one of you moves it to the trash, the other confirms (or
 // either restores). Guards accidental taps by asking first.
 async function delDate(id){
-  if(!await ask('Move this date to the trash?','Move to trash',{text:`Either of you can restore it from Settings. It’s only deleted forever once ${pname(otherOf(S.me))} confirms.`}))return;
+  if(!await ask('Move this date to the trash?','Move to trash',{text:`Either of you can restore it from Settings.`}))return;
   const d=S.dates.find(x=>x.id===id);          // whoever trashed it first keeps that part
   if(!d||d.trash){curDateId=null;closeAll();return toast('Already in the trash')}
   curDateId=null;closeAll();
@@ -1776,8 +1779,8 @@ function photoRows(owner,list,per){
 // a list of blocks, so patch() can leave the ones that haven't changed alone
 function photoSection(owner){
   const ph=photosOf(owner).map((p,ix)=>({p,ix})),coll=collOf(owner),cov=leadOf(owner);
-  const add=(l,c)=>`<button class="${c}" onclick="pickPhotos('${owner}')">${icon('plus',20)}${l}</button>`,fromAlbum=coll&&photosOf(ALBUM).length?`<button class="txt" onclick="openCollPick('${owner}')">Add from Album</button>`:'';
-  if(!ph.length)return [`<section class="card blank"><h2>No photos yet</h2><p>The first one becomes the cover</p>${add('Add photos','btn')}${fromAlbum}</section>`];
+  const add=(l,c)=>`<button class="${c}" onclick="pickPhotos('${owner}')">${icon('plus',20)}${l}</button>`,fromAlbum=coll&&photosOf(ALBUM).length?`<button class="txt" onclick="openCollPick('${owner}')">Add from Gallery</button>`:'';
+  if(!ph.length)return [`<section class="card blank"><h2>No photos yet</h2>${add('Add photos','btn')}${fromAlbum}</section>`];
   if(selecting(owner))return [selBarHTML(owner),...photoRows(owner,ph,1.9)];
   if(arrangeMode)return [`<div class="selbar"><b>The star marks the cover</b><button class="txt" onclick="toggleArrange()">Done</button></div>`,`<div class="sq">${ph.map(({p,ix})=>`<div><span class="ph">${pic(p)}${secsTag(p)}</span>
       <div class="arr">${ib('left',`Move photo ${ix+1} earlier`,`movePhoto('${owner}',${ix},-1)`,ix===0?'disabled':'')}${ib('star',`Make photo ${ix+1} the cover`,`setCover('${owner}','${p.id}')`,`aria-pressed="${p===cov}"`)}${ib('right',`Move photo ${ix+1} later`,`movePhoto('${owner}',${ix},1)`,ix===ph.length-1?'disabled':'')}</div></div>`).join('')}</div>`];
@@ -1797,16 +1800,15 @@ function refreshPhotoGrid(){
   pageStrip();
 }
 
-// Album: photos that don't belong to a date. Collections first, only as many as leave the loose
-// ones in reach, then the loose ones, newest first.
+// Album: photos that don't belong to a date. Collections first, only as many as leave the Gallery
+// in reach. Gallery is the loose photos, in no date and no collection, newest first.
 const COLLS=6;
 function paintAlbum(){
   const all=photosOf(ALBUM),n=S.colls.length,few=!S.allColls&&n>COLLS;
   put($('colls'),`<header><h2>Collections</h2><button class="txt" onclick="openCollForm()">New collection</button></header>`
-    +(n?`<div class="grid">${S.colls.slice(0,few?COLLS:n).map(collCardHTML).join('')}</div>${n>COLLS?`<button class="txt" onclick="S.allColls=${few};render()">${few?`All ${n} collections`:'Show fewer'}</button>`:''}`
-      :'<p>Group photos under one title, like a set of drawings</p>'));
-  put($('wallbar'),selecting(ALBUM)?selBarHTML(ALBUM):`<header><div><h2>Loose photos</h2><p class="note">Not from a date or a collection</p></div>${all.length?`<button class="txt" onclick="selStart(ALBUM)">Select</button>`:''}</header>`);
-  patch($('wall'),all.length?photoRows(ALBUM,all.slice(0,S.wall).map((p,ix)=>({p,ix})),2.4):['<p>Photos that aren’t from a date go here. Tap Add photos to add some.</p>']);
+    +(n?`<div class="grid">${S.colls.slice(0,few?COLLS:n).map(collCardHTML).join('')}</div>${n>COLLS?`<button class="txt" onclick="S.allColls=${few};render()">${few?`All ${n} collections`:'Show fewer'}</button>`:''}`:''));
+  put($('wallbar'),selecting(ALBUM)?selBarHTML(ALBUM):`<header><h2>Gallery</h2>${all.length?`<button class="txt" onclick="selStart(ALBUM)">Select</button>`:''}</header>`);
+  patch($('wall'),all.length?photoRows(ALBUM,all.slice(0,S.wall).map((p,ix)=>({p,ix})),2.4):['<p>Photos that aren’t from a date go here</p>']);
   watchMore();
 }
 function collCardHTML(c){
@@ -1823,7 +1825,7 @@ function openCollForm(id){
   openOverlay(`${formHead(c?'Edit collection':'New collection',`saveColl('${id||''}')`)}
    <div class="sheet-body pad form">
      <label for="f-title">Title<span class="count" id="f-count"></span></label><input id="f-title" maxlength="${TITLE_MAX}" oninput="titleCount()" value="${esc(c?c.title:'')}" placeholder="Drawings from the dream">
-     <label for="f-desc">Description</label><textarea id="f-desc" placeholder="What ties these together…" oninput="autoGrow(this,true)" onfocus="caretAfterKeyboard(this)">${esc(c?c.desc||'':'')}</textarea>
+     <label for="f-desc">Description</label><textarea id="f-desc" oninput="autoGrow(this,true)" onfocus="caretAfterKeyboard(this)">${esc(c?c.desc||'':'')}</textarea>
    </div>`,c?'Edit collection':'New collection');
   titleCount();
 }
@@ -1844,7 +1846,7 @@ const madeColl=(row,ref)=>{if(ref&&!collOf(ref.id))S.colls.unshift({id:ref.id,..
 async function delColl(id){
   const c=collOf(id);if(!c)return;
   const had=photosOf(id).length;
-  if(!await ask(`Delete “${c.title}”?`,'Delete',{text:had?`Its ${count(had,'photo')} will stay in Album.`:''}))return;
+  if(!await ask(`Delete “${c.title}”?`,'Delete',{text:had?`Its ${count(had,'photo')} will move to Gallery.`:''}))return;
   const ph=photosOf(id);
   const all=[];                             // a batch holds 500 writes; the collection goes with the last
   do{const b=db.batch();ph.splice(0,400).forEach(p=>b.set(db.collection('photos').doc(p.id),{dateId:ALBUM,order:firebase.firestore.FieldValue.delete()},{merge:true}));all.push(b)}while(ph.length);
@@ -1859,8 +1861,8 @@ let pickSel=null;
 function openCollPick(id){
   pickSel=new Set();
   const l=photosOf(ALBUM);
-  openOverlay(`<div class="sheet-head"><button class="txt" onclick="closeTop()">Cancel</button><h2>Add from Album</h2><button class="txt save" id="pick-go" onclick="collPickSave('${id}')">Add</button></div>
-   <div class="sheet-body pad">${rowsOf(l.map((p,ix)=>({p,ix})),2.4).map(row=>`<div class="row">${row.map(({p,ix})=>`<button class="ph pick" role="checkbox" aria-checked="false" data-id="${p.id}" ${shape(p,true)} aria-label="${esc(nameOf(p,ix))}" onclick="pickToggle(this)">${pic(p)}${secsTag(p)}</button>`).join('')}</div>`).join('')}</div>`,'Add from Album');
+  openOverlay(`<div class="sheet-head"><button class="txt" onclick="closeTop()">Cancel</button><h2>Add from Gallery</h2><button class="txt save" id="pick-go" onclick="collPickSave('${id}')">Add</button></div>
+   <div class="sheet-body pad">${rowsOf(l.map((p,ix)=>({p,ix})),2.4).map(row=>`<div class="row">${row.map(({p,ix})=>`<button class="ph pick" role="checkbox" aria-checked="false" data-id="${p.id}" ${shape(p,true)} aria-label="${esc(nameOf(p,ix))}" onclick="pickToggle(this)">${pic(p)}${secsTag(p)}</button>`).join('')}</div>`).join('')}</div>`,'Add from Gallery');
 }
 function pickToggle(el){
   const id=el.dataset.id;pickSel.has(id)?pickSel.delete(id):pickSel.add(id);
@@ -1928,7 +1930,7 @@ async function selDelete(){
 }
 function selMove(){const ph=selLive();if(ph.length){const own=new Set(ph.map(p=>p.dateId));openMoveSheet(ph.map(p=>p.id),own.size===1?ph[0].dateId:null)}}
 function openMoveSheet(ids,from){
-  const opts=[{id:ALBUM,title:'No collection'}].concat(S.colls).filter(o=>o.id!==from),n=ids.length,t=`Move ${n>1?n+' photos':'photo'} to`;
+  const opts=[{id:ALBUM,title:'Gallery'}].concat(S.colls).filter(o=>o.id!==from),n=ids.length,t=`Move ${n>1?n+' photos':'photo'} to`;
   const sheet=openOverlay(`${lowHead(t)}<div class="sheet-body pad">${opts.map(o=>row('',esc(o.title),`moveDo('${o.id}')`)).join('')}${row('','New collection…','moveToNew()')}</div>`,t,'low');
   moving={ids,sheet,sel:SEL};
 }
@@ -1956,7 +1958,7 @@ async function moveDo(to,m=moving){
   S.photos.forEach(p=>{if(ids.includes(p.id)){p.dateId=to;delete p.order}});
   if(SEL===m.sel)SEL=null;
   closeOverlay(m.sheet);selRepaint();
-  said(to===ALBUM?'Out of the collection':`Moved to ${(collOf(to)||{}).title||'the collection'}`,ok);
+  said(`Moved to ${to===ALBUM?'Gallery':(collOf(to)||{}).title||'the collection'}`,ok);
 }
 function toggleArrange(){SEL=null;arrangeMode=!arrangeMode;refreshPhotoGrid();if(arrangeMode)toGrid()}
 function movePhoto(dateId,ix,n){
@@ -2517,11 +2519,11 @@ function settingsView(){
   const st=S.settings,homes=st.homes||[],trash=S.dates.filter(d=>d.trash);
   const card=(t,b,h=t)=>`<section class="card set"><header><h2>${h}</h2></header>${b}</section>`;
   return `<header class="top"><button class="txt" style="padding-left:11px" onclick="closeSettings()">${icon('left',20)}Back</button></header><h1 style="padding:2px 4px 14px">Settings</h1>`
-   +card('Homes',`<p class="note">Both show on every map. You each set your own.</p>${bothKeys().map(k=>{const ix=k==='A'?0:1,h=homes[ix],mine=k===S.me,set=h&&h.lat!=null;return `<div class="stop">${who(k)}<span class="w"><b>${esc(pname(k))}</b><span>${set?esc(h.addr||h.label):'Not set yet'}</span></span>${mine?`<button class="txt" onclick="pickHome(${ix})">${set?'Change':'Set'}</button>`:''}</div>`}).join('')}`)
+   +card('Homes',`${bothKeys().map(k=>{const ix=k==='A'?0:1,h=homes[ix],mine=k===S.me,set=h&&h.lat!=null;return `<div class="stop">${who(k)}<span class="w"><b>${esc(pname(k))}</b><span>${set?esc(h.addr||h.label):'Not set yet'}</span></span>${mine?`<button class="txt" onclick="pickHome(${ix})">${set?'Change':'Set'}</button>`:''}</div>`}).join('')}`)
    +(trash.length?card('Trash',trash.map(d=>{const mine=d.trash.by===S.me;return `<div class="bin"><b>${esc(d.title)}</b><p class="note">Dated ${dayShort(d.day)}, trashed by ${mine?`you. Deleted forever once ${esc(pname(otherOf(S.me)))} confirms.`:esc(pname(d.trash.by))}</p>
      <div class="acts" style="margin-top:10px"><button class="txt" onclick="restoreDate('${d.id}')">Restore</button>${mine?'':`<button class="txt" onclick="hardDeleteDate('${d.id}')">Delete forever</button>`}</div></div>`}).join(''),`Trash${toDecide()?` <i>${toDecide()}<span class="sr"> for you to decide</span></i>`:''}`):'')
-   +card('Backup',`<p>Every photo, clip, and word, in one file</p><div id="backupbox">${backupHTML()}</div>`)
-   +card('Account',`<p>Signed in as ${esc(S.user.email||'')}</p><button class="txt" onclick="signOut()">Sign out</button>`)
+   +card('Backup',`<div id="backupbox">${backupHTML()}</div>`)
+   +card('Account',`<p>${esc(S.user.email||'')}</p><button class="txt" onclick="signOut()">Sign out</button>`)
    +card('Version',`<div id="verline">${verHTML()}</div>`);
 }
 function setMe(k){S.me=k;localStorage.setItem('dj_me',k);render();toast(`Hi, ${pname(k)}`)}
@@ -2558,8 +2560,7 @@ function paintBackup(){const el=$('backupbox');if(el)el.innerHTML=backupHTML()}
 function backupHTML(){
   const b=S.backup;
   if(b==='working')return `<button class="btn" disabled>${esc(S.backupMsg||'Preparing…')}</button>`;
-  if(b&&b.name)return `<button class="btn" onclick="saveBackup()">Save backup (${esc(b.size)})</button>
-    <p class="note" style="margin-top:8px">${esc(b.name)}</p>${b.missing?`<p><b>${count(b.missing,'photo')} couldn’t be read and ${b.missing===1?'is':'are'} not in it</b></p>`:''}`;
+  if(b&&b.name)return `<button class="btn" onclick="saveBackup()">Save backup (${esc(b.size)})</button>${b.missing?`<p><b>${count(b.missing,'photo')} couldn’t be read and ${b.missing===1?'is':'are'} not in it</b></p>`:''}`;
   return `<button class="btn" onclick="makeBackup()">Prepare backup</button>${b==='error'?`<p class="note">${esc(S.backupMsg||'')}</p>`:''}`;
 }
 async function makeBackup(){
@@ -2614,8 +2615,8 @@ function downloadBackup(done){
 }
 
 // ══════════ shared login ══════════
-function loginScreen(){return `<div class="hello">${JUL}<h1>ConsoliDated</h1><p>Our dates in one place</p>
- <section class="card form"><label for="li-email">Email</label><input id="li-email" type="email" autocomplete="username" placeholder="your sign-in email">
+function loginScreen(){return `<div class="hello">${JUL}<h1>ConsoliDated</h1>
+ <section class="card form"><label for="li-email">Email</label><input id="li-email" type="email" autocomplete="username">
  <label for="li-pass">Password</label><input id="li-pass" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
  <button class="btn" onclick="doLogin()">Unlock</button>
  <p id="li-err" role="alert" style="font-weight:var(--w-bold)"></p></section></div>`}
@@ -2629,7 +2630,7 @@ async function doLogin(){
 function signOut(){firebase.auth().signOut().then(()=>location.reload())}
 
 // ══════════ first-run screens ══════════
-function whoAmI(){return `<div class="hello">${JUL}<h1>Who are you?</h1><p>So your notes are saved under the right name</p>
+function whoAmI(){return `<div class="hello">${JUL}<h1>Who are you?</h1>
  <button class="btn" onclick="setMe('A')">${esc(pname('A'))}</button><button class="btn" onclick="setMe('B')">${esc(pname('B'))}</button></div>`}
 function configHelp(){return `<div class="hello">${JUL}<h1>ConsoliDated</h1><p>Almost there. The app just needs its database keys.</p>
  <div class="card steps">

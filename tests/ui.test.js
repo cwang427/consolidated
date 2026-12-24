@@ -145,8 +145,30 @@ test('I4','ticking, doing again and taking one off',async pg=>{
  await btn(pg,/Movie nights/).click();await dlg(pg).getByRole('checkbox',{name:'The Wild Robot'}).click();yes(await pg.evaluate(()=>!!S.ideas.find(i=>i.id==='i3').done['The Wild Robot']),'not ticked');yes(await dlg(pg).getByText('Ticked off (3)').isVisible(),'count');
  await btn(pg,'We did this').click();yes(await dlg(pg).getByText('Done once').isVisible(),'not counted');await btn(pg,'We did it again').click();yes(await dlg(pg).getByText('Done twice').isVisible(),'not twice');
  await btn(pg,'Undo last time').click();await dlg(pg).getByRole('button',{name:'Take one off'}).click();yes(await dlg(pg).getByText('Done once').isVisible(),'not taken off')});
-test('I7','an idea’s page says where it goes once done, and that your partner can read your notes',async pg=>{
- await btn(pg,/Oakland/).click();yes(await dlg(pg).getByText('This idea moves to Done, at the end of Ideas').isVisible(),'done');yes(await dlg(pg).getByText('Ms. Chairgirl can read this too').isVisible(),'notes')});
+test('I7','an idea’s page and its form say nothing you can already see; the last day is called that',async pg=>{
+ const lines=()=>dlg(pg).locator('.note:visible,.blank p:visible').allTextContents();
+ await btn(pg,/Oakland/).click();eq(await lines(),[]);await btn(pg,'Edit').click();eq(await lines(),['Or tap the map to drop a pin']);for(const l of['Day','Last day'])yes(await dlg(pg).getByLabel(l,{exact:true}).isVisible(),'no '+l);await btn(pg,'Cancel').click();await pg.evaluate(()=>{closeAll();openDateForm('')});yes(await dlg(pg).getByLabel('Day',{exact:true}).isVisible(),'the two forms differ')});
+test('G10','a line of explanation is there only if something would be lost without it',async pg=>{
+ const lines=async js=>{await pg.evaluate(js+';0');await pg.waitForTimeout(80);return (await pg.locator('.note:visible,.blank p:visible,.set p:visible,#colls>p:visible,#wall>p:visible,.hello p:visible').allTextContents()).map(t=>t.trim()).filter(Boolean)};
+ eq(await lines("setTab('ideas')"),[],'Ideas');eq(await lines("setTab('journal');setView('dates')"),[],'Dates');eq(await lines("setView('album')"),[],'Album');eq(await lines("openColl('c1')"),[],'a collection');
+ eq(await lines("closeAll();openDate('m1')"),['Private until you’ve both shared'],'a date');eq(await lines("closeAll();openDateForm('')"),['Or tap the map to drop a pin'],'logging a date');eq(await lines("closeAll();openCollForm('')"),[],'a new collection');
+ await pg.evaluate("closeAll();setTab('settings')");await pg.getByText('check for updates').waitFor();const set=await lines("S.ver=BUILD;paintVer()");eq(set.map(t=>t.replace(/^[\d-]+\.\d+/,'(build)')),['you@example.com','(build), up to date'],'Settings');eq(await pg.locator('#verline button').count(),0,'opening Settings already checked:');
+ for(const js of["app.innerHTML=loginScreen()","app.innerHTML=whoAmI()"])eq(await lines(js.replace('app',"document.getElementById('app')")),[],js)});
+test('G11','an empty screen has a name and a way to start, and only the Gallery needs a line',async pg=>{
+ const t=async v=>{await go(pg,v);return (await pg.locator('#body .card').allInnerTexts()).join(' ').replace(/\s+/g,' ').trim()};
+ eq(await t('Dates'),'No dates yet');eq(await t('Album'),'Collections New collection Gallery Photos that aren’t from a date go here')},{fx:f=>{f.dates=[];f.photos=[];f.colls=[];return f}});
+test('G12','the title counts down only once you are close to the end',async pg=>{
+ await pg.evaluate(()=>openIdeaForm(''));const f=dlg(pg).getByLabel(/^Title/),c=()=>pg.locator('#f-count').textContent();
+ eq(await c(),'');await f.fill('x'.repeat(59));eq(await c(),'');await f.fill('x'.repeat(60));eq(await c(),'20 left');await f.fill('x'.repeat(80));eq(await c(),'0 left')});
+test('G13','Clear is there only while there is a date to clear',async pg=>{
+ await pg.evaluate(()=>openIdeaForm(''));const c=()=>dlg(pg).getByRole('button',{name:/^Clear the/});eq(await c().count(),0,'nothing to clear:');await pg.waitForTimeout(500);
+ const f=pg.locator('#f-when'),y=async()=>(await f.boundingBox()).y,was=await y();await f.fill('2027-05-07');eq(await c().count(),1);eq(await y(),was,'the field moved:');await btn(pg,'Clear the day').click();eq(await f.inputValue(),'');eq(await c().count(),0,'after clearing:');
+ await pg.evaluate(()=>{closeAll();openIdeaForm(S.ideas.find(i=>i.when&&i.until).id)});eq(await c().count(),2,'a run of days:')},{fx:rich});
+test('P8','photos that belong to nothing live in the Gallery, and it is called that everywhere',async pg=>{
+ await go(pg,'Album');yes(await pg.getByRole('heading',{name:'Gallery',exact:true}).isVisible(),'no heading');await btn(pg,/Drawings from the dream/).click();
+ await btn(pg,'Add from Gallery').click();yes(await pg.getByRole('dialog',{name:'Add from Gallery'}).isVisible(),'picker');await btn(pg,'Cancel').click();
+ await btn(pg,'Delete collection').click();yes(await dlg(pg).getByText('Its 3 photos will move to Gallery.').isVisible(),'the question');await btn(pg,'Cancel').click();
+ await dlg(pg).getByRole('button',{name:'Select',exact:true}).click();await dlg(pg).locator('[data-id]').first().click();await dlg(pg).getByRole('button',{name:'Move',exact:true}).click();await dlg(pg).getByRole('button',{name:'Gallery',exact:true}).click();yes(await pg.getByText('Moved to Gallery').isVisible(),'the answer')});
 test('I8','a dated row adds only what its little calendar leaf leaves out',async pg=>{
  eq(await btn(pg,/Getaway cabin/).locator('small').textContent(),'2027')},{fx:rich});
 test('G7','one place is marked beside its address as it is on the map',async pg=>{
@@ -253,7 +275,7 @@ test('R10','nothing hides off to the side: every filter and collection is in vie
  await go(pg,'Album');eq(await out(),[])},{vp:{width:360,height:640}});
 test('R11','a photo cannot be moved to where it already is',async pg=>{
  await pg.evaluate(()=>{openColl('c1');selStart('c1');SEL.ids.add(photosOf('c1')[0].id);selMove();0});
- yes(await dlg(pg).getByRole('button',{name:'No collection'}).isVisible(),'no sheet');eq(await dlg(pg).getByRole('button',{name:'Drawings from the dream',exact:true}).count(),0)});
+ yes(await dlg(pg).getByRole('button',{name:'Gallery',exact:true}).isVisible(),'no sheet');eq(await dlg(pg).getByRole('button',{name:'Drawings from the dream',exact:true}).count(),0)});
 test('R12','a new photo does not redraw the one leading the page',async pg=>{
  await pg.evaluate(()=>openDate('m2'));await pg.waitForTimeout(300);await pg.evaluate(()=>{window.led=document.querySelector('#plead .ph')});
  await hers(pg,"S.photos.push({...S.photos.find(p=>p.dateId==='m2'),id:'n1',created:9e12,order:undefined})");yes(await pg.evaluate(()=>led.isConnected),'redrawn')});

@@ -3,7 +3,7 @@
 A private journal for two people on two iPhones. It should feel like home: a kitchen wall with a
 calendar on it, and the prints you've stuck up. Warm, relaxed, and sincere, never businesslike.
 
-## The four rules
+## The rules
 
 1. **Three shapes say what a thing does.** A filled pill with an edge under it is a button. A row
    with an arrow opens something. Anything else is only text or a picture, and does nothing.
@@ -13,6 +13,9 @@ calendar on it, and the prints you've stuck up. Warm, relaxed, and sincere, neve
    day, its photo, and its title together, everywhere it appears.
 4. **One strong color.** Cranberry marks the main action, where you are, and calendar bands. The
    photos supply all the rest.
+5. **Every word and mark earns its place.** It stays only if someone would lose something without
+   it. A name that needs explaining gets a better name, never a subtitle. Test G10 lists the few
+   lines that passed.
 
 Also fixed: no hearts or couples-app imagery, no emoji in the app's own words (yours are left
 alone), no small labels above titles, no heading built as a count, no serifs or handwriting, and
@@ -73,7 +76,7 @@ thin strokes or curled ends. Buttons are 16 to 17.5px.
 |---|---|
 | **Ideas** | the next dated idea on its calendar page, other dated ones, Someday (with filters and "Pick one for us"), Done |
 | **Journal: Dates** | one year of months, newest first; the month button names where you are and goes anywhere else |
-| **Journal: Album** | photos that aren't from a date: collections, then loose photos |
+| **Journal: Album** | photos that aren't from a date: collections, then Gallery, which holds the ones in no collection |
 | **Journal: Map** | your places and ideas, and both homes |
 | **A date, an idea, a collection** | full-screen pages with Back and Edit at the top |
 | **Settings** | homes, trash, backup, account, version. A number on the gear is how many deletions wait for your yes |
