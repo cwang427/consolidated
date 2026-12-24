@@ -3,7 +3,7 @@
   "private": true,
   "scripts": { "test": "node run.js" },
   "devDependencies": {
-    "firebase": "10.12.2",
+    "firebase": "10.14.1",
     "leaflet": "1.9.4",
     "playwright": "1.63.0"
   }
