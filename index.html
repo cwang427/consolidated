@@ -6,302 +6,329 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>ConsoliDated</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect x='6' y='8' width='88' height='86' rx='14' fill='%23ffffff' stroke='%23d8c9bc' stroke-width='3'/><path d='M6 36 h88 v-14 a14 14 0 0 0 -14 -14 h-60 a14 14 0 0 0 -14 14 z' fill='%23c9536f'/><text x='50' y='30' font-size='17' font-weight='700' fill='%23ffffff' text-anchor='middle' font-family='Arial'>JUL</text><text x='50' y='79' font-size='44' font-weight='800' fill='%233d2c33' text-anchor='middle' font-family='Arial'>19</text></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect x='4' y='4' width='92' height='92' fill='%23fff' stroke='%23111' stroke-width='7'/><text x='50' y='34' font-size='22' font-weight='700' fill='%23111' text-anchor='middle' font-family='Arial'>JUL</text><text x='50' y='84' font-size='54' font-weight='800' fill='%23111' text-anchor='middle' font-family='Arial'>19</text></svg>">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="ConsoliDated">
-<meta name="theme-color" content="#faf5ef">
+<meta name="theme-color" content="#ffffff">
 <!-- Bump this on every deploy. Settings reads it, and compares it against the copy
      live on Pages, so you can tell whether your phone is showing the latest. -->
-<meta name="build" content="2026-12-24.1">
+<meta name="build" content="2026-12-24.2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Radio+Canada+Big:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
 :root{
-  --bg:#faf5ef; --card:#fffdf9; --ink:#3d2c33; --muted:#9a8790;
-  --rose:#c9536f; --rose-dark:#a83a55; --rose-soft:#f7dfe5;
-  --teal:#3e8e8c; --teal-soft:#dff0ee;
-  --plum:#5b3a4a; --line:#eadfd6; --gold:#c9a227; --mem:#1f5fd0;
-  --shadow:0 2px 10px rgba(91,58,74,.08);
+  /* Colour comes from the photos. The app itself is black on white; a memory's page, the
+     header and the bar take --g (ground) and --k (ink) from its cover photo (toneFor). */
+  --paper:#fff; --ink:#111; --g:var(--paper); --k:var(--ink);
+  --quiet:.74;                       /* opacity of secondary text, on any ground */
+  --rule:#0000002e;                  /* hairline between rows, white pages only */
 
-  /* Shape. Every border-radius in the app comes from here, so "softer corners" is a
-     four-line change rather than a hunt through 250 rules. */
-  --r-xs:6px; --r-sm:10px; --r-md:12px; --r-lg:14px; --r-xl:16px; --r-sheet:20px; --r-pill:99px;
+  /* Type. One family, three weights. --fit (set per title by fit()) steps long names down. */
+  --font:"Radio Canada Big",-apple-system,system-ui,sans-serif;
+  --w-normal:400; --w-mid:500; --w-bold:700;
+  --fs-s:13px; --fs-m:15px; --fs-l:17px; --fs-say:22px; --fs-name:25px; --fs-day:31px;
+  --fs-next:42px; --fs-page:44px; --fs-pick:58px;
 
-  /* Type. Two families, three weights, one size scale. Sizes above --fs-screen are
-     one-offs on single ornamental elements and stay local — they're listed in DESIGN.md. */
-  --font-body:"Nunito Sans",-apple-system,system-ui,sans-serif;
-  --font-display:"Fraunces",Georgia,serif;
-  --w-normal:400; --w-bold:700; --w-heavy:800;
-  --fs-2xs:10px; --fs-xs:11px; --fs-sm:12px; --fs-ms:13px; --fs-md:14px; --fs-lg:15px; --fs-xl:16px;
-  --fs-title-sm:17px; --fs-title:18px; --fs-title-lg:19px; --fs-screen:28px;
+  /* Rhythm and shape. Corners are square everywhere except round buttons and map dots. */
+  --gutter:16px; --gap:2px; --edge:2px; --tap:44px; --bar:56px; --wide:560px;
 
-  /* Rhythm — the three knobs that change how roomy the whole app feels. */
-  --gutter:16px; --card-pad:14px; --card-gap:12px;
-
-  --safe-b:env(safe-area-inset-bottom,0px);
+  --safe-b:env(safe-area-inset-bottom,0px); --safe-l:env(safe-area-inset-left,0px); --safe-r:env(safe-area-inset-right,0px);
 }
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 html,body{margin:0;padding:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--font-body);overscroll-behavior-y:none}
-h1,h2,h3,.serif{font-family:var(--font-display);font-weight:var(--w-bold);letter-spacing:-.01em}
-button{font:inherit;cursor:pointer;border:none;background:none;color:inherit;padding:0}
-input,textarea,select{font:inherit;color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:var(--r-md);padding:10px 12px;width:100%;outline:none}
-input:focus,textarea:focus,select:focus{border-color:var(--rose)}
-textarea{resize:vertical;min-height:84px}
-label{display:block;font-size:var(--fs-ms);font-weight:var(--w-bold);color:var(--plum);margin:14px 0 5px}
-.count{float:right;font-weight:var(--w-bold);color:var(--muted);font-variant-numeric:tabular-nums}
-.count.low{color:var(--rose-dark)}
+body{background:var(--paper);color:var(--ink);font:16px/1.45 var(--font);letter-spacing:-.01em;overscroll-behavior-y:none;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p{margin:0;font-size:inherit;font-weight:inherit}
+h1,h2,.h{font-weight:var(--w-bold);line-height:1.04;letter-spacing:-.03em;text-wrap:balance;overflow-wrap:anywhere}
+.h{display:block}
+button{font:inherit;letter-spacing:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:inherit;touch-action:manipulation}
+button:active{opacity:.6}
+button:disabled{opacity:.35;cursor:default}
+:focus-visible{outline:3px solid currentColor;outline-offset:-3px}
+a{color:inherit}
+img{display:block;background:#8883}
+svg{display:block;flex:none}
+.q{opacity:var(--quiet)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+code{background:#eee;padding:1px 5px;font-size:var(--fs-m);overflow-wrap:anywhere}
 
-#app{max-width:560px;margin:0 auto;padding:18px var(--gutter) calc(96px + var(--safe-b))}
-.screen-title{font-size:var(--fs-screen);margin:6px 0 2px}
-.screen-sub{color:var(--muted);font-size:var(--fs-md);margin:0 0 14px}
+/* ---- frame: header, page, bar ---- */
+#app,#bar{max-width:var(--wide);margin-inline:auto}
+#app{padding-bottom:calc(var(--bar) + var(--safe-b))}
+.top{position:sticky;top:0;z-index:20;display:flex;justify-content:space-between;align-items:center;min-height:52px;padding:4px 6px 4px var(--gutter)}
+.top,#bar{background:var(--g);color:var(--k);transition:background .35s,color .35s}
+.top h1{font-size:var(--fs-say)}
+.tools,.views{display:flex}
+.tools button,.ib{width:var(--tap);height:var(--tap);display:grid;place-items:center;flex:none}
+.views{gap:8px;margin-left:-5px;font-size:var(--fs-l);font-weight:var(--w-bold)}
+.views button{min-width:var(--tap);min-height:var(--tap);padding:0 5px;text-align:center;opacity:var(--quiet)}
+.on-line{text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:3px}
+.views .on-line,#bar .on-line{opacity:1}
+#bar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding-bottom:var(--safe-b);font-size:var(--fs-l);font-weight:var(--w-bold)}
+#bar button{min-height:var(--bar);text-align:center;opacity:var(--quiet)}
+#bar .add{width:64px;display:grid;place-items:center;opacity:1}
+.wh{padding:0 var(--gutter) 30px}
+.find{display:flex;align-items:center;gap:4px;flex:1;margin-left:-6px}
+.find .fld{position:relative;flex:1}
+.find input{height:var(--tap);padding:0 46px 0 12px}
+.find .ib{position:absolute;right:0;top:0}
+.find .txt{padding:0 10px;text-decoration:none}
 
-/* ---- cards ---- */
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-xl);box-shadow:var(--shadow);padding:var(--card-pad);margin-bottom:var(--card-gap)}
-.idea-card{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
-.idea-card .grow{flex:1;min-width:0}
-.idea-title{font-family:var(--font-display);font-weight:var(--w-bold);font-size:var(--fs-title-sm);margin:0}
-.idea-meta{font-size:var(--fs-ms);color:var(--muted);margin-top:2px;display:flex;flex-wrap:wrap;gap:4px 10px}
-.chip{display:inline-block;font-size:var(--fs-xs);font-weight:var(--w-bold);padding:2px 9px;border-radius:var(--r-pill);background:var(--rose-soft);color:var(--rose-dark)}
-.chip.teal{background:var(--teal-soft);color:var(--teal)}
-.chip.plain{background:#f1e9df;color:var(--plum)}
-.filters{display:flex;gap:8px;margin:0 0 14px;overflow-x:auto;padding-bottom:2px}
-.filters button{padding:7px 14px;border-radius:var(--r-pill);background:#f1e9df;color:var(--plum);font-size:var(--fs-ms);font-weight:var(--w-bold);white-space:nowrap}
-.filters button.on{background:var(--plum);color:#fff}
+/* ---- words that act ---- */
+.txt{min-width:var(--tap);min-height:var(--tap);display:inline-flex;align-items:center;gap:8px;font-size:var(--fs-m);font-weight:var(--w-bold);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
+.btn{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:54px;padding:8px 18px;background:var(--k);color:var(--g);font-size:var(--fs-l);font-weight:var(--w-bold);text-align:center;margin-top:12px}
+.btn.ghost{background:none;color:var(--k);box-shadow:inset 0 0 0 var(--edge) var(--k)}
+.pair{display:flex;gap:12px}.pair .btn{flex:1}
+.acts{display:flex;flex-wrap:wrap;gap:0 22px}
+.lab{display:flex;justify-content:space-between;align-items:center;gap:14px;min-height:var(--tap);margin:20px 0 2px;font-size:var(--fs-m);font-weight:var(--w-bold)}
+.note{font-size:var(--fs-m);opacity:var(--quiet)}
 
-/* ---- empty state ---- */
-.empty{text-align:center;color:var(--muted);padding:44px 20px}
-.empty .big{font-size:44px;margin-bottom:10px}
+/* The frame: something waiting to happen, or to be written. */
+.frame{display:flex;flex-direction:column;width:100%;border:var(--edge) solid var(--k);padding:14px}
+.next{aspect-ratio:3/2;margin:4px 0 14px}
+.next .h{font-size:calc(var(--fs-next)*var(--fit,1));margin-top:4px}
+.next .foot{margin-top:auto;padding-top:14px;display:flex;justify-content:space-between;gap:14px}
+.next .foot span+span{text-align:right}
+.blank{min-height:280px;margin-top:4px}
+.blank .h{font-size:var(--fs-next);margin-bottom:10px}
+.blank .btn{margin-top:auto}
 
-/* ---- tab bar ---- */
-#tabbar{position:fixed;left:0;right:0;bottom:0;background:rgba(255,253,249,.95);backdrop-filter:blur(10px);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 4px calc(8px + var(--safe-b));z-index:400}
-#tabbar button{display:flex;flex-direction:column;align-items:center;gap:1px;font-size:var(--fs-2xs);font-weight:var(--w-bold);color:var(--muted);width:70px}
-#tabbar button.on{color:var(--rose-dark)}
-#tabbar .ico{font-size:21px;line-height:1.2}
+/* ---- ideas ---- */
+.cats{display:flex;margin:0 calc(-1*var(--gutter));padding:0 3px;overflow-x:auto;scrollbar-width:none;font-size:var(--fs-m)}
+.cats::-webkit-scrollbar,.strip::-webkit-scrollbar{display:none}
+.cats button{flex:none;padding:0 9px;text-align:center;min-width:var(--tap);min-height:var(--tap);opacity:var(--quiet)}
+.cats button[aria-pressed=true]{opacity:1;font-weight:var(--w-bold)}
+.li{display:flex;width:100%;justify-content:space-between;align-items:baseline;gap:14px;min-height:46px;padding:7px 0}
+.li .h{font-size:var(--fs-name);line-height:1.1}
+.li .q{font-size:var(--fs-s);flex:none;max-width:40%;text-align:right}
+.li.done .h{text-decoration:line-through;text-decoration-thickness:2px;opacity:var(--quiet)}
+#pick{background:var(--ink);color:var(--paper);--g:var(--ink);--k:var(--paper);height:100%}
+#pick .sheet-body{display:flex;flex-direction:column;padding:14px var(--gutter) calc(18px + var(--safe-b))}
+#pick h1{font-size:calc(var(--fs-pick)*var(--fit,1));margin:10px 0 auto;padding-bottom:20px}
+#pick .ib{margin:-6px -6px 0 auto}
 
-/* ---- FAB ---- */
-#fab{position:fixed;right:18px;bottom:calc(84px + var(--safe-b));width:56px;height:56px;border-radius:50%;background:var(--rose);color:#fff;font-size:30px;line-height:1;box-shadow:0 6px 18px rgba(201,83,111,.45);z-index:401;display:flex;align-items:center;justify-content:center}
-#fab:active{transform:scale(.94)}
+/* ---- days ---- */
+.day{display:block;width:100%;background:var(--g);color:var(--k);transition:background .35s,color .35s}
+.day:active{opacity:1}
+.day .t{display:block;padding:14px var(--gutter) 18px}
+.day .s{display:block;font-size:var(--fs-m)}
+.day .h{font-size:calc(var(--fs-day)*var(--fit,1));margin:3px 0 7px}
+.day.bare{--g:var(--paper);--k:var(--ink);background:var(--g);color:var(--k);border-bottom:var(--edge) solid var(--k)}
+.day.bare .t{padding:20px var(--gutter) 22px}
+.day.bare .t .h{font-size:calc(var(--fs-next)*var(--fit,1))}
+.ph{position:relative;display:block;overflow:hidden;width:100%}
+.ph img{width:100%;height:100%;object-fit:cover}
+.lead{max-height:min(460px,84dvh)}
+.jrow{display:flex;gap:var(--gap)}
+.jrow+.jrow,.jrow+.lab,.lead+.jrow{margin-top:var(--gap)}
+.tag{position:absolute;right:0;bottom:0;padding:3px 8px;background:#111;color:#fff;font-size:var(--fs-s);font-weight:var(--w-bold);line-height:1.4;pointer-events:none}
+.more{position:absolute;inset:0;display:grid;place-items:center;background:#0009;color:#fff;font-size:var(--fs-say);font-weight:var(--w-bold)}
+#more{height:1px}
+.hit{display:flex;width:100%;align-items:center;gap:14px;padding:5px 0;min-height:82px}
+.hit .ph{width:72px;height:72px;flex:none}
+.hit .none{width:72px;height:72px;flex:none;border:var(--edge) solid var(--k)}
+.hit .h{font-size:20px;margin-bottom:3px}
+.hit .q{font-size:var(--fs-s);display:block}
 
-/* ---- overlays / sheets ---- */
-.overlay{position:fixed;inset:0;background:rgba(61,44,51,.35);z-index:500;display:flex;align-items:flex-end;animation:fade .18s;overscroll-behavior:contain;touch-action:none}
-.sheet{background:var(--bg);width:100%;max-width:560px;margin:0 auto;border-radius:var(--r-sheet) var(--r-sheet) 0 0;max-height:min(94dvh,100%);display:flex;flex-direction:column;animation:up .22s ease-out}
-.sheet-head{display:flex;align-items:flex-start;gap:10px;padding:14px 16px 10px;border-bottom:1px solid var(--line)}
-.sheet-head h2,.sheet-head .hbtn{padding-top:2px}
-.sheet-head h2{flex:1;font-size:var(--fs-title-lg);margin:0;line-height:1.25;overflow-wrap:anywhere;
-  /* wrap rather than truncate — a memory's own name is the one thing its page must show in
-     full. Clamped only as insurance for titles saved before TITLE_MAX existed. */
-  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
-.sheet-head .hbtn{font-size:var(--fs-md);font-weight:var(--w-bold);color:var(--rose-dark);padding:6px 10px;border-radius:var(--r-sm)}
-.sheet-head .hbtn.subtle{color:var(--muted)}
-.sheet-body{overflow-y:auto;padding:14px 16px calc(28px + var(--safe-b));-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}
-@keyframes up{from{transform:translateY(40px);opacity:.6}to{transform:none;opacity:1}}
-@keyframes fade{from{opacity:0}to{opacity:1}}
-
-/* ---- maps ---- */
-.map{height:230px;border-radius:var(--r-lg);border:1px solid var(--line);z-index:1}
-.map.tall{height:calc(100dvh - 210px)}
-.map.tall.with-cats{height:calc(100dvh - 258px)}
-.home-pin{width:max-content;background:#fff;border:2px solid var(--plum);border-radius:var(--r-md);padding:1px 7px;font-size:var(--fs-sm);font-weight:var(--w-bold);color:var(--plum);white-space:nowrap;box-shadow:var(--shadow);transform:translate(-50%,-100%)}
-.num-pin{width:26px;height:26px;border-radius:50%;background:var(--rose);border:2px solid #fff;color:#fff;font-size:var(--fs-ms);font-weight:var(--w-heavy);display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow);transform:translate(-50%,-50%)}
-.idea-pin{width:18px;height:18px;border-radius:50% 50% 50% 0;background:var(--rose);border:2px solid #fff;transform:rotate(-45deg) translate(-70%,-10%);box-shadow:var(--shadow)}
-.mem-pin{width:17px;height:17px;border-radius:50%;background:var(--mem);border:2.5px solid #fff;transform:translate(-50%,-50%);box-shadow:0 1px 4px rgba(0,0,0,.4)}
-.maplinks{display:flex;gap:8px;margin-top:8px}
-.maplinks a{flex:1;text-align:center;font-size:var(--fs-ms);font-weight:var(--w-bold);color:var(--plum);background:#f1e9df;border-radius:var(--r-sm);padding:8px 4px;text-decoration:none;white-space:nowrap}
-.maplinks a:active{background:var(--rose-soft)}
-.leaflet-popup-content .maplinks a{padding:6px 8px;white-space:nowrap}
-.leaflet-popup-content{min-width:170px}
-
-/* ---- notes / reflections ---- */
-.note-box{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:12px;margin-bottom:10px}
-.note-box .who{font-size:var(--fs-sm);font-weight:var(--w-heavy);margin-bottom:6px;display:flex;align-items:center;gap:6px}
-.dotA,.dotB{width:9px;height:9px;border-radius:50%;display:inline-block}
-.dotA{background:var(--rose)} .dotB{background:var(--teal)}
-.note-box textarea{border:none;background:#fdf9f4;min-height:70px}
-/* textareas in sheets auto-grow to fit their text (autoGrow), so they never scroll
-   internally and never need a drag handle */
-.sheet textarea{resize:none;overflow:hidden}
-.note-box .ro{color:var(--ink);font-size:var(--fs-lg);min-height:22px}
-.note-box .ro.dim{color:var(--muted);font-style:italic}
-.note-box .tag{margin-left:auto;font-size:var(--fs-2xs);font-weight:var(--w-heavy);color:var(--muted);
-  background:var(--bg);border:1px solid var(--line);border-radius:var(--r-pill);padding:1px 8px;letter-spacing:.04em}
-
-/* ---- journal ---- */
-.seg{display:flex;background:#f1e9df;border-radius:var(--r-md);padding:3px;margin-bottom:14px}
-.seg button{flex:1;padding:8px;border-radius:var(--r-sm);font-weight:var(--w-bold);font-size:var(--fs-md);color:var(--plum)}
-.seg button.on{background:#fff;box-shadow:var(--shadow);color:var(--rose-dark)}
-.mem-card{cursor:pointer}
-.mem-day{font-size:var(--fs-sm);font-weight:var(--w-heavy);color:var(--rose-dark);text-transform:uppercase;letter-spacing:.06em}
-.mem-title{font-family:var(--font-display);font-size:var(--fs-title);font-weight:var(--w-bold);margin:2px 0 6px}
-.thumbstrip{display:flex;gap:6px;overflow-x:auto;margin-top:8px;border-radius:var(--r-sm)}
-.thumbstrip img{height:86px;border-radius:var(--r-sm);flex-shrink:0}
-.mem-icons{font-size:var(--fs-ms);color:var(--muted);margin-top:6px}
-
-/* ---- calendar ---- */
-.cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
-.cal-head h3{margin:0;font-size:var(--fs-title-lg)}
-.cal-head button{font-size:22px;padding:4px 14px;color:var(--rose-dark)}
-.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
-.cal-dow{text-align:center;font-size:var(--fs-xs);font-weight:var(--w-heavy);color:var(--muted);padding:4px 0}
-.cal-cell{aspect-ratio:1;border-radius:var(--r-sm);background:var(--card);border:1px solid var(--line);position:relative;overflow:hidden;font-size:var(--fs-sm)}
-.cal-cell.blank{background:transparent;border:none}
-.cal-cell .dnum{position:absolute;top:3px;left:5px;font-weight:var(--w-bold);z-index:2}
-.cal-cell.has{cursor:pointer;border-color:var(--rose)}
-.cal-cell.has .dnum{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.55)}
-.cal-cell.has.nopic{background:var(--rose-soft)}
-.cal-cell.has.nopic .dnum{color:var(--rose-dark);text-shadow:none}
-.cal-cell img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.cal-cell .heart{position:absolute;right:3px;bottom:2px;font-size:var(--fs-xs);z-index:2}
-.cal-cell.today{outline:2px solid var(--gold)}
+/* ---- year ---- */
+.yr h2{font-size:var(--fs-name);margin:22px 0 8px}
+.yr h1{font-size:var(--fs-page);margin-top:34px}
+.gr{display:grid;grid-template-columns:repeat(7,1fr);gap:var(--gap)}
+.gr>*{aspect-ratio:1;position:relative;overflow:hidden;display:grid;place-items:center;font-size:var(--fs-s)}
+.gr>span{color:#6b6b6b}
+.gr img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.gr .now{color:var(--ink);font-weight:var(--w-bold);box-shadow:inset 0 0 0 var(--edge) var(--ink)}
+.gr .bare{background:var(--ink);color:var(--paper);font-weight:var(--w-bold)}
+.gr.dow{position:sticky;top:52px;z-index:2;background:var(--paper)}
+.gr.dow>*{aspect-ratio:auto;height:26px}
 
 /* ---- photos ---- */
-.photo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
-.photo-grid img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:var(--r-sm);cursor:pointer}
-.add-photo{aspect-ratio:1;border:2px dashed var(--line);border-radius:var(--r-sm);display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--muted);font-size:var(--fs-sm);font-weight:var(--w-bold);gap:2px;cursor:pointer}
-.add-photo .plus{font-size:24px;color:var(--rose)}
-.ph-cell{position:relative}
-.coll-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-.coll-card{cursor:pointer;min-width:0}
-.coll-card img,.coll-empty{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:var(--r-lg)}
-.coll-empty{background:var(--card);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:var(--fs-screen)}
-.coll-title{font-family:var(--font-display);font-weight:var(--w-bold);font-size:var(--fs-title-sm);line-height:1.25;margin:7px 0 0;
-  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
-.coll-n{font-size:var(--fs-sm);color:var(--muted)}
-.pick{cursor:pointer}
-.pick .pick-mark{position:absolute;top:6px;right:6px;width:22px;height:22px;border-radius:50%;border:2px solid #fff;
-  background:rgba(0,0,0,.25);color:transparent;font-size:var(--fs-sm);font-weight:var(--w-heavy);display:flex;align-items:center;justify-content:center}
-.pick.on .pick-mark{background:var(--rose);color:#fff}
-.pick.on img{opacity:.72}
-.selbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;display:flex;align-items:center;gap:14px;
-  background:var(--plum);color:#fff;border-radius:var(--r-md);padding:9px 14px;margin:0 0 8px;box-shadow:var(--shadow)}
-.selbar b{flex:1;font-size:var(--fs-md)}
-.selbar button{color:#fff;font-size:var(--fs-md);font-weight:var(--w-bold)}
-.selbar button:disabled{opacity:.4}
-.selbar .del{color:#ffb3c1}
-.move-row.new{background:none;border-style:dashed;color:var(--rose-dark)}
-.move-row{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:var(--r-md);
-  padding:14px;font-size:var(--fs-xl);font-weight:var(--w-bold);color:var(--ink);margin-bottom:8px;overflow-wrap:anywhere}
-.ph-badge{position:absolute;right:5px;bottom:5px;background:rgba(61,44,51,.72);color:#fff;font-size:var(--fs-2xs);font-weight:var(--w-heavy);padding:2px 7px;border-radius:var(--r-pill);pointer-events:none}
-input[type=range]{padding:0;border:none;background:none;accent-color:var(--rose)}
-/* iOS Safari never renders the native search clear, so we draw our own on every platform */
-input[type=search]{-webkit-appearance:none;margin-bottom:0;padding-right:42px}
-input[type=search]::-webkit-search-cancel-button{display:none}
-.searchwrap{position:relative;margin-bottom:12px}
-.searchclear{position:absolute;right:7px;top:50%;transform:translateY(-50%);width:26px;height:26px;
-  border-radius:50%;background:var(--line);color:var(--plum);font-size:var(--fs-ms);font-weight:var(--w-heavy);line-height:1;
-  display:flex;align-items:center;justify-content:center}
-.searchclear:active{background:var(--muted);color:#fff}
-#clip-v{width:100%;border-radius:var(--r-lg);background:#000;display:block}
-.arr-cell{position:relative}
-.arr-cell img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:var(--r-sm);display:block}
-.arr-bar{position:absolute;left:0;right:0;bottom:0;display:flex;background:rgba(61,44,51,.6);border-radius:0 0 var(--r-sm) var(--r-sm)}
-.arr-bar button{flex:1;color:#fff;font-size:var(--fs-lg);font-weight:var(--w-heavy);padding:5px 0}
-.arr-bar button:disabled{opacity:.25}
-.arr-bar button.on{color:var(--gold)}
-.cov-badge{position:absolute;top:4px;left:4px;background:var(--gold);color:#fff;font-size:var(--fs-2xs);font-weight:var(--w-heavy);padding:1px 7px;border-radius:var(--r-pill)}
-.arrange-btn{font-size:var(--fs-sm);font-weight:var(--w-heavy);color:var(--rose-dark)}
-#viewer{position:fixed;inset:0;background:#140a0e;z-index:700;display:flex;flex-direction:column}
-#viewer .v-img{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;touch-action:none;overflow:hidden;position:relative}
-#viewer .v-busy,#viewer .v-fail{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3}
-#viewer .v-busy{pointer-events:none;width:30px;height:30px;border:3px solid rgba(255,255,255,.3);
-  border-top-color:#fff;border-radius:50%;animation:vspin .8s linear infinite;will-change:auto}
-@keyframes vspin{to{transform:translate(-50%,-50%) rotate(360deg)}}
-#viewer .v-fail{background:rgba(0,0,0,.7);color:#fff;font-size:var(--fs-ms);font-weight:var(--w-bold);
-  padding:11px 15px;border-radius:var(--r-md);text-align:center;max-width:74%;line-height:1.4}
-#viewer img,#viewer video{max-width:100%;max-height:100%;object-fit:contain;will-change:transform}
-#viewer .v-cap{color:#f1e6ea;font-size:var(--fs-md);line-height:1.45;text-align:center;padding:2px 22px 0;
-  max-height:28vh;overflow-y:auto;white-space:pre-wrap;overflow-wrap:anywhere}
-#viewer .v-acts{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 22px;padding:0 12px calc(12px + var(--safe-b))}
-#viewer .v-acts button{font-size:var(--fs-ms);color:#ddd0d6}
-#viewer .v-acts .del{color:#e8909a}
-#viewer .v-bar{display:flex;justify-content:space-between;align-items:center;padding:12px 18px calc(14px + var(--safe-b));color:#fff}
-#viewer .v-bar button{font-size:var(--fs-lg);font-weight:var(--w-bold);color:#fff;padding:8px 14px}
-#viewer .v-close{position:absolute;top:14px;right:14px;color:#fff;font-size:26px;padding:8px;z-index:2}
+.strip{display:flex;gap:10px;margin:0 calc(-1*var(--gutter));padding:0 var(--gutter);overflow-x:auto;scrollbar-width:none}
+.coll{flex:none;width:148px}
+.coll .ph,.coll .none{width:148px;height:148px}
+.coll .none{border:var(--edge) solid var(--k);display:grid;place-items:center}
+.coll .h{font-size:var(--fs-l);line-height:1.15;margin:8px 0 2px;letter-spacing:-.02em;text-wrap:wrap;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.coll .q{font-size:var(--fs-s)}
+.pick::after{content:"";position:absolute;top:8px;right:8px;width:26px;height:26px;border:var(--edge) solid #fff;background:#0006}
+.pick[aria-checked=true] img{opacity:.55}
+.pick[aria-checked=true]::after{background:#111 var(--tick) center/20px no-repeat}
+.selbar{position:sticky;top:0;z-index:8;display:flex;align-items:center;gap:0 18px;min-height:52px;padding:0 var(--gutter);background:var(--k);color:var(--g);font-size:var(--fs-m);font-weight:var(--w-bold)}
+#app .selbar{top:52px}
+#wallbar{display:contents}               /* or the bar could only stick inside its own height */
+.selbar b{flex:1}
+.selbar button{min-height:var(--tap);min-width:var(--tap);text-align:center}
+.sq{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:var(--gap)}
+.sq .ph{aspect-ratio:1}
+.arr{display:flex;background:var(--k);color:var(--g)}
+.arr button{flex:1;height:var(--tap);display:grid;place-items:center}
+.arr [aria-pressed=true] svg{fill:currentColor}
 
-/* ---- location picker ---- */
-.loc-list{margin:6px 0}
-.loc-row{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:var(--r-md);padding:8px 12px;margin-bottom:6px;font-size:var(--fs-md)}
-.loc-row .n{width:22px;height:22px;border-radius:50%;background:var(--rose);color:#fff;font-size:var(--fs-sm);font-weight:var(--w-heavy);display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.loc-row .grow{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.loc-row .grow.two{white-space:normal}
-.loc-name{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.loc-sub{display:block;font-size:var(--fs-sm);color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.loc-row .x{color:var(--muted);font-size:var(--fs-title);padding:2px 6px}
-.searchrow{display:flex;gap:8px}
-.searchrow button{background:var(--plum);color:#fff;border-radius:var(--r-md);padding:0 16px;font-weight:var(--w-bold);flex-shrink:0}
-.results{margin-top:6px}
-.results button{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:var(--r-sm);padding:9px 12px;font-size:var(--fs-ms);margin-bottom:5px}
-.hint{font-size:var(--fs-sm);color:var(--muted);margin-top:6px}
-.lnk{font-size:var(--fs-sm);font-weight:var(--w-bold);color:var(--rose-dark);margin-left:8px}
-.note-box .ro a,.idea-desc a{color:var(--rose-dark);word-break:break-word}
-.idea-desc{margin:10px 0 4px;font-size:var(--fs-lg)}
+/* ---- sheets: every page above the two tabs ---- */
+.overlay{position:fixed;inset:0;z-index:500;display:flex;background:#0009;overscroll-behavior:contain;touch-action:none;animation:fade .16s;--g:var(--paper);--k:var(--ink)}
+.sheet{position:relative;width:100%;max-width:var(--wide);height:100%;margin:0 auto;display:flex;flex-direction:column;background:var(--g);color:var(--k);transition:background .35s,color .35s;animation:up .2s ease-out}
+.overlay.low{align-items:flex-end}
+.overlay:has(>.sheet>.page){background:var(--paper)}   /* a page, not a panel over one */
+.low .sheet{height:auto;max-height:min(94dvh,100%)}
+.overlay.over{z-index:750}
+@keyframes up{from{transform:translateY(18px);opacity:.4}to{transform:none;opacity:1}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.sheet-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;padding-bottom:calc(28px + var(--safe-b))}
+.sheet-body.pad{padding-inline:var(--gutter)}
+.sheet-head{display:flex;align-items:center;gap:10px;min-height:56px;padding:6px 6px 6px var(--gutter)}
+.sheet-head h2{flex:1;text-align:center;font-size:var(--fs-say);padding:6px 0;line-height:1.15}
+.sheet-head .txt{text-decoration:none;font-size:var(--fs-l)}
+.low .sheet-head h2{text-align:left}
+.sheet-head .save{background:var(--k);color:var(--g);padding:0 18px;margin-right:10px}
+.float{position:sticky;top:0;z-index:9;height:0;display:flex;justify-content:flex-end;gap:6px;padding-right:10px}
+.float button{height:var(--tap);min-width:var(--tap);margin-top:10px;display:grid;place-items:center;background:#111c;color:#fff;border-radius:22px;font-size:var(--fs-m);font-weight:var(--w-bold)}
+.float .word{padding:0 17px}
+.float b{display:none;flex:1;align-self:flex-start;line-height:var(--tap);position:relative;margin:10px 0 0 var(--gutter);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--fs-l)}
+/* off the photo, the buttons sit on a strip of the page's own colour, so words pass under it */
+.solid .float::before{content:'';position:absolute;inset:0 0 auto;height:60px;background:var(--g);transition:background .35s}
+.solid .float button{position:relative;background:none;color:var(--k)}
+.solid .float .word{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
+.named .float b{display:block}
+.busy .float{display:none}               /* selecting and arranging bring their own bar */
+.page .t{padding:18px var(--gutter) 14px}
+.page .t.high{padding-top:66px}
+.page h1{font-size:calc(var(--fs-page)*var(--fit,1));margin:4px 0 12px}
+.in{padding:0 var(--gutter)}
+.places{display:flex;flex-wrap:wrap;gap:4px 10px}
+.places i{font-style:normal;opacity:var(--quiet)}
+
+/* ---- reflections and notes ---- */
+.say{padding:16px var(--gutter) 10px}
+.say h3{display:flex;justify-content:space-between;gap:12px;font-size:var(--fs-m);font-weight:var(--w-bold);margin-bottom:7px}
+.say h3 span{font-weight:var(--w-normal);opacity:var(--quiet)}
+.say .ro,.say textarea{font-size:var(--fs-say);line-height:1.32;letter-spacing:-.015em;overflow-wrap:anywhere}
+.say textarea{border-color:var(--k);background:none;color:var(--k);padding:12px}
+.say textarea::placeholder{color:var(--k);opacity:var(--quiet)}
+.say .note{margin-top:8px}
+.small .ro,.small textarea{font-size:var(--fs-l);line-height:1.42;letter-spacing:-.01em}
 
 /* ---- lists in user text ---- */
+.body{font-size:var(--fs-l);overflow-wrap:anywhere}
 .rt-p{white-space:pre-wrap}
 .rt-p+.md-list,.md-list+.rt-p{margin-top:8px}
 .md-list{list-style:none;margin:2px 0;padding:0}
-.md-list li{position:relative;padding-left:20px;margin:4px 0;line-height:1.45}
-.md-list li::before{content:'•';position:absolute;left:5px;color:var(--muted)}
-.md-list.chk li{padding-left:28px;min-height:22px;cursor:pointer}
-.md-list.chk li::before{content:'';left:0;top:2px;width:17px;height:17px;box-sizing:border-box;
-  border:2px solid var(--rose);border-radius:var(--r-xs);background:var(--card)}
-.md-list.chk li:active::before{background:var(--rose-soft)}
-.md-list.chk li.done{color:var(--muted);text-decoration:line-through}
-.md-list.chk li.done::before{content:'✓';background:var(--rose);border-color:var(--rose);color:#fff;
-  font-size:var(--fs-xs);font-weight:900;line-height:15px;text-align:center;text-decoration:none}
-.didbox{margin:14px 0 2px}
-.didhead{font-weight:var(--w-heavy);color:var(--teal)}
-.donebox{margin:12px 0 2px;border-top:1px solid var(--line);padding-top:8px}
-.donebox summary{font-size:var(--fs-sm);font-weight:var(--w-heavy);color:var(--muted);cursor:pointer;list-style:none}
+.md-list li{position:relative;padding-left:18px;margin:4px 0}
+.md-list li::before{content:'–';position:absolute;left:0}
+.md-list.chk li{display:flex;align-items:center;min-height:var(--tap);margin:0;padding:6px 0 6px 36px;cursor:pointer}
+.md-list.chk li::before,.box::before{content:'';position:absolute;left:0;top:10px;width:24px;height:24px;border:var(--edge) solid var(--k)}
+.md-list.chk [aria-checked=true]::before,.box[aria-checked=true]::before{background:var(--ink) var(--tick) center/18px no-repeat}
+.md-list.chk .done>span:first-child{text-decoration:line-through;opacity:var(--quiet)}
+.donewhen{margin-left:auto;padding-left:12px;font-size:var(--fs-s);opacity:var(--quiet);flex:none}
+.donebox summary{display:flex;align-items:center;gap:8px;min-height:var(--tap);font-size:var(--fs-m);font-weight:var(--w-bold);cursor:pointer;list-style:none}
 .donebox summary::-webkit-details-marker{display:none}
-.donebox summary::before{content:'▸ '}
-.donebox[open] summary::before{content:'▾ '}
-.donewhen{font-size:var(--fs-xs);color:var(--muted);margin-left:8px;text-decoration:none;display:inline-block}
+.donebox summary::after{content:'';width:8px;height:8px;border:solid;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-2px)}
+.donebox[open] summary::after{transform:rotate(225deg) translate(-2px,-2px)}
 
-/* ---- buttons ---- */
-.btn{display:block;width:100%;background:var(--rose);color:#fff;font-weight:var(--w-heavy);font-size:var(--fs-xl);padding:14px;border-radius:var(--r-lg);text-align:center;margin-top:18px}
-.btn:active{background:var(--rose-dark)}
-.btn.ghost{background:none;color:var(--rose-dark);border:1.5px solid var(--rose);margin-top:10px}
-.btn.danger{background:none;color:#b3413f;font-size:var(--fs-md);padding:8px;margin-top:14px}
-.btn.small{width:auto;display:inline-block;padding:9px 18px;font-size:var(--fs-md);margin-top:8px}
-.row2{display:flex;gap:10px}.row2>*{flex:1}
+/* ---- forms ---- */
+input,textarea,select{font:inherit;letter-spacing:inherit;color:var(--k);background:var(--g);border:var(--edge) solid var(--k);border-radius:0;padding:11px 12px;width:100%;min-height:48px;outline-offset:0;-webkit-appearance:none;appearance:none}
+input::placeholder,textarea::placeholder{color:#6b6b6b;opacity:1}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--k);outline-offset:0}
+textarea{display:block;resize:none;overflow:hidden;min-height:96px}
+select{padding-right:38px;background-image:var(--caret);background-repeat:no-repeat;background-position:right 12px center}
+input[type=date]{display:block}
+input[type=search]::-webkit-search-cancel-button{display:none}
+input[type=range]{padding:0;border:0;background:none;accent-color:var(--k);-webkit-appearance:auto;appearance:auto}
+label,.lb{display:flex;justify-content:space-between;align-items:flex-end;min-height:30px;margin:14px 0 6px;font-size:var(--fs-m);font-weight:var(--w-bold)}
+.lb label{margin:0;min-height:0}
+.lb .txt{margin:-10px 0 -12px;justify-content:flex-end}
+.count{font-weight:var(--w-normal);opacity:var(--quiet)}
+.count.low{opacity:1;font-weight:var(--w-bold)}
+.row2{display:flex;gap:12px}.row2>*{flex:1}
+.form .note{margin-top:8px}
+.stop{display:flex;align-items:center;min-height:52px;border-bottom:1px solid var(--rule)}
+.stop .n,.pin-n{width:26px;height:26px;border-radius:50%;background:var(--k);color:var(--g);font-size:var(--fs-s);font-weight:var(--w-bold);display:grid;place-items:center;flex:none}
+.stop .n{margin-right:12px}
+.stop .w{flex:1;padding:7px 0;overflow-wrap:anywhere}
+.stop .w b{display:block;font-weight:var(--w-mid)}
+.stop .w span{display:block;font-size:var(--fs-s);opacity:var(--quiet)}
+.page .stop{border-color:currentColor}
+.stop.free{border:0}
+.t+.in>.lab:first-child{margin-top:0}
+.searchrow{display:flex}
+.searchrow input{border-right:0}
+.searchrow button{padding:0 18px;background:var(--k);color:var(--g);font-weight:var(--w-bold);flex:none}
+.results button{display:block;width:100%;min-height:48px;padding:9px 0;border-bottom:1px solid var(--rule)}
+.results b{font-weight:var(--w-bold)}
+.results button span{display:block;font-size:var(--fs-s);opacity:var(--quiet)}
+.move-row{display:flex;align-items:center;width:100%;min-height:58px;font-size:20px;font-weight:var(--w-bold);line-height:1.15;border-bottom:1px solid var(--rule);overflow-wrap:anywhere}
+#clip-v{width:100%;background:#000;display:block}
+.ask .sheet{padding:22px var(--gutter) calc(18px + var(--safe-b))}
+.ask h2{font-size:var(--fs-name);margin-bottom:8px}
+.ask input{margin-top:10px}
+.ask .pair{margin-top:12px}
 
-/* ---- setup / config screens ---- */
-.hero{text-align:center;padding:40px 10px 20px}
-.hero .big{font-size:56px}
-.hero h1{font-size:30px;margin:10px 0 6px}
-.hero p{color:var(--muted);max-width:400px;margin:0 auto}
-.whoami-btn{display:flex;align-items:center;gap:12px;width:100%;background:var(--card);border:1.5px solid var(--line);border-radius:var(--r-xl);padding:18px;font-size:var(--fs-title);font-weight:var(--w-bold);margin-bottom:12px;font-family:var(--font-display)}
-.whoami-btn:active{border-color:var(--rose)}
-code{background:#f1e9df;border-radius:var(--r-xs);padding:1px 6px;font-size:var(--fs-ms)}
-.steps{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:var(--r-xl);padding:6px 18px;margin-top:18px}
-.steps p{margin:12px 0}
+/* ---- maps: the tiles go grey so that colour still only comes from photos ---- */
+.map{height:240px;z-index:1;isolation:isolate}
+.map .leaflet-tile-pane{filter:grayscale(1) contrast(.86) brightness(1.1)}
+.leaflet-container{font:inherit;background:#e9e9e9}
+#bigmap{height:calc(100dvh - 152px - var(--safe-b));min-height:240px}
+.mapkeys{display:flex;align-items:center;gap:18px;height:var(--tap);padding:0 var(--gutter);font-size:var(--fs-m);font-weight:var(--w-bold)}
+.box{position:relative;height:var(--tap);padding-left:33px}
+.mapkeys select{width:auto;font-size:16px;margin-left:auto;min-height:var(--tap);border:0;padding:0 24px 0 6px;background-position:right 2px center;max-width:46%;text-overflow:ellipsis}
+.pin-home{width:max-content;display:flex;align-items:center;gap:5px;background:#111;color:#fff;padding:3px 8px 3px 5px;font-size:var(--fs-s);font-weight:var(--w-bold);line-height:1.4;white-space:nowrap;transform:translate(-50%,-50%)}
+.tight .pin-home b{display:none}.tight .pin-home{padding:3px 5px}
+.pin-home b{font-weight:inherit}
+.pin-n{background:#111;color:#fff;box-shadow:0 0 0 2px #fff;transform:translate(-50%,-50%)}
+.pin-idea{width:20px;height:20px;border-radius:50%;background:#fff;border:6px solid #111;box-shadow:0 0 0 2px #fff;transform:translate(-50%,-50%)}
+.pin-mem{position:relative;width:46px;height:46px;border:2px solid #fff;background:#111;box-shadow:0 1px 5px #0007;transform:translate(-50%,-50%)}
+.leaflet-container .pin-mem img{position:absolute;inset:0;width:100%!important;height:100%!important;object-fit:cover}
+.leaflet-container .leaflet-control-attribution{font-size:12px;color:#444}
+.pin-mem i{position:absolute;right:-9px;top:-9px;min-width:22px;height:22px;padding:0 5px;border-radius:11px;background:#111;color:#fff;font-style:normal;font-size:var(--fs-s);font-weight:var(--w-bold);line-height:22px;text-align:center}
+.leaflet-popup-content-wrapper{border-radius:0;border:var(--edge) solid #111;box-shadow:none;color:#111}
+.leaflet-popup-tip-container{display:none}
+.leaflet-popup{margin-bottom:26px}
+.leaflet-popup-content{margin:12px 14px 6px;min-width:190px;font-size:var(--fs-m);line-height:1.4}
+.leaflet-container a.leaflet-popup-close-button{width:44px;height:44px;font:24px/44px var(--font);color:#111}
+.leaflet-popup-content .h{font-size:var(--fs-l);padding-right:30px;letter-spacing:-.02em}
+.leaflet-container .txt{color:#111}
+.go{display:flex;align-items:center;width:100%;min-height:var(--tap);font-weight:var(--w-bold);line-height:1.2}
+.go .q{font-weight:var(--w-normal);margin-left:auto;padding-left:12px;flex:none}
 
-/* ---- calendar icon (JUL 19) ---- */
-.calico{display:inline-flex;flex-direction:column;width:64px;height:64px;border-radius:var(--r-lg);background:#fff;border:1px solid #d8c9bc;box-shadow:var(--shadow);overflow:hidden;vertical-align:middle}
-.calico i{font-style:normal;background:var(--rose);color:#fff;font-size:var(--fs-sm);font-weight:var(--w-heavy);letter-spacing:.12em;padding:3px 0;font-family:var(--font-body);line-height:1.2}
-.calico b{flex:1;display:flex;align-items:center;justify-content:center;font-size:29px;font-weight:var(--w-heavy);color:var(--ink);font-family:var(--font-body)}
+/* ---- photo viewer ---- */
+#viewer{position:fixed;inset:0;z-index:700;display:flex;flex-direction:column;background:#111;color:#fff;--g:#111;--k:#fff}
+.v-top{display:flex;align-items:center;justify-content:space-between;min-height:52px;padding:4px 6px 4px var(--gutter);font-weight:var(--w-bold)}
+#viewer .v-img{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;touch-action:none;overflow:hidden;position:relative}
+#viewer .v-img img,#viewer .v-img video{max-width:100%;max-height:100%;object-fit:contain;will-change:transform;background:none}
+.v-busy,.v-fail{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3}
+.v-busy{pointer-events:none;width:30px;height:30px;border:3px solid #fff5;border-top-color:#fff;border-radius:50%;animation:vspin .8s linear infinite}
+@keyframes vspin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+.v-fail{background:#000;padding:12px 16px;text-align:center;width:max-content;max-width:80%}
+.v-cap{padding:12px var(--gutter) 0;max-height:28vh;overflow-y:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:var(--fs-l)}
+.v-low{padding:4px var(--gutter) calc(8px + var(--safe-b));display:flex;flex-wrap:wrap;align-items:center;gap:0 20px}
+.v-low .go{width:100%}
+.v-low .turn{margin-left:auto;display:flex;margin-right:-10px}
+
+/* ---- sign in, first run, settings ---- */
+.hello{min-height:100dvh;margin-bottom:calc(-1*(var(--bar) + var(--safe-b)));padding:max(28px,7dvh) var(--gutter) 28px;display:flex;flex-direction:column}
+.hello h1{font-size:46px;margin:22px 0 6px}
+.hello .btn{margin-top:18px}
+.jul{width:112px;height:112px;border:var(--edge) solid var(--ink);padding:9px 10px 0;font-weight:var(--w-bold);font-size:var(--fs-l);line-height:1;letter-spacing:0}
+.jul b{display:block;font-size:74px;line-height:.98;letter-spacing:-.06em;margin-left:-4px}
+.steps p{margin:14px 0}
+.set{padding-top:26px}
+.set h2{font-size:var(--fs-name);margin-bottom:6px}
+.set .stop{min-height:60px}
 
 /* ---- toast ---- */
-#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(100px + var(--safe-b));background:var(--plum);color:#fff;font-size:var(--fs-md);font-weight:var(--w-bold);padding:10px 20px;border-radius:var(--r-pill);z-index:800;opacity:0;pointer-events:none;transition:opacity .25s;max-width:86vw;text-align:center}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + var(--safe-b));z-index:800;max-width:88vw;width:max-content;padding:11px 18px;background:#111;color:#fff;box-shadow:0 0 0 2px #fff;font-weight:var(--w-bold);text-align:center;opacity:0;pointer-events:none;transition:opacity .2s}
 #toast.show{opacity:1}
-.section-title{font-size:var(--fs-md);font-weight:var(--w-heavy);color:var(--plum);margin:20px 0 8px;display:flex;justify-content:space-between;align-items:center}
-hr{border:none;border-top:1px solid var(--line);margin:18px 0}
+
+:root{--tick:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.4' stroke-linecap='square'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E");
+  --caret:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' fill='none' stroke='%23111' stroke-width='2.4'%3E%3Cpath d='m1.5 1.5 5.5 5.5 5.5-5.5'/%3E%3C/svg%3E")}
+@media(orientation:landscape) and (max-height:500px){.top,.sheet-head{min-height:48px}.next{aspect-ratio:auto;min-height:190px}}
+@media(prefers-reduced-motion:reduce){*,::before,::after{animation-duration:0s!important;transition-duration:0s!important}}
 </style>
 </head>
 <body>
-<div id="app"></div>
-<nav id="tabbar" hidden>
-  <button id="tab-ideas" onclick="setTab('ideas')"><span class="ico">💡</span>Ideas</button>
-  <button id="tab-journal" onclick="setTab('journal')"><span class="ico">📖</span>Journal</button>
-  <button id="tab-album" onclick="setTab('album')"><span class="ico">🖼️</span>Album</button>
-  <button id="tab-map" onclick="setTab('map')"><span class="ico">🗺️</span>Map</button>
-  <button id="tab-settings" onclick="setTab('settings')"><span class="ico">⚙️</span>Settings</button>
-</nav>
-<button id="fab" hidden onclick="fabTap()">+</button>
-<div id="toast"></div>
+<main id="app"></main>
+<nav id="bar" aria-label="Main" hidden></nav>
+<div id="toast" role="status"></div>
 <input type="file" id="photoInput" accept="image/*,video/*" multiple hidden>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -331,8 +358,7 @@ const PARTNERS={A:{name:'Mr. Soccerboy',emailHash:'9ed83fa4276eb047b246d4ad094cf
 let db=null;
 const S={ready:false,cfgOk:false,authKnown:false,user:null,settings:null,places:{},ideas:[],dates:[],photos:[],colls:[],
   me:localStorage.getItem('dj_me')||null,
-  tab:'ideas',ideaFilter:'all',journalMode:'album',ver:null,backup:null,
-  cal:(()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),1)})()};
+  tab:'ideas',view:'days',finding:false,feed:10,wall:90,ideaFilter:'all',ver:null,backup:null};
 const TITLE_MAX=80;                 // ~3 wrapped lines in a sheet head at 390px
 // maxlength stops typing without saying why, so the field says how much room is left.
 // Titles saved before the cap can exceed it, so the over case has to read sensibly too.
@@ -363,8 +389,8 @@ function richText(t,id,done){
   const flushTxt=()=>{const v=txt.join('\n').replace(/^\n+|\n+$/g,'');txt=[];if(v.trim())out.push(`<div class="rt-p">${linkify(v)}</div>`)};
   const flushList=()=>{
     const rows=li.filter(x=>!(tick&&done&&done[x]!=null))
-      .map(x=>`<li${tick?` data-k="${esc(x)}" onclick="tickItem('${id}',this)"`:''}>${linkify(x)}</li>`).join('');
-    li=[];if(rows)out.push(`<ul class="md-list${tick?' chk':''}">${rows}</ul>`);
+      .map(x=>`<li${tick?` role="checkbox" aria-checked="false" tabindex="0" data-k="${esc(x)}" onclick="tickItem('${id}',this,event)"`:''}><span>${linkify(x)}</span></li>`).join('');
+    li=[];if(rows)out.push(`<ul class="md-list${tick?' chk" role="group':''}">${rows}</ul>`);
   };
   (t||'').split('\n').forEach(line=>{
     const m=line.match(BULLET);
@@ -378,17 +404,19 @@ function richText(t,id,done){
 function doneHTML(i){
   const done=i.done||{},had=items(i.desc).filter(x=>done[x]!=null).sort((a,b)=>done[b]-done[a]);
   if(!had.length)return'';
-  return `<details class="donebox"><summary>Done (${had.length})</summary><ul class="md-list chk">`
-    +had.map(x=>`<li class="done" data-k="${esc(x)}" onclick="tickItem('${i.id}',this)">${linkify(x)}<span class="donewhen">${fmtStamp(done[x])}</span></li>`).join('')
+  return `<details class="donebox"><summary>Done (${had.length})</summary><ul class="md-list chk" role="group">`
+    +had.map(x=>`<li class="done" role="checkbox" aria-checked="true" tabindex="0" data-k="${esc(x)}" onclick="tickItem('${i.id}',this,event)"><span>${linkify(x)}</span><span class="donewhen">${fmtStamp(done[x])}</span></li>`).join('')
     +`</ul></details>`;
 }
 const ideaBody=i=>richText(i.desc,i.id,i.done||{})+doneHTML(i);
-function tickItem(id,el){
+function tickItem(id,el,ev){
+  if(ev&&ev.target.closest('a'))return;          // following a link isn't ticking it off
   const i=S.ideas.find(x=>x.id===id);if(!i)return;
   const k=el.dataset.k,done=Object.assign({},i.done||{});
   if(done[k]!=null)delete done[k];else done[k]=Date.now();
   i.done=done;                                   // optimistic: an open sheet isn't redrawn by snapshots
-  const box=$('idea-body');if(box)box.innerHTML=ideaBody(i);
+  const box=$('idea-body'),was=box&&box.querySelector('details');
+  if(box){const open=was&&was.open;box.innerHTML=ideaBody(i);const now=box.querySelector('details');if(now)now.open=!!open}
   db.collection('ideas').doc(id).update({done}).catch(()=>toast('Could not save'));
 }
 // A middot between words (not leading one) is someone's inline list — offer to unpack it
@@ -409,19 +437,22 @@ function fmtRange(s,e){
   const [y1,m1,d1]=s.split('-').map(Number),[y2,m2,d2]=e.split('-').map(Number);
   const short={month:'short',day:'numeric'};
   const a=new Date(y1,m1-1,d1).toLocaleDateString(undefined,short);
-  const b=new Date(y2,m2-1,d2).toLocaleDateString(undefined,y1===y2?short:{...short,year:'numeric'});
+  const b=y1===y2&&m1===m2?d2:new Date(y2,m2-1,d2).toLocaleDateString(undefined,y1===y2?short:{...short,year:'numeric'});
   return `${a} – ${b}${y1===y2?', '+y2:''}`;
 }
-// soonest matter most; something running right now says so; past ones fade
-function whenChip(i){
+// How near it is, in words: nothing beyond a fortnight, and nothing once it has passed
+function relDay(i){
   const s=i&&i.when;if(!s)return '';
-  const t=todayStr(),e=ideaEnd(i);
-  const days=Math.round((new Date(s+'T00:00')-new Date(t+'T00:00'))/86400000);
+  const t=todayStr(),e=ideaEnd(i),days=Math.round((new Date(s+'T00:00')-new Date(t+'T00:00'))/86400000);
+  if(e<t)return '';
   // "on now" only makes sense for something spanning days; a single day is just "today"
-  const spans=e>s,over=e<t,running=spans&&!over&&s<=t;
-  const rel=over?'':running?' · on now':days===0?' · today':days===1?' · tomorrow':days<=14?` · in ${days} days`:'';
-  return `<span class="chip ${over?'plain':days<=14?'':'teal'}">📅 ${fmtRange(s,i.until)}${rel}</span>`;
+  if(e>s&&s<=t)return 'on now';
+  return days===0?'today':days===1?'tomorrow':days<=14?`in ${days} days`:'';
 }
+// the year only where it isn't this one
+const thisYear=ds=>ds.slice(0,4)===todayStr().slice(0,4);
+const dayRange=i=>{const e=ideaEnd(i);return e>i.when?(thisYear(e)?fmtRange(i.when,e).replace(/, \d{4}$/,''):fmtRange(i.when,e)):dayShort(i.when)};
+const whenShort=i=>!i.when?'':ideaEnd(i)<todayStr()?'was '+dayRange(i):relDay(i)||dayRange(i);
 // "We did this" is a tally on the idea, not a link to a memory: a real date usually spans
 // several activities, and memories are logged from the Journal. `did` holds one timestamp
 // per time it was done, so an idea keeps a single card however often it's repeated. Only
@@ -429,16 +460,11 @@ function whenChip(i){
 const didOf=i=>(i&&Array.isArray(i.did)?i.did.slice().sort((a,b)=>a-b):[]);
 const lastDid=i=>{const d=didOf(i);return d.length?d[d.length-1]:0};
 const timesTxt=n=>n===1?'once':n===2?'twice':`${n} times`;
-function didChip(i){
-  const d=didOf(i);if(!d.length)return'';
-  return `<span class="chip teal">✓ Done ${timesTxt(d.length)}</span>`;
-}
 function didHTML(i){
   const d=didOf(i);
-  if(!d.length)return `<button class="btn" onclick="markDid('${i.id}')">✓ We did this</button>`;
-  return `<div class="didbox"><div class="didhead">✓ Done ${timesTxt(d.length)}</div></div>
-    <button class="btn" onclick="markDid('${i.id}')">We did it again</button>
-    <button class="btn ghost small" onclick="undoDid('${i.id}')">Undo last time</button>`;
+  if(!d.length)return `<button class="btn" onclick="markDid('${i.id}')">We did this</button>`;
+  return `<p class="lab">Done ${timesTxt(d.length)}</p><button class="btn" onclick="markDid('${i.id}')">We did it again</button>
+    <button class="txt" onclick="undoDid('${i.id}')">Undo last time</button>`;
 }
 function paintDid(i){const el=$('idea-did');if(el)el.innerHTML=didHTML(i)}
 function markDid(id){
@@ -446,17 +472,182 @@ function markDid(id){
   const t=Date.now(),n=didOf(i).length;
   i.did=didOf(i).concat(t);paintDid(i);          // optimistic: an open sheet isn't redrawn by snapshots
   db.collection('ideas').doc(id).update({did:firebase.firestore.FieldValue.arrayUnion(t)})
-    .then(()=>toast(n?'Done again ✓':'Marked done ✓'),()=>toast('Could not save'));
+    .then(()=>toast(n?'Done again':'Marked done'),()=>toast('Could not save'));
 }
-function undoDid(id){
-  const i=S.ideas.find(x=>x.id===id);if(!i)return;
-  const t=lastDid(i);if(!t)return;
-  const n=didOf(i).length;
-  if(!confirm(n>1?`Take one off the count? It'll read done ${timesTxt(n-1)}.`:'Mark this idea as not done?'))return;
+async function undoDid(id){
+  const find=()=>S.ideas.find(x=>x.id===id),n=didOf(find()).length;if(!n)return;
+  if(!await ask(n>1?'Take one off the count?':'Not done after all?',n>1?'Take one off':'Mark not done',{text:n>1?`It’ll read done ${timesTxt(n-1)}.`:'It goes back on the list.'}))return;
+  const i=find(),t=lastDid(i);if(!t)return;
   i.did=didOf(i).filter(x=>x!==t);paintDid(i);
   db.collection('ideas').doc(id).update({did:firebase.firestore.FieldValue.arrayRemove(t)})
     .catch(()=>toast('Could not save'));
 }
+
+// ══════════ drawing ══════════
+const IC={plus:'<path d="M12 5v14M5 12h14"/>',search:'<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>',
+  gear:'<path d="M4 8h9M19 8h1M4 16h1M11 16h9"/><circle cx="16" cy="8" r="2.6"/><circle cx="8" cy="16" r="2.6"/>',
+  x:'<path d="m6 6 12 12M18 6 6 18"/>',lock:'<rect x="5" y="11" width="14" height="9"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  left:'<path d="m14.5 5-7 7 7 7"/>',right:'<path d="m9.5 5 7 7-7 7"/>',up:'<path d="m5 14.5 7-7 7 7"/>',down:'<path d="m5 9.5 7 7 7-7"/>',
+  pen:'<path d="M5 19l1-4.5L16.5 4 20 7.5 9.5 18z"/>',star:'<path d="m12 4 2.5 5.2 5.7.8-4.1 4 1 5.7L12 17l-5.1 2.7 1-5.7-4.1-4 5.7-.8z"/>',
+  home:'<path d="M4 11.5 12 5l8 6.5M6.5 10v9h11v-9"/>'};
+const icon=(n,s=24)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
+const ib=(n,label,js,more='')=>`<button class="ib" aria-label="${esc(label)}" onclick="${js}" ${more}>${icon(n)}</button>`;
+// long names step down in size rather than running out of room
+const fitT=t=>{const n=[...(t||'')].length;return n>24?` style="--fit:${n>44?.6:.78}"`:''};
+
+// Drawing goes through put()/patch(), which leave the page alone when nothing in it has
+// changed. Firestore re-sends whole collections whenever either phone touches anything, and
+// rebuilding a page of photos for that would flicker and throw away the sharp copies.
+// Anything that edits the page in place must call stale(), or a later redraw to the *old*
+// state would look like "nothing changed" and be skipped.
+function put(el,html){if(!el||el._h===html)return false;el._h=html;el.innerHTML=html;wake(el);return true}
+function patch(el,parts){
+  const had=new Map([...el.children].map(c=>[c._h,c]));let at=el.firstChild;
+  parts.forEach(h=>{
+    let n=had.get(h);
+    if(n)had.delete(h);
+    else{const t=document.createElement('template');t.innerHTML=h;n=t.content.firstElementChild;n._h=h;wake(n)}
+    if(n===at)at=at.nextSibling;else el.insertBefore(n,at);
+  });
+  while(at){const next=at.nextSibling;at.remove();at=next}
+}
+function stale(el){for(;el;el=el.parentElement)el._h=null}
+// Fresh markup names its photos by id; this supplies the thumbnails, colours and sharp copies.
+function wake(root){
+  const all=s=>[...(root.matches(s)?[root]:[]),...root.querySelectorAll(s)],imgs=all('img[data-t]');
+  if(imgs.length){const by=new Map(S.photos.map(p=>[p.id,p]));imgs.forEach(i=>{const p=by.get(i.dataset.t);if(p)i.src=p.thumb})}
+  all('[data-tone]').forEach(tint);
+  if(sharpIO)all('[data-sharp]').forEach(b=>sharpIO.observe(b));
+}
+
+// ══════════ photo shape ══════════
+// Rows of photos are laid out from each photo's own proportions, which aren't stored, so read
+// them out of the thumbnail's JPEG header. Synchronous on purpose: nothing jumps as it loads.
+const ratios=new Map();
+function ratioOf(p){
+  if(ratios.has(p.id))return ratios.get(p.id);
+  let r=1;
+  try{
+    const s=p.thumb.indexOf(',')+1,b=atob(p.thumb.slice(s,s+65536).replace(/=+$/,'').replace(/^((?:.{4})*).{0,3}$/s,'$1'));
+    const at=i=>b.charCodeAt(i),two=i=>at(i)*256+at(i+1);
+    for(let i=2;i<b.length&&at(i)===0xFF;i+=2+two(i+2)){
+      const m=at(i+1);
+      if(m>=0xC0&&m<=0xCF&&m!==0xC4&&m!==0xC8&&m!==0xCC){r=two(i+7)/two(i+5)||1;break}
+    }
+  }catch(e){}
+  if(!(r>0&&isFinite(r)))r=1;
+  ratios.set(p.id,r);return r;
+}
+// split photos into rows of about equal height, never cropping one to make it fit
+function rowsOf(list,per){
+  const out=[];let row=[],sum=0;
+  list.forEach(x=>{row.push(x);sum+=ratioOf(x.p);if(sum>=per){out.push(row);row=[];sum=0}});
+  if(row.length){if(sum<1.1&&out.length)out[out.length-1].push(...row);else out.push(row)}
+  return out;
+}
+
+// ══════════ colour from a photo ══════════
+// A memory's page is its cover photo's strongest hue at one of three depths, by how bright
+// the photo is. Worked out in OKLCH so every hue comes out equally readable, then handed to
+// CSS as plain hex. Nothing is stored: it is read off the thumbnail each time the app opens.
+const toLin=v=>(v/=255)<=.04045?v/12.92:((v+.055)/1.055)**2.4;
+function toOklab(r,g,b){
+  r=toLin(r);g=toLin(g);b=toLin(b);
+  const l=Math.cbrt(.4122214708*r+.5363325363*g+.0514459929*b),m=Math.cbrt(.2119034982*r+.6806995451*g+.1073969566*b),s=Math.cbrt(.0883024619*r+.2817188376*g+.6299787005*b);
+  return [.2104542553*l+.793617785*m-.0040720468*s,1.9779984951*l-2.428592205*m+.4505937099*s,.0259040371*l+.7827717662*m-.808675766*s];
+}
+function oklchHex(L,C,h){
+  const a=Math.cos(h*Math.PI/180),b=Math.sin(h*Math.PI/180);let rgb;
+  for(;;C-=.004){                               // a colour the screen can't show loses strength, not hue
+    const c=Math.max(0,C),l=(L+(.3963377774*a+.2158037573*b)*c)**3,m=(L-(.1055613458*a+.0638541728*b)*c)**3,s=(L-(.0894841775*a+1.291485548*b)*c)**3;
+    rgb=[4.0767416621*l-3.3077115913*m+.2309699292*s,-1.2684380046*l+2.6097574011*m-.3413193965*s,-.0041960863*l-.7034186147*m+1.707614701*s];
+    if(c===0||rgb.every(v=>v>=-.0005&&v<=1.0005))break;
+  }
+  return '#'+rgb.map(v=>{v=Math.min(1,Math.max(0,v));v=v<=.0031308?v*12.92:1.055*v**(1/2.4)-.055;return Math.round(v*255).toString(16).padStart(2,'0')}).join('');
+}
+// hue, strength of colour, brightness → [ground, ink]
+function toneFor(h,c,l){
+  const k=Math.min(1,Math.max(0,(c-.02)/.04));  // a nearly grey photo gets a nearly grey page
+  const [g,i]=l<.42?[[.24,.07],[.95,.035]]:l<.52?[[.39,.1],[.98,.02]]:[[.83,.115],[.2,.06]];
+  return [oklchHex(g[0],g[1]*k,h),oklchHex(i[0],i[1]*k,h)];
+}
+function readTone(img){
+  const n=36,c=document.createElement('canvas');c.width=c.height=n;
+  const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0,n,n);
+  const d=x.getImageData(0,0,n,n).data,bins=new Float64Array(36),px=[];let sumL=0;
+  for(let i=0;i<d.length;i+=4){
+    const [L,a,b]=toOklab(d[i],d[i+1],d[i+2]),C=Math.hypot(a,b);sumL+=L;
+    if(C<.03)continue;
+    const h=(Math.atan2(b,a)*180/Math.PI+360)%360;px.push([h,C,a,b]);bins[Math.floor(h/10)%36]+=C;
+  }
+  const lum=sumL/(n*n);if(!px.length)return [0,0,lum];
+  let best=0,top=-1;for(let i=0;i<36;i++){const v=bins[i]+.6*(bins[(i+1)%36]+bins[(i+35)%36]);if(v>top){top=v;best=i}}
+  let a=0,b=0,sc=0,cnt=0;
+  px.forEach(([h,C,pa,pb])=>{const off=Math.abs((h-(best*10+5)+540)%360-180);if(off<=15){a+=pa;b+=pb;sc+=C;cnt++}});
+  return [(Math.atan2(b,a)*180/Math.PI+360)%360,cnt<n*n*.02?0:sc/cnt,lum];
+}
+const tones=new Map(),toneWait=new Set();
+function tint(el){
+  const t=tones.get(el.dataset.tone);
+  if(t){el.style.setProperty('--g',t[0]);el.style.setProperty('--k',t[1]);return}
+  el.style.removeProperty('--g');el.style.removeProperty('--k');
+  const p=S.photos.find(p=>p.id===el.dataset.tone);if(!p||toneWait.has(p.id))return;
+  toneWait.add(p.id);
+  const i=new Image();i.src=p.thumb;
+  i.decode().then(()=>tones.set(p.id,toneFor(...readTone(i))),()=>tones.set(p.id,['#111111','#ffffff'])).then(()=>{
+    toneWait.delete(p.id);
+    document.querySelectorAll(`[data-tone="${p.id}"]`).forEach(tint);paintTop();
+  });
+}
+// In Days the header, the bar and the browser's own edge take the colour of the memory you are on
+function paintTop(){
+  let t=null;
+  if(lastScreen==='main'&&S.tab==='journal'&&S.view==='days'&&!S.finding){
+    if(scrollLocks)return;                      // frozen under a sheet: every position reads wrong
+    const d=[...document.querySelectorAll('.day')].find(e=>e.getBoundingClientRect().bottom>120);
+    t=d&&tones.get(d.dataset.tone);
+  }
+  const st=document.documentElement.style;
+  if(t){st.setProperty('--g',t[0]);st.setProperty('--k',t[1])}else{st.removeProperty('--g');st.removeProperty('--k')}
+  document.querySelector('meta[name=theme-color]').content=t?t[0]:'#ffffff';
+}
+let topTick=0;
+addEventListener('scroll',()=>{if(!topTick)topTick=requestAnimationFrame(()=>{topTick=0;paintTop()})},{passive:true});
+
+// ══════════ sharp copies ══════════
+// Thumbnails are 400px, too soft for a photo the width of the phone, so those load the
+// full-size copy as they come near and drop it again once well past: a long scroll never
+// holds more than a few. Same reads as the viewer (loadFull: on-disk copy first), and a
+// photo that can't be read simply stays as its thumbnail.
+const sharpIO=window.IntersectionObserver?new IntersectionObserver(es=>es.forEach(e=>sharpen(e.target,e.isIntersecting)),{rootMargin:'70% 0px'}):null;
+async function sharpen(box,near){
+  box._near=near;
+  if(!box.isConnected)return sharpIO.unobserve(box);
+  const p=S.photos.find(x=>x.id===box.dataset.sharp);if(!p||p.kind==='clip')return;
+  if(!near){if(box._sharp){box._sharp=false;await swapPic(box,p.thumb)}return}
+  if(box._sharp||box._busy)return;
+  box._busy=true;
+  try{
+    await new Promise(r=>setTimeout(r,120));    // flung past? don't bother
+    const d=box._near&&await loadFull(p);
+    if(d&&box._near&&box.isConnected){await swapPic(box,d);box._sharp=true;if(!box._near)sharpen(box,false)}
+  }catch(e){}
+  box._busy=false;
+}
+// a fresh element, never a second src on one that has painted (see vShow)
+async function swapPic(box,src){
+  const now=box.querySelector('img');if(!now)return;
+  const n=now.cloneNode();n.src=src;await n.decode();
+  const cur=box.querySelector('img');if(cur)cur.replaceWith(n);
+}
+
+// ══════════ photo cells ══════════
+const secsTag=p=>p.kind==='clip'?`<span class="tag">${p.secs?p.secs+'s ':''}clip</span>`:'';
+const shape=(p,flex)=>`style="${flex?`flex:${ratioOf(p).toFixed(3)} 1 0;`:''}aspect-ratio:${ratioOf(p).toFixed(3)}"`;
+const pic=p=>`<img alt="" data-t="${p.id}">`;
+// a photo inside something else that is tapped as a whole
+const still=(p,{cls='',flex,sharp,over=''}={})=>`<span class="ph ${cls}" ${shape(p,flex)}${sharp?` data-sharp="${p.id}"`:''}>${pic(p)}${over||secsTag(p)}</span>`;
+
 function toast(msg,ms=1800){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),ms)}
 function pname(k){return PARTNERS[k].name}
 // The shared Album holds photos that belong to no particular memory. They're ordinary
@@ -470,9 +661,18 @@ const ALBUM='_album';
 // all work inside a collection unchanged.
 const collOf=id=>S.colls.find(c=>c.id===id);
 const inAlbum=p=>!!p&&(p.dateId===ALBUM||!!collOf(p.dateId));
-const photosOf=id=>S.photos.filter(p=>p.dateId===id).sort(id===ALBUM
-  ?(a,b)=>(b.created||0)-(a.created||0)
-  :(a,b)=>((a.order??a.created)||0)-((b.order??b.created)||0));
+const byOrder=(a,b)=>((a.order??a.created)||0)-((b.order??b.created)||0);
+// ALL is every photo there is, for the Photos view: a memory's photos sit at that memory's
+// day (in its own order), the rest at the day they were added. Not a real owner — nothing is
+// ever stored under it.
+const ALL='_all';
+function allPhotos(){
+  const at=new Map(liveDates().map(d=>[d.id,new Date(d.day+'T23:59').getTime()]));
+  const when=p=>at.get(p.dateId)??(p.created||0);
+  return S.photos.filter(p=>at.has(p.dateId)||inAlbum(p))
+    .sort((a,b)=>when(b)-when(a)||String(a.dateId).localeCompare(String(b.dateId))||byOrder(a,b));
+}
+const photosOf=id=>id===ALL?allPhotos():S.photos.filter(p=>p.dateId===id).sort(id===ALBUM?(a,b)=>(b.created||0)-(a.created||0):byOrder);
 const liveDates=()=>S.dates.filter(d=>!d.trash);
 const otherOf=k=>k==='A'?'B':'A';
 // A spot is identified by its rounded coordinates (~1m). Underscores, not dots, because
@@ -524,7 +724,10 @@ function matchPlaces(q){
 function fmtDayShort(ds){if(!ds)return'';const[y,m,d]=ds.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})}
 const fmtStamp=ms=>{const d=new Date(ms),now=new Date();
   return d.toLocaleDateString(undefined,Object.assign({month:'short',day:'numeric'},d.getFullYear()===now.getFullYear()?{}:{year:'numeric'}))};
-function fmtDay(ds){if(!ds)return'';const[y,m,d]=ds.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric',year:'numeric'})}
+// the same day at three lengths; each adds the year only when it isn't this one
+const dayFmt=(w,m)=>ds=>{if(!ds)return'';const[y,mo,d]=ds.split('-').map(Number);
+  return new Date(y,mo-1,d).toLocaleDateString(undefined,{...(w?{weekday:w}:{}),month:m,day:'numeric',...(thisYear(ds)?{}:{year:'numeric'})})};
+const dayShort=dayFmt('','short'),dayLine=dayFmt('short','short'),dayFull=dayFmt('long','long');
 function todayStr(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
 
 // ══════════ boot ══════════
@@ -552,16 +755,6 @@ function boot(){
   try{db.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(e){}
   firebase.auth().onAuthStateChanged(async u=>{S.authKnown=true;S.user=u;if(u){await applyIdentity(u);subscribe()}render()});
 }
-// on first load, open the journal on the newest month that has memories (falling back to
-// the oldest) so the album isn't blank when nothing was logged this month
-let calInited=false;
-function initCalMonth(){
-  if(calInited||!S.dates.length)return;
-  calInited=true;
-  const ms=memoryMonths(),cur=calKey();
-  if(!ms.length||ms.includes(cur))return;
-  goMonth(ms.filter(m=>m<=cur).pop()||ms[0]);
-}
 let subbed=false;
 function subscribe(){
   if(subbed)return;subbed=true;
@@ -569,40 +762,63 @@ function subscribe(){
     e=>{console.error(e);S.ready=true;render();toast('Database error — check your Firestore rules',4000)});
   db.collection('meta').doc('places').onSnapshot(d=>{S.places=d.exists?d.data():{};render()},e=>console.error(e));
   db.collection('ideas').onSnapshot(q=>{S.ideas=q.docs.map(d=>({id:d.id,...d.data()}));S.ideas.sort((a,b)=>(b.created||0)-(a.created||0));render()});
-  db.collection('dates').onSnapshot(q=>{S.dates=q.docs.map(d=>({id:d.id,...d.data()}));S.dates.sort((a,b)=>(b.day||'').localeCompare(a.day||'')||(b.created||0)-(a.created||0));initCalMonth();render()});
+  db.collection('dates').onSnapshot(q=>{S.dates=q.docs.map(d=>({id:d.id,...d.data()}));S.dates.sort((a,b)=>(b.day||'').localeCompare(a.day||'')||(b.created||0)-(a.created||0));render()});
   db.collection('collections').onSnapshot(q=>{S.colls=q.docs.map(d=>({id:d.id,...d.data()}));S.colls.sort((a,b)=>(b.created||0)-(a.created||0));render()});
-  db.collection('photos').onSnapshot(q=>{S.photos=q.docs.map(d=>({id:d.id,...d.data()}));S.photos.sort((a,b)=>(a.created||0)-(b.created||0));render();refreshPhotoGrid()});
+  db.collection('photos').onSnapshot(q=>{S.photos=q.docs.map(d=>({id:d.id,...d.data()}));S.photos.sort((a,b)=>(a.created||0)-(b.created||0));refreshPhotoGrid();render()});
 }
 
 // ══════════ main render ══════════
+const JUL='<div class="jul" role="img" aria-label="July 19">JUL<b>19</b></div>';
+const waiting=()=>`<div class="hello">${JUL}<h1>ConsoliDated</h1><p class="q">Loading…</p></div>`;
 let lastScreen=null;
 function render(){
-  const app=$('app'),tb=$('tabbar'),fab=$('fab');
+  const app=$('app'),bar=$('bar');
   const screen=!S.cfgOk?'cfg':!S.authKnown?'wait':!S.user?'login':!S.ready?'load':!S.settings?'setup':!S.me?'who':'main';
   const fo=document.activeElement;
   // don't clobber typing during same-screen refreshes — but never block a screen change
   if(screen===lastScreen&&fo&&app.contains(fo)&&/INPUT|TEXTAREA|SELECT/.test(fo.tagName))return;
   if(screen!==lastScreen&&fo&&fo.blur)fo.blur();
   lastScreen=screen;
-  if(!S.cfgOk){tb.hidden=true;fab.hidden=true;app.innerHTML=configHelp();return}
-  if(!S.authKnown){app.innerHTML='<div class="hero"><div class="big"><span class="calico"><i>JUL</i><b>19</b></span></div><p>Loading…</p></div>';return}
-  if(!S.user){tb.hidden=true;fab.hidden=true;app.innerHTML=loginScreen();return}
-  if(!S.ready){app.innerHTML='<div class="hero"><div class="big"><span class="calico"><i>JUL</i><b>19</b></span></div><p>Loading…</p></div>';return}
-  if(!S.me){tb.hidden=true;fab.hidden=true;app.innerHTML=whoAmI();return}
-  tb.hidden=false;
-  ['ideas','journal','album','map','settings'].forEach(t=>$('tab-'+t).classList.toggle('on',S.tab===t));
-  fab.hidden=!(S.tab==='ideas'||S.tab==='journal'||S.tab==='album');
-  if(S.tab==='ideas')app.innerHTML=ideasView();
-  else if(S.tab==='journal')app.innerHTML=journalView();
-  else if(S.tab==='album')app.innerHTML=albumView();
-  else if(S.tab==='map'){app.innerHTML=mapView();setTimeout(drawBigMap,30)}
-  else app.innerHTML=settingsView();
+  bar.hidden=screen!=='main'||S.tab==='settings';
+  if(!S.cfgOk)put(app,configHelp());
+  else if(!S.authKnown)put(app,waiting());
+  else if(!S.user)put(app,loginScreen());
+  else if(!S.ready)put(app,waiting());
+  else if(!S.me)put(app,whoAmI());
+  else{
+    put(bar,barHTML());
+    if(S.tab==='ideas')put(app,ideasView());
+    else if(S.tab==='journal')paintJournal();
+    else put(app,settingsView());
+  }
+  paintTop();
 }
-// The search boxes are the first inputs to live on the main screen, and render() skips
+const onLine=on=>on?' class="on-line" aria-current="page"':'';
+const adds=()=>S.tab==='ideas'?'Add an idea':S.view==='photos'?'Add photos':'Log a date';
+function barHTML(){
+  return `<button${onLine(S.tab==='ideas')} onclick="setTab('ideas')">Ideas</button>
+   <button class="add" aria-label="${adds()}" onclick="addTap()">${icon('plus',28)}</button>
+   <button${onLine(S.tab==='journal')} onclick="setTab('journal')">Journal</button>`;
+}
+function addTap(){S.tab==='ideas'?openIdeaForm():S.view==='photos'?pickPhotos(ALBUM):openDateForm()}
+const VIEWS=[['days','Days'],['year','Year'],['photos','Photos'],['map','Map']];
+function topHTML(){
+  if(S.finding)return `<header class="top">${searchBox()}</header>`;
+  return `<header class="top">${S.tab==='ideas'?'<h1>Ideas</h1>'
+    :`<h1 class="sr">Journal</h1><div class="views">${VIEWS.map(([k,l])=>`<button${onLine(S.view===k)} onclick="setView('${k}')">${l}</button>`).join('')}</div>`}
+    <div class="tools">${ib('search','Search','openFind()')}${ib('gear','Settings',"setTab('settings')")}</div></header>`;
+}
+// The search field is the first input to live on the main screen, and render() skips
 // same-screen redraws while an input in #app has focus. Any user-initiated navigation
 // therefore has to drop focus first, or the tap would silently do nothing.
 function blurActive(){const a=document.activeElement;if(a&&a.blur)a.blur()}
-function setTab(t){blurActive();SEL=null;S.tab=t;render();window.scrollTo(0,0);if(t==='settings')checkBuild()}
+const FEED=10,WALL=90;                          // memories, photos drawn at a time
+function leave(){blurActive();SEL=null;S.finding=false;S.ideaQ=S.memQ='';S.feed=FEED;S.wall=WALL}
+function setTab(t){leave();if(t==='settings'&&S.tab!=='settings')S.from=S.tab;S.tab=t;render();window.scrollTo(0,0);if(t==='settings')checkBuild()}
+function setView(v){leave();S.tab='journal';S.view=v;render();window.scrollTo(0,0)}
+function openFind(){leave();S.finding=true;render();window.scrollTo(0,0);const f=$(findOf()+'-q');if(f)f.focus()}
+function closeFind(){leave();render();window.scrollTo(0,0)}
+const findOf=()=>S.tab==='ideas'?'idea':'mem';
 
 // ══════════ which build am I looking at? ══════════
 // An installed PWA keeps serving whatever HTML iOS last cached, so "did my change land?"
@@ -624,15 +840,13 @@ function paintVer(){const el=$('verline');if(el)el.innerHTML=verHTML()}
 
 function verHTML(){
   const v=S.ver,me=`<b>${esc(BUILD)}</b>`;
-  if(v==='…')return `${me} · <span style="color:var(--muted)">checking…</span>`;
-  if(!v)return `${me}<button class="lnk" onclick="checkBuild()">check for updates</button>`;
-  if(v==='?')return `${me} · couldn’t check<button class="lnk" onclick="checkBuild()">try again</button>`;
-  if(v===BUILD)return `${me} · up to date ✓<button class="lnk" onclick="checkBuild()">check again</button>`;
-  return `${me} · <b style="color:var(--rose-dark)">${esc(v)} is live</b>
-   <button class="btn small" style="margin-top:10px" onclick="location.reload()">Reload to update</button>`;
+  if(v==='…')return `${me} · checking…`;
+  if(!v)return `${me}<br><button class="txt" onclick="checkBuild()">Check for updates</button>`;
+  if(v==='?')return `${me} · couldn’t check<br><button class="txt" onclick="checkBuild()">Try again</button>`;
+  if(v===BUILD)return `${me} · up to date<br><button class="txt" onclick="checkBuild()">Check again</button>`;
+  return `${me} · <b>${esc(v)} is live</b>
+   <button class="btn" onclick="location.reload()">Reload to update</button>`;
 }
-function fabTap(){S.tab==='journal'?openDateForm():S.tab==='album'?pickPhotos(ALBUM):openIdeaForm()}
-
 // ══════════ overlays ══════════
 const overlayStack=[];
 // Anything covering the app freezes the page behind it. body{position:fixed} is the only
@@ -651,16 +865,41 @@ function unlockScroll(){
   document.body.style.left='';document.body.style.right='';
   window.scrollTo(0,lockedY);
 }
-function openOverlay(inner){
-  const el=document.createElement('div');el.className='overlay';
-  el.innerHTML=`<div class="sheet">${inner}</div>`;
+// `kind`: '' is a full page, 'low' a short sheet at the bottom of the screen
+function openOverlay(inner,label,kind=''){
+  const el=document.createElement('div');el.className='overlay '+kind;
+  el.innerHTML=`<div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(label||'')}">${inner}</div>`;
   el.addEventListener('click',e=>{if(e.target===el)closeTop()});
-  document.body.appendChild(el);overlayStack.push(el);sheetGen++;lockScroll();fitOverlays();
+  document.body.appendChild(el);overlayStack.push(el);sheetGen++;lockScroll();fitOverlays();wake(el);
   requestAnimationFrame(fitOverlays);setTimeout(fitOverlays,120);   // in case the viewport was mid-change
   growAll(el);setTimeout(()=>growAll(el),50); // again once webfonts settle
   return el;
 }
-function closeTop(){const el=overlayStack.pop();if(el){sheetGen++;el.remove();unlockScroll()}}
+function closeTop(){const el=overlayStack.pop();if(el){sheetGen++;el.remove();unlockScroll();if(el._gone)el._gone()}}
+const formHead=(title,save,no='Cancel')=>`<div class="sheet-head"><button class="txt" onclick="closeTop()">${no}</button><h2>${title}</h2><button class="txt save" onclick="${save}">Save</button></div>`;
+const lowHead=title=>`<div class="sheet-head"><h2>${title}</h2>${ib('x','Close','closeTop()')}</div>`;
+// The app's own confirm()/prompt(): resolves true or the typed text, or null if dismissed.
+// Whatever was on screen can have changed by the time it answers, so callers look things up
+// again afterwards rather than trusting an object they held before asking.
+function ask(q,yes,{text='',value,label}={}){
+  return new Promise(res=>{
+    const typed=value!==undefined;
+    const el=openOverlay(`<form><h2>${esc(q)}</h2>${text?`<p>${esc(text)}</p>`:''}${typed?`<input value="${esc(value)}" aria-label="${esc(label||q)}" enterkeyhint="done">`:''}
+      <div class="pair"><button type="button" class="btn ghost" data-no>Cancel</button><button type="submit" class="btn" data-yes>${esc(yes)}</button></div></form>`,q,'low over ask');
+    el._gone=()=>res(null);
+    const inp=el.querySelector('input');
+    el.querySelector('form').onsubmit=e=>{e.preventDefault();const v=typed?inp.value:true;el._gone=null;closeTop();res(v)};
+    el.querySelector('[data-no]').onclick=()=>closeTop();
+    if(inp){inp.focus();inp.select()}else el.querySelector('[data-no]').focus({preventScroll:true});
+  });
+}
+addEventListener('keydown',e=>{
+  if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('li[role=checkbox]')){e.preventDefault();e.target.click()}
+  if(e.key!=='Escape')return;
+  const top=overlayStack[overlayStack.length-1];
+  if($('viewer')&&!(top&&top.classList.contains('over')))return closeViewer();
+  if(top&&!top.querySelector('.form'))closeTop();         // a half-written form is never thrown away by a key
+});
 // grow a textarea to fit its content: a nested scrollbar in a 70px box makes both
 // reading a long reflection and keeping track of what you've typed needlessly hard.
 //
@@ -759,27 +998,38 @@ function closeAll(){while(overlayStack.length)closeTop()}
 // a *fresh* container to initialise, and the new sheet's own draw then finds it taken.
 let sheetGen=0;
 function mkMap(elId){
-  const m=L.map(elId,{zoomControl:false,scrollWheelZoom:false});
+  const m=L.map(elId,{zoomControl:false,scrollWheelZoom:false});m.attributionControl.setPrefix(false);
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(m);
   return m;
 }
-function homeMarkers(m){
-  const pts=[];
-  (S.settings&&S.settings.homes||[]).forEach(h=>{
-    if(h&&h.lat!=null){
-      L.marker([h.lat,h.lng],{icon:L.divIcon({className:'',html:`<div class="home-pin">🏠 ${esc(labelOf({...h,name:h.label||''}))}</div>`,iconSize:[0,0]}),zIndexOffset:500}).addTo(m);
-      pts.push([h.lat,h.lng]);
-    }});
-  return pts;
+// Pins that carry a name give way when names would collide: at that zoom the homes are just
+// their house marks (the name is still a tap away).
+function homeMarkers(m,skip){
+  const homes=((S.settings&&S.settings.homes)||[]).filter((h,ix)=>h&&h.lat!=null&&ix!==skip).map(h=>({at:[h.lat,h.lng],name:labelOf({...h,name:h.label||''})}));
+  homes.forEach(h=>L.marker(h.at,{icon:L.divIcon({className:'',html:`<div class="pin-home">${icon('home',17)}<b>${esc(h.name)}</b></div>`,iconSize:[0,0]}),zIndexOffset:-500}).addTo(m).bindPopup(`<span class="h">${esc(h.name)}</span>`));
+  if(homes.length>1){
+    const w=homes.map(h=>18+h.name.length*4.2);           // about half a label's width, in px
+    const tidy=()=>{const [a,b]=homes.map(h=>m.latLngToLayerPoint(h.at));m.getContainer().classList.toggle('tight',Math.abs(a.x-b.x)<w[0]+w[1]&&Math.abs(a.y-b.y)<28)};
+    m.on('zoomend viewreset',tidy);
+  }
+  return homes.map(h=>h.at);
 }
 function fit(m,pts){
   if(!pts.length)m.setView([33.749,-84.388],11);
   else if(pts.length===1)m.setView(pts[0],14);
-  else m.fitBounds(pts,{padding:[40,40]});
+  else m.fitBounds(pts,{padding:[44,44]});
 }
-function addNumPin(m,l,ix,total){
-  const html=`<div class="num-pin">${(!total||total<=1)?'':ix+1}</div>`;
-  L.marker([l.lat,l.lng],{icon:L.divIcon({className:'',html,iconSize:[0,0]})}).addTo(m).bindPopup(esc(labelOf(l)));
+// Draws a sheet's map once the sheet has a size. `draw` adds the pins and returns every point.
+function laterMap(elId,draw){
+  const gen=sheetGen;
+  setTimeout(()=>{
+    if(gen!==sheetGen||!$(elId))return;          // sheet closed (or reopened) before this ran
+    const m=mkMap(elId);fit(m,draw(m));
+  },30);
+}
+function addNumPin(m,l,ix,total,idea){
+  L.marker([l.lat,l.lng],{icon:L.divIcon({className:'',html:`<div class="${idea?'pin-idea':'pin-n'}" role="img" aria-label="${esc(labelOf(l))}">${(!total||total<=1)?'':ix+1}</div>`,iconSize:[0,0]})}).addTo(m)
+    .bindPopup(`<span class="h">${esc(labelOf(l))}</span>${l.addr&&l.addr!==labelOf(l)?esc(l.addr):''}`);
 }
 // "Open in Apple/Google Maps" for a single spot, pinned and zoomed. Ideas only: those are
 // the ones you route to. A logged memory's story is the in-app map with its home bases
@@ -789,7 +1039,7 @@ function extMapLinks(l){
   if(!l)return'';
   const a=`https://maps.apple.com/?ll=${ll(l)}&q=${encodeURIComponent(l.name||'Pin')}`;
   const g=`https://www.google.com/maps/search/?api=1&query=${ll(l)}`;
-  return `<div class="maplinks"><a href="${a}" target="_blank" rel="noopener">Apple Maps</a><a href="${g}" target="_blank" rel="noopener">Google Maps</a></div>`;
+  return `<div class="acts"><a class="txt" href="${a}" target="_blank" rel="noopener">Apple Maps</a><a class="txt" href="${g}" target="_blank" rel="noopener">Google Maps</a></div>`;
 }
 
 // ══════════ notes (shared by ideas & memories) ══════════
@@ -826,7 +1076,7 @@ function shareRefl(id,k){
   db.collection('dates').doc(id).set({refl:{[k]:v},blind:true,sealed:seal},{merge:true}).then(()=>{
     d.refl=Object.assign({},d.refl,{[k]:v});          // an open sheet isn't redrawn by snapshots
     d.blind=true;d.sealed=Object.assign({},d.sealed,seal);
-    paintRefl(id);toast('Shared ✓');
+    paintRefl(id);toast('Shared');
   });
 }
 function paintRefl(id){
@@ -842,21 +1092,16 @@ function noteBoxes(kind,id,notes,sealed,blind){
   const gate=kind==='date'&&!!blind;
   return bothKeys().map(k=>{
     const mine=k===S.me,v=(notes&&notes[k])||'',other=otherOf(k);
-    const head=`<div class="who"><span class="dot${k}"></span>${esc(pname(k))}${mine?' (you)':''}`
-      +`${gate&&shared(sealed,k)?'<span class="tag">shared</span>':''}</div>`;
-    if(mine)return `<div class="note-box">${head}
-      <textarea id="nb-${kind}-${k}" placeholder="${kind==='idea'?'Details, links, cravings, dreams…':'What do you remember? How did it feel?'}" oninput="autoGrow(this,true)" onfocus="caretAfterKeyboard(this)" onblur="saveNote('${kind}','${id}','${k}')">${esc(v)}</textarea>
+    const say=body=>`<section class="say"><h3>${esc(pname(k))}</h3>${body}</section>`;
+    if(mine)return say(`<textarea id="nb-${kind}-${k}" aria-label="${kind==='idea'?'Your notes':'Your reflection'}" placeholder="${kind==='idea'?'Links, cravings, plans…':'What do you remember?'}" oninput="autoGrow(this,true)" onfocus="caretAfterKeyboard(this)" onblur="saveNote('${kind}','${id}','${k}')">${esc(v)}</textarea>
       ${!gate?'':shared(sealed,k)
-        ?`<div class="hint">Shared with ${esc(pname(other))} — later edits show up straight away.</div>`
-        :`<button class="btn small" style="margin-top:10px" onclick="shareRefl('${id}','${k}')">Share with ${esc(pname(other))}</button>
-          <div class="hint">Kept private until you share. You'll see ${esc(pname(other))}'s once you've both shared.</div>`}
-      </div>`;
-    // the partner's box — their words must not reach the page at all while sealed
+        ?`<p class="note">Shared. Later edits show up straight away.</p>`
+        :`<button class="btn" onclick="shareRefl('${id}','${k}')">${icon('lock',20)}Share with ${esc(pname(other))}</button>
+          <p class="note">Only you can see this. Once you’ve both shared, you’ll each see the other’s.</p>`}`);
+    // the partner's words must not reach the page at all while sealed
     if(gate&&!(shared(sealed,k)&&shared(sealed,S.me)))
-      return `<div class="note-box">${head}<div class="ro dim">${shared(sealed,k)
-        ? `🔒 ${esc(pname(k))} has shared theirs — write and share yours to read it`
-        : `Nothing shared yet`}</div></div>`;
-    return `<div class="note-box">${head}<div class="ro ${v?'':'dim'}">${v?richText(v):'Nothing written yet'}</div></div>`;
+      return say(shared(sealed,k)?`<p class="ro">Written and waiting. Share yours to open it.</p>`:`<p class="ro q">Nothing shared yet</p>`);
+    return say(`<div class="ro${v?'':' q'}">${v?richText(v):'Nothing written yet'}</div>`);
   }).join('');
 }
 function saveNote(kind,id,k){
@@ -872,7 +1117,7 @@ function saveNote(kind,id,k){
   }
   db.collection(coll).doc(id).set(data,{merge:true}).then(()=>{
     if(armed)paintRefl(id);        // the gate just turned on; show it without a reopen
-    toast('Saved ✓');
+    toast('Saved');
   });
 }
 
@@ -923,7 +1168,7 @@ async function importSeed(){
     batch.set(ref,{title:s.t,category:s.c,desc:s.d||'',loc:s.l||null,notes:{A:'',B:''},created:now-i});
   });
   await batch.commit();
-  toast(SEED.length+' ideas imported 💡 (map pins are approximate — edit any idea to fix one)',3500);
+  toast(SEED.length+' ideas imported. Map pins are approximate: edit an idea to fix one.',3500);
 }
 
 // ══════════ ideas ══════════
@@ -934,77 +1179,103 @@ function hits(hay,q){
 }
 const ideaHay=i=>[i.title,i.desc,i.category,i.loc&&labelOf(i.loc),i.loc&&i.loc.addr,
                   i.notes&&i.notes.A,i.notes&&i.notes.B];
+// a sealed reflection can't be searched either: a match would give away what's in it
+const readable=(d,k)=>k===S.me||!d.blind||(shared(d.sealed,k)&&shared(d.sealed,S.me));
 const memHay=d=>[d.title,(d.locs||[]).map(l=>`${labelOf(l)} ${l.addr||''}`).join(' '),
-                 d.refl&&d.refl.A,d.refl&&d.refl.B];
+                 ...['A','B'].map(k=>d.refl&&readable(d,k)&&d.refl[k])];
 // typing re-renders only the list: render() deliberately skips redraws while an input in
 // #app has focus, which would otherwise freeze the results mid-search
 function showClear(which,v){const b=$(which+'-x');if(b)b.hidden=!v}
-function ideaSearch(v){S.ideaQ=v;showClear('idea',v);const el=$('idea-list');if(el)el.innerHTML=ideaListHTML()}
-function memSearch(v){S.memQ=v;showClear('mem',v);const el=$('mem-list');if(el)el.innerHTML=memListHTML()}
+function ideaSearch(v){S.ideaQ=v;showClear('idea',v);const el=$('idea-list');if(el){el.innerHTML=ideaListHTML();stale(el)}}
+function memSearch(v){S.memQ=v;showClear('mem',v);paintHits()}
 function clearSearch(which){
   const inp=$(which+'-q');if(inp)inp.value='';
   (which==='idea'?ideaSearch:memSearch)('');
   if(inp)inp.focus();   // as the system clear does — ready to retype
 }
-function searchBox(which,placeholder,value){
-  return `<div class="searchwrap">
-    <input type="search" id="${which}-q" placeholder="${placeholder}" value="${esc(value||'')}" oninput="${which}Search(this.value)">
-    <button class="searchclear" id="${which}-x" ${value?'':'hidden'} onclick="clearSearch('${which}')" aria-label="Clear search">✕</button>
-  </div>`;
+function searchBox(){
+  const which=findOf(),v=which==='idea'?S.ideaQ:S.memQ;
+  return `<div class="find"><div class="fld">
+    <input type="search" id="${which}-q" aria-label="Search ${which==='idea'?'ideas':'memories'}" placeholder="${which==='idea'?'Title, note or place':'Title, place or thoughts'}" value="${esc(v||'')}" enterkeyhint="search" onkeydown="if(event.key==='Enter')this.blur()" oninput="${which}Search(this.value)">
+    ${ib('x','Clear search',`clearSearch('${which}')`,`id="${which}-x" ${v?'':'hidden'}`)}</div>
+    <button class="txt" onclick="closeFind()">Cancel</button></div>`;
+}
+const count=(n,one,many)=>`${n} ${n===1?one:many||one+'s'}`;
+const inCat=()=>S.ideas.filter(i=>S.ideaFilter==='all'||i.category===S.ideaFilter);
+// `right` is the one fact worth having beside the name
+function ideaRow(i,right){
+  const n=didOf(i).length;
+  return `<button class="li${n?' done':''}" onclick="openIdea('${i.id}')"><span class="h">${esc(i.title)}</span><span class="q">${esc(right??(n?timesTxt(n):whenShort(i)||(S.ideaFilter==='all'?i.category:i.loc&&labelOf(i.loc))||''))}</span></button>`;
 }
 function ideaListHTML(){
-  const f=S.ideaFilter,q=(S.ideaQ||'').trim().toLowerCase();
-  let list=S.ideas;
-  if(f!=='all')list=list.filter(i=>i.category===f);
-  if(q)list=list.filter(i=>hits(ideaHay(i),q));
-  const card=i=>`<div class="card idea-card" onclick="openIdea('${i.id}')">
-      <div class="grow"><p class="idea-title">${esc(i.title)}</p>
-      <div class="idea-meta">${didChip(i)}${whenChip(i)}${i.category?`<span class="chip plain">${esc(i.category)}</span>`:''}${i.loc?`<span>📍 ${esc(labelOf(i.loc))}</span>`:''}</div></div></div>`;
+  const q=(S.ideaQ||'').trim().toLowerCase(),list=inCat();
   // searching flattens the list — a match is a match, whenever it happens
-  if(q)return list.length
-    ? `<div class="hint" style="margin:0 0 8px">${list.length} match${list.length===1?'':'es'}</div>`+list.map(card).join('')
-    : `<div class="empty">Nothing matches “${esc(S.ideaQ.trim())}”.</div>`;
-  // dated ideas that haven't passed float to the top, soonest first; everything else keeps
-  // its place below, so a time-bound idea can't quietly scroll out of mind
-  // done ideas leave both for an ongoing ✓ Done list at the bottom, most recent first
+  if(q){
+    const found=list.filter(i=>hits(ideaHay(i),q));
+    return found.length?`<p class="lab">${count(found.length,'match','matches')}</p>`+found.map(i=>ideaRow(i)).join('')
+      :`<p class="lab">Nothing matches “${esc(S.ideaQ.trim())}”</p>`;
+  }
+  if(!S.ideas.length)return `<div class="frame blank"><p class="h">No ideas yet</p><p>Tap + to add the first one</p><button class="btn" onclick="importSeed()">Import our list of ${SEED.length}</button></div>`;
+  // dated ideas that haven't passed float to the top, soonest first, and the very next one
+  // gets the frame; everything else keeps its place below, so a time-bound idea can't
+  // quietly scroll out of mind. Done ideas go last, most recent first.
   const today=todayStr();
   const done=list.filter(i=>didOf(i).length).sort((a,b)=>lastDid(b)-lastDid(a));
   const open=list.filter(i=>!done.includes(i));
   const soon=open.filter(i=>i.when&&ideaEnd(i)>=today).sort((a,b)=>a.when.localeCompare(b.when));
-  const rest=open.filter(i=>!soon.includes(i));
-  return ((soon.length?`<div class="section-title" style="margin-top:0">⏳ Coming up</div>`+soon.map(card).join('')
-      +(rest.length?`<div class="section-title">More ideas</div>`:''):'')
-    +rest.map(card).join('')
-    +(done.length?`<div class="section-title"${open.length?'':' style="margin-top:0"'}>✓ Done (${done.length})</div>`+done.map(card).join(''):''))
-    ||`<div class="empty"><div class="big">💡</div>No ideas here yet.<br>Tap <b>+</b> to add one!${S.ideas.length?'':`<br><button class="btn small" style="margin-top:16px" onclick="importSeed()">📥 Import our list (${SEED.length} ideas)</button>`}</div>`;
+  const rest=open.filter(i=>!soon.includes(i)),n=soon[0];
+  if(!list.length)return `<p class="lab">Nothing in ${esc(S.ideaFilter)} yet</p>`;
+  return (n?`<button class="frame next" onclick="openIdea('${n.id}')"><span>${relDay(n)==='on now'?'On now':['Next',relDay(n)].filter(Boolean).join(', ')}</span><span class="h"${fitT(n.title)}>${esc(n.title)}</span>
+      <span class="foot"><span>${dayRange(n)}</span><span>${n.loc?esc(labelOf(n.loc)):''}</span></span></button>`:'')
+    +soon.slice(1).map(i=>ideaRow(i)).join('')
+    +(rest.length?`<div class="lab"><span>Someday</span>${pickable().length>1?`<button class="txt" onclick="pickIdea()">Pick one for us</button>`:''}</div>`+rest.map(i=>ideaRow(i)).join(''):'')
+    +(done.length?`<p class="lab">Done</p>`+done.map(i=>ideaRow(i)).join(''):'');
 }
 function ideasView(){
   const f=S.ideaFilter;
-  return `<h1 class="screen-title">Date ideas</h1><p class="screen-sub">${S.ideas.length} idea${S.ideas.length===1?'':'s'} and counting${(n=>n?` · ${n} done`:'')(S.ideas.filter(i=>didOf(i).length).length)}</p>
-  ${searchBox('idea','Search ideas — title, notes, place',S.ideaQ)}
-  <div class="filters">${['all'].concat(CATS).map(k=>`<button class="${f===k?'on':''}" onclick="setIdeaFilter(this)" data-f="${esc(k)}">${k==='all'?'All':esc(k)}</button>`).join('')}</div>
-  <div id="idea-list">${ideaListHTML()}</div>`;
+  return `${topHTML()}<div class="wh">
+  <div class="cats">${['all'].concat(CATS).map(k=>`<button aria-pressed="${f===k}" onclick="setIdeaFilter(this)" data-f="${esc(k)}">${k==='all'?'All':esc(k)}</button>`).join('')}</div>
+  <div id="idea-list">${ideaListHTML()}</div></div>`;
 }
-function setIdeaFilter(btn){blurActive();S.ideaFilter=btn.dataset.f;render()}
+function setIdeaFilter(btn){
+  blurActive();S.ideaFilter=btn.dataset.f;
+  const x=btn.parentElement.scrollLeft;render();
+  const c=document.querySelector('.cats');if(c)c.scrollLeft=x;       // stay where the thumb is
+}
+
+// "Pick one for us": chance settles it. Only from ideas you could do any day — nothing dated,
+// nothing already done — within whatever category is on screen.
+const pickable=()=>inCat().filter(i=>!i.when&&!didOf(i).length);
+let pickId=null;
+function pickIdea(){
+  pickId=null;pickNext();
+  const el=openOverlay(pickHTML(),'Pick one for us');el.querySelector('.sheet').id='pick';
+}
+function pickNext(){const l=pickable().filter(i=>i.id!==pickId);if(l.length)pickId=l[Math.floor(Math.random()*l.length)].id}
+function pickHTML(){
+  const i=S.ideas.find(x=>x.id===pickId);if(!i)return'';
+  return `<div class="sheet-body">${ib('x','Close','closeTop()')}<p>${esc(i.category||'')}</p><h1${fitT(i.title)}>${esc(i.title)}</h1>
+    <div class="pair"><button class="btn" onclick="closeTop();openIdea('${i.id}')">This one</button><button class="btn ghost" onclick="pickNext();$('pick').innerHTML=pickHTML()">Another</button></div></div>`;
+}
 
 function openIdea(id){
   const i=S.ideas.find(x=>x.id===id);if(!i)return;
+  const facts=[i.category&&esc(i.category),i.when&&[ideaEnd(i)<todayStr()?'was '+dayRange(i):dayRange(i),relDay(i)].filter(Boolean).join(', ')].filter(Boolean).join(' · ');
   openOverlay(`
-   <div class="sheet-head"><button class="hbtn subtle" onclick="closeTop()">✕</button><h2>${esc(i.title)}</h2><button class="hbtn" onclick="openIdeaForm('${id}')">Edit</button></div>
-   <div class="sheet-body">
-     ${whenChip(i)}${i.category?`<span class="chip plain">${esc(i.category)}</span>`:''}
-     <div id="idea-body" class="idea-desc">${ideaBody(i)}</div>
-     ${i.loc?`<div class="section-title">📍 ${esc(labelOf(i.loc))}</div>${i.loc.addr&&i.loc.addr!==labelOf(i.loc)?`<div class="hint" style="margin:-4px 0 6px">${esc(i.loc.addr)}</div>`:''}<div id="ideamap" class="map"></div>${extMapLinks(i.loc)}`:''}
-     <div class="section-title">Notes</div>
-     ${noteBoxes('idea',id,i.notes)}
-     <div id="idea-did">${didHTML(i)}</div>
-     <button class="btn danger" onclick="delIdea('${id}')">Delete idea</button>
-   </div>`);
-  const gen=sheetGen;
-  if(i.loc)setTimeout(()=>{if(gen!==sheetGen||!$('ideamap'))return;const m=mkMap('ideamap');const pts=homeMarkers(m);addNumPin(m,i.loc,0,1);pts.push([i.loc.lat,i.loc.lng]);fit(m,pts)},30);
+   <div class="sheet-body page">
+     ${pageHead(i.title,`openIdeaForm('${id}')`)}
+     <div class="t high" id="phead"><p>${facts}</p><h1${fitT(i.title)}>${esc(i.title)}</h1>
+       <div id="idea-body" class="body">${ideaBody(i)}</div></div>
+     ${i.loc?`<div class="in"><h3 class="lab">${esc(labelOf(i.loc))}</h3>${i.loc.addr&&i.loc.addr!==labelOf(i.loc)?`<p class="note" style="margin:-8px 0 8px">${esc(i.loc.addr)}</p>`:''}<div id="ideamap" class="map"></div>${extMapLinks(i.loc)}</div>`:''}
+     <div class="small">${noteBoxes('idea',id,i.notes)}</div>
+     <div class="in"><div id="idea-did">${didHTML(i)}</div>
+     <button class="txt" onclick="delIdea('${id}')">Delete idea</button></div>
+   </div>`,i.title);
+  pageStrip();
+  if(i.loc)laterMap('ideamap',m=>{const pts=homeMarkers(m);addNumPin(m,i.loc,0,1,true);return pts.concat([[i.loc.lat,i.loc.lng]])});
 }
-function delIdea(id){
-  if(!confirm('Delete this idea? (Logged memories are kept.)'))return;
+async function delIdea(id){
+  if(!await ask('Delete this idea?','Delete',{text:'Logged memories are kept.'}))return;
   db.collection('ideas').doc(id).delete().then(()=>{closeAll();toast('Deleted')});
 }
 
@@ -1013,21 +1284,20 @@ let F=null;
 function openIdeaForm(id){
   const i=id?S.ideas.find(x=>x.id===id):null;
   F={locs:i&&i.loc?[canonLoc(i.loc)]:[],max:1};
-  openOverlay(`
-   <div class="sheet-head"><button class="hbtn subtle" onclick="closeTop()">Cancel</button><h2>${i?'Edit idea':'New idea'}</h2><button class="hbtn" onclick="saveIdea('${id||''}')">Save</button></div>
-   <div class="sheet-body">
-     <label>Title<span class="count" id="f-count"></span></label><input id="f-title" maxlength="${TITLE_MAX}" oninput="titleCount()" value="${esc(i?i.title:'')}" placeholder="Picnic at the botanical garden">
-     <label>Category</label><select id="f-cat">${CATS.map(c=>`<option ${i&&i.category===c?'selected':''}>${c}</option>`).join('')}</select>
+  openOverlay(`${formHead(i?'Edit idea':'New idea',`saveIdea('${id||''}')`)}
+   <div class="sheet-body pad form">
+     <label for="f-title">Title<span class="count" id="f-count"></span></label><input id="f-title" maxlength="${TITLE_MAX}" oninput="titleCount()" value="${esc(i?i.title:'')}" placeholder="Picnic at the botanical garden">
+     <label for="f-cat">Category</label><select id="f-cat">${CATS.map(c=>`<option ${i&&i.category===c?'selected':''}>${c}</option>`).join('')}</select>
      <div class="row2">
-       <div><label>Date (optional)<button type="button" class="lnk" onclick="clearWhen()">clear</button></label>
+       <div><div class="lb"><label for="f-when">Date</label><button type="button" class="txt" aria-label="Clear the date" onclick="clearWhen()">Clear</button></div>
          <input type="date" id="f-when" value="${i&&i.when?i.when:''}"></div>
-       <div><label>Through<button type="button" class="lnk" onclick="clearWhen('until')">clear</button></label>
+       <div><div class="lb"><label for="f-until">Through</label><button type="button" class="txt" aria-label="Clear the last day" onclick="clearWhen('until')">Clear</button></div>
          <input type="date" id="f-until" value="${i&&i.until?i.until:''}"></div>
      </div>
-     <div class="hint" style="margin-top:2px">For anything time-bound. Leave “Through” empty unless it runs across several days.</div>
-     <label>Details<button type="button" class="lnk" id="f-tolist" onclick="toList()" ${i&&splittable(i.desc)?'':'hidden'}>split into list</button></label><textarea id="f-desc" placeholder="Anything worth remembering…" oninput="autoGrow(this,true)" onfocus="caretAfterKeyboard(this)">${esc(i?i.desc:'')}</textarea>
-     <label>Location</label>${locPickerHTML()}
-   </div>`);
+     <p class="note">Only for ideas tied to a date. “Through” is the last day, if there’s more than one.</p>
+     <div class="lb"><label for="f-desc">Details</label><button type="button" class="txt" id="f-tolist" onclick="toList()" ${i&&splittable(i.desc)?'':'hidden'}>Split into a list</button></div><textarea id="f-desc" placeholder="Start a line with - to make a checklist" oninput="autoGrow(this,true)" onfocus="caretAfterKeyboard(this)">${esc(i?i.desc:'')}</textarea>
+     <label for="loc-q">Place</label>${locPickerHTML()}
+   </div>`,i?'Edit idea':'New idea');
   drawLocPicker();titleCount();
 }
 // date inputs have no clear affordance on iOS, so an entry made by mistake needs a way
@@ -1043,7 +1313,7 @@ function saveIdea(id){
   const data={title,category:$('f-cat').value,desc:$('f-desc').value.trim(),when,until,loc:F.locs[0]||null};
   savePlaces(F.locs);
   const p=id?db.collection('ideas').doc(id).set(data,{merge:true}):db.collection('ideas').add({...data,notes:{A:'',B:''},created:Date.now()});
-  p.then(()=>pruneDone(id,data.desc)).then(()=>{closeTop();if(id){closeTop();openIdea(id)}toast('Saved ✓')});
+  p.then(()=>pruneDone(id,data.desc)).then(()=>{closeTop();if(id){closeTop();openIdea(id)}toast('Saved')});
 }
 // Ticks are keyed by the item's own text, so editing a line away leaves a stale key behind.
 // Drop it, or the tick would quietly resurrect if that exact text were ever typed again.
@@ -1058,12 +1328,12 @@ function pruneDone(id,desc){
 
 // ══════════ location picker ══════════
 let pickMap=null;
-function locPickerHTML(){return `<div id="locwrap" class="loc-list"></div>
- ${F&&F.showAddr?'<div id="loc-addr" class="hint" style="margin:0 0 8px" hidden></div>':''}
- <div class="searchrow"><input id="loc-q" placeholder="Search a place or address" oninput="locSuggest()" onkeydown="if(event.key==='Enter'){event.preventDefault();locSearch()}"><button onclick="locSearch()">Search</button></div>
+function locPickerHTML(){return `<div id="locwrap"></div>
+ ${F&&F.showAddr?'<p id="loc-addr" class="note" hidden></p>':''}
+ <div class="searchrow"><input id="loc-q" placeholder="Name or address" enterkeyhint="search" oninput="locSuggest()" onkeydown="if(event.key==='Enter'){event.preventDefault();locSearch()}"><button type="button" onclick="locSearch()">Search</button></div>
  <div id="loc-results" class="results"></div>
- <div class="hint">Search above, or tap the map to drop a pin</div>
- <div id="pickmap" class="map" style="height:180px;margin-top:8px"></div>`}
+ <p class="note">Or tap the map to drop a pin</p>
+ <div id="pickmap" class="map" style="height:200px;margin-top:8px"></div>`}
 function drawLocPicker(){
   const wrap=$('locwrap');if(!wrap)return;
   // The home picker keeps the street address on its row (its nickname lives in the Label
@@ -1071,30 +1341,28 @@ function drawLocPicker(){
   // address underneath so you can tell what you actually picked.
   const home=!!F.showAddr;
   wrap.innerHTML=F.locs.map((l,ix)=>{
-    const body=home
-      ? `<span class="grow">${esc(l.addr||l.name)}</span>`
-      : (()=>{const shown=(l.lat!=null&&homeLabel(placeKey(l)))||l.name;
-          return `<span class="grow${l.addr&&l.addr!==shown?' two':''}"><span class="loc-name">${esc(shown)}</span>${l.addr&&l.addr!==shown?`<span class="loc-sub">${esc(l.addr)}</span>`:''}</span>`})();
-    return `<div class="loc-row">${F.max>1?`<span class="n">${ix+1}</span>`:'📍'}${body}`
-      +(home?'':`<button class="x" title="Rename" onclick="renameLoc(${ix})">✏️</button>`)
-      +(F.max>1&&F.locs.length>1?`<button class="x" onclick="mvLoc(${ix},-1)" ${ix===0?'disabled style="opacity:.25"':''}>▲</button><button class="x" onclick="mvLoc(${ix},1)" ${ix===F.locs.length-1?'disabled style="opacity:.25"':''}>▼</button>`:'')
-      +`<button class="x" onclick="rmLoc(${ix})">✕</button></div>`;
-  }).join('')+((!home&&F.locs.length)?`<div class="hint" style="margin-top:0">Tap ✏️ to name a stop something you'll recognize later</div>`:'');
+    const shown=(l.lat!=null&&homeLabel(placeKey(l)))||l.name,more=F.max>1&&F.locs.length>1;
+    return `<div class="stop">${more?`<span class="n">${ix+1}</span>`:''}${home?stopName(l.addr||l.name):stopName(shown,l.addr)}`
+      +(home?'':ib('pen','Rename '+shown,`renameLoc(${ix})`))
+      +(more?ib('up',`Move ${shown} earlier`,`mvLoc(${ix},-1)`,ix===0?'disabled':'')+ib('down',`Move ${shown} later`,`mvLoc(${ix},1)`,ix===F.locs.length-1?'disabled':''):'')
+      +ib('x','Remove '+shown,`rmLoc(${ix})`)+`</div>`;
+  }).join('');
   setTimeout(()=>{
     const el=$('pickmap');if(!el)return;
     if(pickMap){try{pickMap.remove()}catch(e){}pickMap=null}
     pickMap=mkMap('pickmap');
-    const pts=homeMarkers(pickMap);
-    F.locs.forEach((l,ix)=>{addNumPin(pickMap,l,ix,F.locs.length>1?F.locs.length:1);pts.push([l.lat,l.lng])});
+    const pts=homeMarkers(pickMap,F.homeIx);         // the home being set shows as the pin
+
+    F.locs.forEach((l,ix)=>{addNumPin(pickMap,l,ix,F.locs.length>1?F.locs.length:1,F.max===1);pts.push([l.lat,l.lng])});
     fit(pickMap,pts);
-    pickMap.on('click',e=>{
+    pickMap.on('click',async e=>{
       const at={lat:+e.latlng.lat.toFixed(6),lng:+e.latlng.lng.toFixed(6)};
       const known=S.places[placeKey(at)]||homeLabel(placeKey(at));
       if(known){ // don't ask for a name we'd only throw away
         addLoc({...at,name:known});
         return toast(`Already saved as “${known}”`,2400);
       }
-      const name=prompt('Name this spot:','');if(name===null)return;
+      const name=await ask('Name this spot','Add',{value:''});if(name===null)return;
       addLoc({...at,name:name||'Pinned spot'});
     });
   },30);
@@ -1126,21 +1394,21 @@ async function updateLocAddr(){
   }
   const cur=F&&F.locs[0],el2=$('loc-addr');
   if(!el2||!cur||cur.addr||cur.lat+','+cur.lng!==key)return; // sheet closed or pin moved mid-lookup
-  el2.textContent=addrCache[key]?'📮 '+addrCache[key]+' (approximate)':'Address unavailable for this spot';
+  el2.textContent=addrCache[key]?addrCache[key]+' (approximate)':'Address unavailable for this spot';
 }
 function rmLoc(ix){F.locs.splice(ix,1);drawLocPicker()}
 function mvLoc(ix,n){const t=F.locs.splice(ix,1)[0];F.locs.splice(ix+n,0,t);drawLocPicker()}
-function renameLoc(ix){
+async function renameLoc(ix){
   const l=F.locs[ix];if(!l)return;
   const k=placeKey(l);
   if(homeLabel(k))return toast('Home bases are renamed in Settings → Home base',3000);
-  const v=prompt('Call this stop:',labelOf(l));
+  const v=await ask('Call this stop','Rename',{value:labelOf(l)});
   if(v===null)return;                       // cancelled — keep what was there
   const name=v.trim();
   if(!name)return toast('A stop needs a name');
   const prev=S.places[k];
   if(prev&&prev!==name&&
-     !confirm(`This spot is currently called “${prev}”.\n\nRename it to “${name}” everywhere you've logged it?`))return;
+     !await ask(`Rename “${prev}” everywhere?`,'Rename',{text:`Every idea and memory at this spot will say “${name}”.`}))return;
   l.name=name;drawLocPicker();
   if(!prev&&knownPlaces().some(p=>placeKey(p)===k))
     toast('Saving names this spot everywhere you\'ve logged it',2600);
@@ -1184,9 +1452,8 @@ async function searchPlaces(q){
 function placeBtn(p,tag){
   const l={name:p.name,lat:p.lat,lng:p.lng,addr:p.addr||null};
   const payload=JSON.stringify(l).replace(/'/g,'&#39;').replace(/"/g,'&quot;');
-  return `<button onclick='addLoc(JSON.parse(this.dataset.l))' data-l="${payload}">📍 ${esc(p.name)}`
-    +`${p.addr&&p.addr!==p.name?`<span style="color:var(--muted)"> · ${esc(p.addr)}</span>`:''}`
-    +`${tag?`<span style="color:var(--teal);font-weight:700"> · ${tag}</span>`:''}</button>`;
+  const sub=[p.addr&&p.addr!==p.name?p.addr:'',tag||''].filter(Boolean).join(' · ');
+  return `<button type="button" onclick='addLoc(JSON.parse(this.dataset.l))' data-l="${payload}"><b>${esc(p.name)}</b>${sub?`<span>${esc(sub)}</span>`:''}</button>`;
 }
 // typing alone surfaces spots you've already used — by label or by address — so a place
 // you've been can be re-entered without going near the network
@@ -1198,128 +1465,108 @@ function locSuggest(){
 async function locSearch(){
   const q=$('loc-q').value.trim();if(!q)return;
   const known=matchPlaces(q),head=known.map(p=>placeBtn(p,p.tag||'been here')).join('');
-  $('loc-results').innerHTML=head+'<div class="hint">Searching…</div>';
+  $('loc-results').innerHTML=head+'<p class="note">Searching…</p>';
   try{
     const results=await searchPlaces(q);
     const seen=new Set(known.map(placeKey));
     const fresh=results.filter(p=>!seen.has(placeKey(p)));
     $('loc-results').innerHTML=head+(fresh.length?fresh.map(p=>placeBtn(p)).join('')
-      :(known.length?'':'<div class="hint">No results — try adding the city or neighborhood.</div>'));
-  }catch(e){$('loc-results').innerHTML=head+'<div class="hint">Search failed — check your connection.</div>'}
+      :(known.length?'':'<p class="note">No results. Try adding the city or neighborhood.</p>'));
+  }catch(e){$('loc-results').innerHTML=head+'<p class="note">Search failed. Check your connection.</p>'}
 }
 // ══════════ journal ══════════
-// the album is paged by month, sharing S.cal with the calendar so switching views keeps
-// your place. Its arrows skip straight to the next month that actually has memories, so
-// you never step through empty ones.
-const monthKey=d=>(d.day||'').slice(0,7);
-const calKey=()=>`${S.cal.getFullYear()}-${String(S.cal.getMonth()+1).padStart(2,'0')}`;
-const memoryMonths=()=>[...new Set(liveDates().map(monthKey).filter(Boolean))].sort();
-function goMonth(k){blurActive();const[y,mo]=k.split('-').map(Number);S.cal=new Date(y,mo-1,1);render();window.scrollTo(0,0)}
-function albumNav(n){
-  const ms=memoryMonths(),cur=calKey();
-  const to=n<0?[...ms].reverse().find(m=>m<cur):ms.find(m=>m>cur);
-  if(to)goMonth(to);
+// Four ways through the same memories: Days (everything, photo first), Year (a calendar),
+// Photos and Map.
+function paintJournal(){
+  const app=$('app');
+  if(S.finding){put(app,`${topHTML()}<div id="mem-list" class="wh"></div>`);return paintHits()}
+  const live=liveDates(),none=`<div class="wh"><div class="frame blank"><p class="h">No memories yet</p><p>Tap + to log your first date. Past ones count too.</p></div></div>`;
+  if(S.view==='days'){
+    put(app,topHTML()+(live.length?'<div id="feed"></div><div id="more"></div>':none));
+    if(live.length)patch($('feed'),live.slice(0,S.feed).map(dayHTML));
+  }else if(S.view==='year'){
+    put(app,topHTML()+(live.length?'<div id="year" class="wh yr"></div>':none));
+    if(live.length)patch($('year'),yearParts());
+  }else if(S.view==='photos')paintPhotos();
+  else{put(app,`${topHTML()}<div id="mapkeys" class="mapkeys"></div><div id="bigmap" class="map"></div>`);put($('mapkeys'),mapKeysHTML());setTimeout(drawBigMap,30)}
+  watchMore();
 }
-function memCardHTML(d){
-  const ph=photosOf(d.id);
-  return `<div class="card mem-card" onclick="openDate('${d.id}')">
-      <span class="mem-day">${fmtDay(d.day)}</span>
-      <div class="mem-title">${esc(d.title)}</div>
-      ${(d.locs||[]).length?`<div class="idea-meta">📍 ${(d.locs||[]).map(l=>esc(labelOf(l))).join(' → ')}</div>`:''}
-      ${ph.length?`<div class="thumbstrip">${ph.slice(0,8).map(p=>`<img src="${p.thumb}">`).join('')}</div>`:''}
-      ${ph.length?`<div class="mem-icons">📷 ${ph.length}</div>`:''}</div>`;
+// Days and Photos draw a screenful or two at a time and add more as the end comes near
+const moreIO=window.IntersectionObserver?new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting))drawMore()},{rootMargin:'150% 0px'}):null;
+function watchMore(){if(moreIO){moreIO.disconnect();const m=$('more');if(m)moreIO.observe(m)}}
+function drawMore(){
+  if(S.view==='days'&&S.feed<liveDates().length)S.feed+=FEED;
+  else if(S.view==='photos'&&S.wall<photosOf(ALL).length)S.wall+=WALL;
+  else return;
+  paintJournal();
 }
-function memListHTML(){
-  const live=liveDates(),q=(S.memQ||'').trim().toLowerCase();
-  // a search spans your whole history — month paging would only hide answers
-  if(q){
-    const found=live.filter(d=>hits(memHay(d),q));
-    return found.length
-      ? `<div class="hint" style="margin:0 0 8px">${found.length} match${found.length===1?'':'es'} across every month</div>`+found.map(memCardHTML).join('')
-      : `<div class="empty">Nothing matches “${esc(S.memQ.trim())}”.</div>`;
+const whereOf=d=>(d.locs||[]).map(l=>esc(labelOf(l))).join(' → ');
+function dayHTML(d){
+  const cov=coverOf(d),rest=photosOf(d.id).filter(p=>p!==cov),where=whereOf(d);
+  return `<button class="day${cov?'':' bare'}" data-mem="${d.id}"${cov?` data-tone="${cov.id}"`:''} onclick="openDate('${d.id}')">${cov?still(cov,{cls:'lead',sharp:true}):''}
+    <span class="t"><span class="s">${dayLine(d.day)}</span><span class="h"${fitT(d.title)}>${esc(d.title)}</span>${where?`<span class="s">${where}</span>`:''}</span>${stripHTML(rest)}</button>`;
+}
+// one row of what else is in there; past about four photos the last one says how many more
+function stripHTML(list){
+  if(!list.length)return'';
+  let sum=0,n=0;while(n<list.length&&sum<3.4){sum+=ratioOf(list[n]);n++}
+  const left=list.length-n;
+  return `<span class="jrow">${list.slice(0,n).map((p,i)=>still(p,{flex:true,over:left&&i===n-1?`<span class="more">+${left+1}</span>`:''})).join('')}</span>`;
+}
+function hitHTML(d){
+  const cov=coverOf(d),where=whereOf(d);
+  return `<button class="hit" onclick="openDate('${d.id}')">${cov?`<span class="ph">${pic(cov)}</span>`:'<span class="none"></span>'}
+    <span><span class="h">${esc(d.title)}</span><span class="q">${dayLine(d.day)}${where?' · '+where:''}</span></span></button>`;
+}
+// a search spans the whole history; with nothing typed yet it is simply the index
+function paintHits(){
+  const el=$('mem-list');if(!el)return;
+  const q=(S.memQ||'').trim().toLowerCase(),found=liveDates().filter(d=>!q||hits(memHay(d),q));
+  patch(el,[`<p class="lab">${!found.length?`Nothing matches “${esc(S.memQ.trim())}”`:q?count(found.length,'match','matches'):count(found.length,'memory','memories')}</p>`].concat(found.map(hitHTML)));
+}
+
+// Every month from now (or a memory logged ahead) back to the oldest one. Empty months
+// stay: the gaps are part of the story.
+function yearParts(){
+  const days=liveDates().map(d=>d.day).filter(Boolean).sort(),now=todayStr();
+  let [y,m]=(days[days.length-1]>now?days[days.length-1]:now).split('-').map(Number);
+  const lo=days[0].slice(0,7),by={},out=[`<div class="gr dow" aria-hidden="true">${[...'SMTWTFS'].map(x=>`<span>${x}</span>`).join('')}</div>`];
+  liveDates().forEach(d=>{(by[d.day]=by[d.day]||[]).push(d)});
+  for(let shown=+now.slice(0,4);`${y}-${String(m).padStart(2,'0')}`>=lo;){
+    if(y!==shown){out.push(`<h1>${y}</h1>`);shown=y}
+    out.push(monthHTML(y,m,by,now));
+    if(!--m){m=12;y--}
   }
-  const seg=`<div class="seg"><button class="${S.journalMode==='album'?'on':''}" onclick="blurActive();S.journalMode='album';render()">📋 List</button><button class="${S.journalMode==='cal'?'on':''}" onclick="blurActive();S.journalMode='cal';render()">🗓️ Calendar</button></div>`;
-  const cur=calKey(),ms=memoryMonths();
-  const monthRow=(S.journalMode==='album'&&live.length)?`<div class="cal-head">
-    <button onclick="albumNav(-1)" ${ms.some(m=>m<cur)?'':'disabled style="opacity:.25"'}>‹</button>
-    <h3>${S.cal.toLocaleDateString(undefined,{month:'long',year:'numeric'})}</h3>
-    <button onclick="albumNav(1)" ${ms.some(m=>m>cur)?'':'disabled style="opacity:.25"'}>›</button></div>`:'';
-  let body;
-  if(!live.length)body=`<div class="empty"><div class="big">📖</div>No memories yet.<br>Tap <b>+</b> to record your first date —<br>past ones count too!</div>`;
-  else if(S.journalMode==='album')body=live.filter(d=>monthKey(d)===cur).map(memCardHTML).join('')
-    ||`<div class="empty">Nothing logged this month.<br>Use ‹ › to browse the months you have memories in.</div>`;
-  else body=calendarView();
-  return seg+monthRow+body;
+  return out;
 }
-function journalView(){
-  const live=liveDates(),trash=S.dates.filter(d=>d.trash);
-  const trashSec=(S.journalMode==='album'&&!(S.memQ||'').trim()&&trash.length)?`<div class="section-title">🗑️ Trash</div>`+trash.map(d=>{
-    const mine=d.trash.by===S.me;
-    return `<div class="card"><span class="mem-day">${fmtDay(d.day)}</span><div class="mem-title">${esc(d.title)}</div>
-      <p class="hint" style="margin:2px 0 8px">Moved to trash by ${esc(pname(d.trash.by))}. ${mine?`It's only deleted forever once ${esc(pname(otherOf(S.me)))} confirms.`:'Restore it, or confirm to delete it forever.'}</p>
-      <button class="btn small ghost" style="margin-top:0" onclick="restoreDate('${d.id}')">Restore</button>
-      ${mine?'':`<button class="btn small" style="background:#b3413f;margin-left:8px;margin-top:0" onclick="hardDeleteDate('${d.id}')">Delete forever</button>`}</div>`;
-  }).join(''):'';
-  return `<h1 class="screen-title">Our journal</h1><p class="screen-sub">${live.length} memor${live.length===1?'y':'ies'} so far</p>
-  ${searchBox('mem','Search memories — title, place, thoughts',S.memQ)}
-  <div id="mem-list">${memListHTML()}</div>${trashSec}`;
-}
-function calendarView(){
-  const y=S.cal.getFullYear(),mo=S.cal.getMonth();
-  const startDow=new Date(y,mo,1).getDay(),dim=new Date(y,mo+1,0).getDate();
-  const byDay={};liveDates().forEach(d=>{(byDay[d.day]=byDay[d.day]||[]).push(d)});
-  const tstr=todayStr();
-  let cells='';
-  for(let i=0;i<startDow;i++)cells+='<div class="cal-cell blank"></div>';
-  for(let dd=1;dd<=dim;dd++){
-    const ds=`${y}-${String(mo+1).padStart(2,'0')}-${String(dd).padStart(2,'0')}`;
-    const es=byDay[ds]||[];
-    if(!es.length){cells+=`<div class="cal-cell ${ds===tstr?'today':''}"><span class="dnum">${dd}</span></div>`;continue}
-    const ph=coverOf(es[0]);
-    cells+=`<div class="cal-cell has ${ph?'':'nopic'} ${ds===tstr?'today':''}" onclick="calTap('${ds}')">
-      ${ph?`<img src="${ph.thumb}">`:''}<span class="dnum">${dd}</span></div>`;
+function monthHTML(y,m,by,now){
+  const name=new Date(y,m-1,1).toLocaleDateString(undefined,{month:'long'}),n=new Date(y,m,0).getDate();
+  let c='<i></i>'.repeat(new Date(y,m-1,1).getDay());
+  for(let d=1;d<=n;d++){
+    const ds=`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`,es=by[ds],cov=es&&es.map(coverOf).find(Boolean);
+    c+=es?`<button${cov?'':' class="bare"'} aria-label="${esc(es.map(e=>e.title).join(', '))}, ${name} ${d}" onclick="dayTap('${ds}')">${cov?pic(cov):d}</button>`
+      :`<span${ds===now?' class="now"':''}>${d}</span>`;
   }
-  const mn=S.cal.toLocaleDateString(undefined,{month:'long',year:'numeric'});
-  const b=calBounds(),cur=calKey();
-  return `<div class="cal-head"><button onclick="calNav(-1)" ${b&&cur>b.lo?'':'disabled style="opacity:.25"'}>‹</button><h3>${mn}</h3><button onclick="calNav(1)" ${b&&cur<b.hi?'':'disabled style="opacity:.25"'}>›</button></div>
-  <div class="cal-grid">${['S','M','T','W','T','F','S'].map(x=>`<div class="cal-dow">${x}</div>`).join('')}${cells}</div>`;
+  return `<section><h2>${name}</h2><div class="gr">${c}</div></section>`;
 }
-// the calendar spans your oldest memory through the later of your newest memory and the
-// current month — so today is always reachable even after a quiet stretch
-function calBounds(){
-  const ms=memoryMonths();if(!ms.length)return null;
-  const now=todayStr().slice(0,7),last=ms[ms.length-1];
-  return {lo:ms[0],hi:last>now?last:now};
-}
-// it steps month by month (unlike the album, empty months in between are worth seeing)
-// but stays inside those bounds
-function calNav(n){
-  const b=calBounds();if(!b)return;
-  const d=new Date(S.cal.getFullYear(),S.cal.getMonth()+n,1);
-  let k=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
-  if(k<b.lo)k=b.lo;
-  if(k>b.hi)k=b.hi;
-  goMonth(k);
-}
-function calTap(ds){
+const memRow=d=>`<button class="go" onclick="closeTop();openDate('${d.id}')"><span>${esc(d.title)}</span><span class="q">${dayShort(d.day)}</span></button>`;
+function dayTap(ds){
   const es=liveDates().filter(d=>d.day===ds);
   if(es.length===1)return openDate(es[0].id);
-  openOverlay(`<div class="sheet-head"><button class="hbtn subtle" onclick="closeTop()">✕</button><h2>${fmtDay(ds)}</h2><span></span></div>
-   <div class="sheet-body">${es.map(d=>`<div class="card mem-card" onclick="closeTop();openDate('${d.id}')"><div class="mem-title">${esc(d.title)}</div></div>`).join('')}</div>`);
+  openOverlay(`${lowHead(dayFull(ds))}<div class="sheet-body pad">${es.map(memRow).join('')}</div>`,dayFull(ds),'low');
 }
 
 // ══════════ log / edit a date ══════════
 function openDateForm(id){
   const d=id?S.dates.find(x=>x.id===id):null;
   F={locs:d?(d.locs||[]).map(canonLoc):[],max:8};
-  openOverlay(`
-   <div class="sheet-head"><button class="hbtn subtle" onclick="closeTop()">Cancel</button><h2>${d?'Edit memory':'Log a date'}</h2><button class="hbtn" onclick="saveDate('${id||''}')">Save</button></div>
-   <div class="sheet-body">
-     <label>What was the date?<span class="count" id="f-count"></span></label><input id="f-title" maxlength="${TITLE_MAX}" oninput="titleCount()" value="${esc(d?d.title:'')}" placeholder="Sunset picnic + gelato walk">
-     <label>Day</label><input type="date" id="f-day" value="${d?d.day:todayStr()}">
-     <label>Stops along the way</label>${locPickerHTML()}
-     <div class="hint" style="margin-top:2px">Add every place you went — with 2+ stops the map draws your route through the day. Photos are added on the next screen.</div>
-   </div>`);
+  openOverlay(`${formHead(d?'Edit memory':'Log a date',`saveDate('${id||''}')`)}
+   <div class="sheet-body pad form">
+     <label for="f-title">What was the date?<span class="count" id="f-count"></span></label><input id="f-title" maxlength="${TITLE_MAX}" oninput="titleCount()" value="${esc(d?d.title:'')}" placeholder="Sunset picnic + gelato walk">
+     <label for="f-day">Day</label><input type="date" id="f-day" value="${d?d.day:todayStr()}">
+     ${d?'':'<p class="note">Photos and thoughts come next</p>'}
+     <label for="loc-q">Stops along the way</label>${locPickerHTML()}
+   </div>`,d?'Edit memory':'Log a date');
   drawLocPicker();titleCount();
 }
 function saveDate(id){
@@ -1327,52 +1574,71 @@ function saveDate(id){
   const day=$('f-day').value;if(!day)return toast('Pick the day');
   const data={title,day,locs:F.locs};
   savePlaces(F.locs);
-  if(id)db.collection('dates').doc(id).set(data,{merge:true}).then(()=>{closeTop();closeTop();openDate(id);toast('Saved ✓')});
+  if(id)db.collection('dates').doc(id).set(data,{merge:true}).then(()=>{closeTop();closeTop();openDate(id);toast('Saved')});
   // `blind:true` from birth: the gate can't wait to be armed by the first save, or the
   // Share button only turns up after closing and reopening the memory. Nothing is
   // grandfathered here — a new memory has no reflections to protect.
-  else db.collection('dates').add({...data,refl:{A:'',B:''},blind:true,created:Date.now()}).then(r=>{closeAll();openDate(r.id);toast('Logged! Now add photos & thoughts',2600)});
+  else db.collection('dates').add({...data,refl:{A:'',B:''},blind:true,created:Date.now()}).then(r=>{closeAll();openDate(r.id);toast('Logged')});
 }
 
 // ══════════ memory detail ══════════
 let curDateId=null;
+// Edit and Close float over the cover; once the page's words reach them they get a strip of
+// their own, and the page's name joins them when its big one has gone by.
+const pageHead=(title,edit,close='closeTop()')=>`<div class="float"><b aria-hidden="true">${esc(title)}</b><button class="word" onclick="${edit}">Edit</button><button aria-label="Close" onclick="${close}">${icon('x')}</button></div>`;
+function pageStrip(){
+  const h=$('phead'),b=h&&h.parentElement;if(!h)return;
+  const set=()=>{if(!h.isConnected)return;const r=h.getBoundingClientRect(),y=b.getBoundingClientRect().top+60;b.classList.toggle('solid',r.top<y);b.classList.toggle('named',r.bottom<y+8)};
+  if(!b.onscroll)b.onscroll=set;
+  set();
+}
+// A memory and a collection are the same page: the cover, the name, the photos, then whatever
+// belongs to that kind. The parts that depend on photos are painted by paintPhotos… below, so
+// a new photo, a new cover or a tick can redraw them without touching what you're typing.
+function photoPage(id,{title,over='',under='',rest='',edit}){
+  curDateId=id;arrangeMode=false;SEL=null;
+  openOverlay(`
+   <div class="sheet-body page">
+     ${pageHead(title,edit,'curDateId=null;closeTop()')}
+     <div id="plead"></div>
+     <div class="t" id="phead">${over?`<p>${over}</p>`:''}<h1${fitT(title)}>${esc(title)}</h1>${under}</div>
+     <div id="psec"></div>
+     ${rest}
+   </div>`,title);
+  refreshPhotoGrid();
+}
 function openDate(id){
   const d=S.dates.find(x=>x.id===id);if(!d)return;
-  curDateId=id;arrangeMode=false;SEL=null;
-  const locs=d.locs||[];
-  openOverlay(`
-   <div class="sheet-head"><button class="hbtn subtle" onclick="curDateId=null;closeTop()">✕</button><h2>${esc(d.title)}</h2><button class="hbtn" onclick="openDateForm('${id}')">Edit</button></div>
-   <div class="sheet-body">
-     <span class="mem-day">${fmtDay(d.day)}</span>
-     ${locs.length?`<div class="section-title">${locs.length>1?'Our route that day':'Where'}</div><div id="datemap" class="map"></div>
-       <div class="loc-list" style="margin-top:8px">${locs.map((l,ix)=>`<div class="loc-row">${locs.length>1?`<span class="n">${ix+1}</span>`:'📍'}<span class="grow${l.addr&&l.addr!==labelOf(l)?' two':''}"><span class="loc-name">${esc(labelOf(l))}</span>${l.addr&&l.addr!==labelOf(l)?`<span class="loc-sub">${esc(l.addr)}</span>`:''}</span></div>`).join('')}</div>`:''}
-     <div id="psec">${photoSectionHTML(id)}</div>
-     <div class="section-title">Our thoughts</div>
-     <div id="reflbox">${noteBoxes('date',id,d.refl,d.sealed,d.blind)}</div>
-     <button class="btn danger" onclick="delDate('${id}')">Delete this memory</button>
-   </div>`);
-  const gen=sheetGen;
-  if(locs.length)setTimeout(()=>{
-    if(gen!==sheetGen||!$('datemap'))return; // sheet closed (or reopened) before the deferred draw ran
-    const m=mkMap('datemap');const pts=homeMarkers(m);
-    locs.forEach((l,ix)=>{addNumPin(m,l,ix,locs.length);pts.push([l.lat,l.lng])});
-    if(locs.length>1)L.polyline(locs.map(l=>[l.lat,l.lng]),{color:'#a83a55',weight:3,dashArray:'6 8'}).addTo(m);
-    fit(m,pts);
-  },30);
+  const locs=d.locs||[],known=locs.some(l=>l.addr&&l.addr!==labelOf(l));
+  photoPage(id,{title:d.title,over:dayFull(d.day),edit:`openDateForm('${id}')`,
+    under:locs.length?`<p class="places">${locs.map(l=>`<span>${esc(labelOf(l))}</span>`).join('<i>then</i>')}</p>`:'',
+    rest:`<div id="reflbox">${noteBoxes('date',id,d.refl,d.sealed,d.blind)}</div>
+     <div class="in">${locs.length?`<h3 class="lab">${locs.length>1?'The route':'The place'}</h3><div id="datemap" class="map"></div>
+       ${locs.length>1||known?locs.map((l,ix)=>`<div class="stop">${locs.length>1?`<span class="n">${ix+1}</span>`:''}${stopName(labelOf(l),l.addr)}</div>`).join(''):''}`:''}
+     <button class="txt" style="margin-top:14px" onclick="delDate('${id}')">Delete this memory</button></div>`});
+  if(locs.length)laterMap('datemap',m=>{
+    const pts=homeMarkers(m),line=locs.map(l=>[l.lat,l.lng]);
+    if(line.length>1){L.polyline(line,{color:'#fff',weight:7}).addTo(m);L.polyline(line,{color:'#111',weight:3,dashArray:'6 7'}).addTo(m)}
+    locs.forEach((l,ix)=>addNumPin(m,l,ix,locs.length));
+    return pts.concat(line);
+  });
 }
+const stopName=(name,addr)=>`<span class="w"><b>${esc(name)}</b>${addr&&addr!==name?`<span>${esc(addr)}</span>`:''}</span>`;
 // deleting is two-person: one of you moves it to the trash, the other confirms (or
-// either restores). Guards accidental taps through the confirm dialog.
-function delDate(id){
-  if(!confirm(`Move this memory to the trash? Either of you can restore it from the bottom of the Journal — it's only deleted forever once ${pname(otherOf(S.me))} confirms.`))return;
+// either restores). Guards accidental taps by asking first.
+async function delDate(id){
+  if(!await ask('Move this memory to the trash?','Move to trash',{text:`Either of you can restore it from Settings. It’s only deleted forever once ${pname(otherOf(S.me))} confirms.`}))return;
   db.collection('dates').doc(id).set({trash:{by:S.me,at:Date.now()}},{merge:true}).then(()=>{curDateId=null;closeAll();toast('Moved to trash')});
 }
 function restoreDate(id){
-  db.collection('dates').doc(id).set({trash:null},{merge:true}).then(()=>toast('Restored ✓'));
+  db.collection('dates').doc(id).set({trash:null},{merge:true}).then(()=>toast('Restored'));
 }
 async function hardDeleteDate(id){
-  const d=S.dates.find(x=>x.id===id);if(!d||!d.trash)return;
-  if(d.trash.by===S.me)return toast(`${pname(otherOf(S.me))} has to confirm this one`);
-  if(!confirm('Delete forever? This removes the memory and its photos for both of you.'))return;
+  const find=()=>S.dates.find(x=>x.id===id&&x.trash);
+  if(!find())return;
+  if(find().trash.by===S.me)return toast(`${pname(otherOf(S.me))} has to confirm this one`);
+  if(!await ask('Delete forever?','Delete forever',{text:'This removes the memory and its photos for both of you.'}))return;
+  if(!find())return toast('That one has already been restored');       // while the question was up
   toast('Deleting…',6000);
   for(const p of photosOf(id)){
     if(p.fullId)fullCache.delete(p.fullId);
@@ -1386,74 +1652,74 @@ async function hardDeleteDate(id){
 // ══════════ photos ══════════
 let arrangeMode=false;
 function coverOf(d){const ph=photosOf(d.id);return ph.find(p=>p.id===d.coverId)||ph[0]}
-const clipBadge=p=>p.kind==='clip'?`<span class="ph-badge">▶${p.secs?' '+p.secs+'s':''}</span>`:'';
-// One cell, in either mode: normally a tap opens the viewer; while selecting it ticks.
-function cellHTML(owner,p,ix){
-  if(selecting(owner))return `<div class="ph-cell pick${SEL.ids.has(p.id)?' on':''}" data-id="${p.id}" onclick="selToggle(this)"><img src="${p.thumb}">${clipBadge(p)}<span class="pick-mark">✓</span></div>`;
-  return p.kind==='clip'
-    ?`<div class="ph-cell" onclick="openViewer('${owner}',${ix})"><img src="${p.thumb}">${clipBadge(p)}</div>`
-    :`<img src="${p.thumb}" onclick="openViewer('${owner}',${ix})">`;
+const nameOf=(p,ix,n)=>`${p.caption||`${p.kind==='clip'?'Clip':'Photo'} ${ix+1} of ${n}`}`;
+// One photo you can tap, in either mode: normally it opens the viewer; while selecting it ticks.
+function cellHTML(owner,p,ix,n,{cls='',flex,sharp}={}){
+  const at=`data-id="${p.id}" ${shape(p,flex)} aria-label="${esc(nameOf(p,ix,n))}"${sharp?` data-sharp="${p.id}"`:''}`;
+  return selecting(owner)
+    ?`<button class="ph pick ${cls}" role="checkbox" aria-checked="${SEL.ids.has(p.id)}" ${at} onclick="selToggle(this)">${pic(p)}${secsTag(p)}</button>`
+    :`<button class="ph ${cls}" ${at} onclick="openViewer('${owner}',${ix})">${pic(p)}${secsTag(p)}</button>`;
 }
-function photoSectionHTML(dateId){
-  const ph=photosOf(dateId);
-  const coll=collOf(dateId),sel=selecting(dateId);
-  return `<div class="section-title">${coll?'Photos':'Photos from the day'} <span>${!sel&&!arrangeMode&&ph.length?`<button class="arrange-btn" onclick="selStart('${dateId}')">Select</button>`:''}${!sel&&ph.length>1?`<button class="arrange-btn" style="margin-left:14px" onclick="toggleArrange()">${arrangeMode?'Done':'Arrange'}</button>`:''}</span></div>
-   ${sel?selBarHTML(dateId):''}
-   ${arrangeMode?`<p class="hint" style="margin:0 0 6px">‹ › to reorder · ★ picks the ${coll?'':'calendar '}cover</p>`:''}
-   <div id="pgrid" class="photo-grid">${photoGridHTML(dateId)}</div>
-   ${coll&&!arrangeMode&&!sel&&photosOf(ALBUM).length?`<button class="btn small ghost" style="margin-top:12px" onclick="openCollPick('${dateId}')">Add from Album</button>`:''}`;
+// justified rows; a photo that ends up most of the screen wide also loads its sharp copy
+function photoRows(owner,list,per){
+  const n=photosOf(owner).length;
+  return rowsOf(list,per).map(row=>{
+    const sum=row.reduce((s,x)=>s+ratioOf(x.p),0);
+    return `<div class="jrow">${row.map(x=>cellHTML(owner,x.p,x.ix,n,{flex:true,cls:row.length===1?'lead':'',sharp:ratioOf(x.p)/sum>.6})).join('')}</div>`;
+  });
 }
-function photoGridHTML(dateId){
-  const ph=photosOf(dateId),d=S.dates.find(x=>x.id===dateId)||collOf(dateId);
-  if(arrangeMode)return ph.map((p,ix)=>{
-    const isCover=d&&(d.coverId?d.coverId===p.id:ix===0);
-    return `<div class="arr-cell"><img src="${p.thumb}">
-      ${isCover?'<span class="cov-badge">★ cover</span>':''}${p.kind==='clip'?`<span class="ph-badge">▶${p.secs?' '+p.secs+'s':''}</span>`:''}
-      <div class="arr-bar"><button onclick="movePhoto('${dateId}',${ix},-1)" ${ix===0?'disabled':''}>‹</button><button class="${isCover?'on':''}" onclick="setCover('${dateId}','${p.id}')">★</button><button onclick="movePhoto('${dateId}',${ix},1)" ${ix===ph.length-1?'disabled':''}>›</button></div></div>`;
-  }).join('');
-  return ph.map((p,ix)=>cellHTML(dateId,p,ix)).join('')
-   +(selecting(dateId)?'':`<div class="add-photo" onclick="pickPhotos('${dateId}')"><span class="plus">＋</span>Add photos or clip</div>`);
+function photoSectionHTML(owner){
+  const ph=photosOf(owner).map((p,ix)=>({p,ix})),coll=collOf(owner),cov=leadOf(owner);
+  const add=`onclick="pickPhotos('${owner}')">Add photos or a clip</button>`,fromAlbum=coll&&photosOf(ALBUM).length?`<button class="txt" onclick="openCollPick('${owner}')">Add from Photos</button>`:'';
+  if(!ph.length)return `<div class="in"><div class="frame blank"><p class="h">No photos yet</p><p>${coll?'The first one becomes the cover':'The first one leads this page and gives it its color'}</p><button class="btn" ${add}</div>${fromAlbum}</div>`;
+  if(selecting(owner))return selBarHTML(owner)+photoRows(owner,ph,1.9).join('');
+  if(arrangeMode)return `<div class="selbar"><b>The star marks the cover</b><button onclick="toggleArrange()">Done</button></div><div class="sq">${ph.map(({p,ix})=>`<div><span class="ph">${pic(p)}${secsTag(p)}</span>
+      <div class="arr"><button aria-label="Move photo ${ix+1} earlier" onclick="movePhoto('${owner}',${ix},-1)" ${ix===0?'disabled':''}>${icon('left')}</button><button aria-label="Make photo ${ix+1} the cover" aria-pressed="${p===cov}" onclick="setCover('${owner}','${p.id}')">${icon('star')}</button><button aria-label="Move photo ${ix+1} later" onclick="movePhoto('${owner}',${ix},1)" ${ix===ph.length-1?'disabled':''}>${icon('right')}</button></div></div>`).join('')}</div>`;
+  return photoRows(owner,ph.filter(x=>x.p!==cov),1.9).join('')
+    +`<div class="in acts"><button class="txt" ${add}${fromAlbum}${ph.length>1?`<button class="txt" onclick="toggleArrange()">Arrange</button>`:''}<button class="txt" onclick="selStart('${owner}')">Select</button></div>`;
 }
-function albumView(){
-  const loose=photosOf(ALBUM),colls=S.colls;
-  const total=loose.length+colls.reduce((n,c)=>n+photosOf(c.id).length,0);
-  const sub=`${total} photo${total===1?'':'s'} so far`+(colls.length?` · ${colls.length} collection${colls.length===1?'':'s'}`:'');
-  return `<h1 class="screen-title">Album</h1><p class="screen-sub">${sub}</p>
-  <div class="section-title" style="margin-top:4px">Collections<button class="arrange-btn" onclick="openCollForm()">+ New</button></div>
-  ${colls.length?`<div class="coll-grid">${colls.map(collCardHTML).join('')}</div>`
-    :`<p class="hint" style="margin-top:0">Group related photos under one title and description</p>`}
-  <div class="section-title">Photos${loose.length&&!selecting(ALBUM)?`<button class="arrange-btn" onclick="selStart(ALBUM)">Select</button>`:''}</div>
-  ${selecting(ALBUM)?selBarHTML(ALBUM):''}
-  ${loose.length?`<div class="photo-grid">${loose.map((p,ix)=>cellHTML(ALBUM,p,ix)).join('')}</div>`
-    :total?`<p class="hint" style="margin-top:0">Tap + to add photos outside a collection</p>`
-    :`<div class="empty"><div class="big">🖼️</div>No photos yet.<br>Tap <b>+</b> to add photos that don't belong to one date.</div>`}`;
+const leadOf=owner=>coverOf(S.dates.find(x=>x.id===owner)||collOf(owner)||{id:owner});
+// Repaints whichever photo page is open: the cover, the colour that comes from it, the rest.
+function refreshPhotoGrid(){
+  const sec=curDateId&&$('psec');if(!sec)return;
+  const owner=curDateId,cov=leadOf(owner),ph=photosOf(owner),sheet=sec.closest('.sheet');
+  // while selecting, the cover is in the grid below with the others, so it can be ticked
+  put($('plead'),cov&&!selecting(owner)?cellHTML(owner,cov,ph.indexOf(cov),ph.length,{cls:'lead',sharp:true}):'');
+  $('phead').classList.toggle('high',!cov);sheet.classList.toggle('busy',selecting(owner)||arrangeMode);
+  if(sheet.dataset.tone!==(cov?cov.id:'')){sheet.dataset.tone=cov?cov.id:'';tint(sheet)}
+  put(sec,photoSectionHTML(owner));
+  pageStrip();
+}
+
+// The Photos view: collections, then every photo there is, newest first
+function paintPhotos(){
+  const all=photosOf(ALL),sel=selecting(ALL);
+  put($('app'),`${topHTML()}${!all.length&&!S.colls.length?`<div class="wh"><div class="frame blank"><p class="h">No photos yet</p><p>Tap + to add some that don’t belong to one date</p><button class="btn ghost" onclick="openCollForm()">New collection</button></div></div>`
+    :`<div class="wh" style="padding-bottom:0"><div class="lab" style="margin-top:0"><span>Collections</span><button class="txt" onclick="openCollForm()">New collection</button></div>
+      <div id="colls"></div>
+      </div>
+      <div id="wallbar"></div><div id="wall"></div><div id="more"></div>`}`);
+  put($('colls'),S.colls.length?`<div class="strip">${S.colls.map(collCardHTML).join('')}</div>`:`<p class="note">Group related photos under one title</p>`);
+  put($('wallbar'),sel?selBarHTML(ALL):all.length?`<div class="lab in"><span>${count(all.length,'photo')}</span><button class="txt" onclick="selStart(ALL)">Select</button></div>`:'');
+  const wall=$('wall');if(wall)patch(wall,photoRows(ALL,all.slice(0,S.wall).map((p,ix)=>({p,ix})),2.6));
 }
 function collCardHTML(c){
-  const ph=photosOf(c.id),cov=ph.find(p=>p.id===c.coverId)||ph[0];
-  return `<div class="coll-card" onclick="openColl('${c.id}')">
-    ${cov?`<img src="${cov.thumb}">`:`<div class="coll-empty">🖼️</div>`}
-    <p class="coll-title">${esc(c.title)}</p><div class="coll-n">${ph.length} photo${ph.length===1?'':'s'}</div></div>`;
+  const cov=coverOf(c),n=photosOf(c.id).length;
+  return `<button class="coll" onclick="openColl('${c.id}')">${cov?`<span class="ph">${pic(cov)}</span>`:`<span class="none">Empty</span>`}<span class="h">${esc(c.title)}</span><span class="q">${count(n,'photo')}</span></button>`;
 }
-// ══════════ album collections ══════════
+// ══════════ collections ══════════
 function openColl(id){
   const c=collOf(id);if(!c)return;
-  curDateId=id;arrangeMode=false;SEL=null;   // reuses the memory photo section, keyed by owner
-  openOverlay(`
-   <div class="sheet-head"><button class="hbtn subtle" onclick="curDateId=null;closeTop()">✕</button><h2>${esc(c.title)}</h2><button class="hbtn" onclick="openCollForm('${id}')">Edit</button></div>
-   <div class="sheet-body">
-     ${c.desc?`<div class="idea-desc">${richText(c.desc)}</div>`:''}
-     <div id="psec">${photoSectionHTML(id)}</div>
-     <button class="btn danger" onclick="delColl('${id}')">Delete collection</button>
-   </div>`);
+  photoPage(id,{title:c.title,edit:`openCollForm('${id}')`,under:c.desc?`<div class="body">${richText(c.desc)}</div>`:'',
+    rest:`<div class="in"><button class="txt" style="margin-top:14px" onclick="delColl('${id}')">Delete collection</button></div>`});
 }
 function openCollForm(id){
   const c=id?collOf(id):null;
-  openOverlay(`
-   <div class="sheet-head"><button class="hbtn subtle" onclick="closeTop()">Cancel</button><h2>${c?'Edit collection':'New collection'}</h2><button class="hbtn" onclick="saveColl('${id||''}')">Save</button></div>
-   <div class="sheet-body">
-     <label>Title<span class="count" id="f-count"></span></label><input id="f-title" maxlength="${TITLE_MAX}" oninput="titleCount()" value="${esc(c?c.title:'')}" placeholder="Drawings from the dream">
-     <label>Description</label><textarea id="f-desc" placeholder="What ties these together…" oninput="autoGrow(this,true)" onfocus="caretAfterKeyboard(this)">${esc(c?c.desc||'':'')}</textarea>
-   </div>`);
+  openOverlay(`${formHead(c?'Edit collection':'New collection',`saveColl('${id||''}')`)}
+   <div class="sheet-body pad form">
+     <label for="f-title">Title<span class="count" id="f-count"></span></label><input id="f-title" maxlength="${TITLE_MAX}" oninput="titleCount()" value="${esc(c?c.title:'')}" placeholder="Drawings from the dream">
+     <label for="f-desc">Description</label><textarea id="f-desc" placeholder="What ties these together…" oninput="autoGrow(this,true)" onfocus="caretAfterKeyboard(this)">${esc(c?c.desc||'':'')}</textarea>
+   </div>`,c?'Edit collection':'New collection');
   titleCount();
 }
 function saveColl(id){
@@ -1461,21 +1727,22 @@ function saveColl(id){
   const data={title,desc:$('f-desc').value.trim()};
   if(id)db.collection('collections').doc(id).set(data,{merge:true}).then(()=>{
     const c=collOf(id);if(c)Object.assign(c,data);
-    closeTop();closeTop();openColl(id);toast('Saved ✓');
+    closeTop();closeTop();openColl(id);toast('Saved');
   });
   else{
     const row={...data,coverId:null,created:Date.now()};
     db.collection('collections').add(row).then(r=>{
       if(!collOf(r.id))S.colls.unshift({id:r.id,...row});   // the snapshot may not have landed yet
-      closeTop();render();openColl(r.id);toast('Collection created ✓');
+      closeTop();render();openColl(r.id);toast('Collection created');
     });
   }
 }
 // Deleting a collection never deletes photos: they go back to the loose Album.
-function delColl(id){
+async function delColl(id){
   const c=collOf(id);if(!c)return;
-  const ph=photosOf(id),n=ph.length;
-  if(!confirm(n?`Delete “${c.title}”? Its ${n} photo${n===1?'':'s'} will move back to the Album.`:`Delete “${c.title}”?`))return;
+  const had=photosOf(id).length;
+  if(!await ask(`Delete “${c.title}”?`,'Delete',{text:had?`Its ${count(had,'photo')} will stay in Photos.`:''}))return;
+  const ph=photosOf(id);
   const b=db.batch();
   ph.forEach(p=>b.set(db.collection('photos').doc(p.id),{dateId:ALBUM,order:firebase.firestore.FieldValue.delete()},{merge:true}));
   b.delete(db.collection('collections').doc(id));
@@ -1487,14 +1754,13 @@ function delColl(id){
 let pickSel=null;
 function openCollPick(id){
   pickSel=new Set();
-  openOverlay(`
-   <div class="sheet-head"><button class="hbtn subtle" onclick="closeTop()">Cancel</button><h2>Add from Album</h2><button class="hbtn" id="pick-go" onclick="collPickSave('${id}')">Add</button></div>
-   <div class="sheet-body"><p class="hint" style="margin-top:0">Tap the photos to add</p>
-   <div class="photo-grid">${photosOf(ALBUM).map(p=>`<div class="ph-cell pick" data-id="${p.id}" onclick="pickToggle(this)"><img src="${p.thumb}">${p.kind==='clip'?`<span class="ph-badge">▶${p.secs?' '+p.secs+'s':''}</span>`:''}<span class="pick-mark">✓</span></div>`).join('')}</div></div>`);
+  const l=photosOf(ALBUM);
+  openOverlay(`<div class="sheet-head"><button class="txt" onclick="closeTop()">Cancel</button><h2>Add from Photos</h2><button class="txt save" id="pick-go" onclick="collPickSave('${id}')">Add</button></div>
+   <div class="sheet-body">${rowsOf(l.map((p,ix)=>({p,ix})),2.6).map(row=>`<div class="jrow">${row.map(({p,ix})=>`<button class="ph pick" role="checkbox" aria-checked="false" data-id="${p.id}" ${shape(p,true)} aria-label="${esc(nameOf(p,ix,l.length))}" onclick="pickToggle(this)">${pic(p)}${secsTag(p)}</button>`).join('')}</div>`).join('')}</div>`,'Add from Photos');
 }
 function pickToggle(el){
   const id=el.dataset.id;pickSel.has(id)?pickSel.delete(id):pickSel.add(id);
-  el.classList.toggle('on',pickSel.has(id));
+  el.setAttribute('aria-checked',pickSel.has(id));
   $('pick-go').textContent=pickSel.size?`Add (${pickSel.size})`:'Add';
 }
 function collPickSave(id){
@@ -1502,7 +1768,7 @@ function collPickSave(id){
   const ids=[...pickSel],b=db.batch();
   ids.forEach(pid=>b.set(db.collection('photos').doc(pid),{dateId:id,order:firebase.firestore.FieldValue.delete()},{merge:true}));
   S.photos.forEach(p=>{if(pickSel.has(p.id)){p.dateId=id;delete p.order}});
-  b.commit().then(()=>{closeTop();refreshPhotoGrid();render();toast(`${ids.length} added ✓`)});
+  b.commit().then(()=>{closeTop();refreshPhotoGrid();render();toast(`${ids.length} added`)});
 }
 // ══════════ selecting several photos ══════════
 // One selection at a time, keyed by the grid it belongs to (a memory, ALBUM or a collection),
@@ -1512,28 +1778,32 @@ function collPickSave(id){
 let SEL=null,moveIds=[];
 const selecting=owner=>!!SEL&&SEL.owner===owner;
 const selLive=()=>SEL?photosOf(SEL.owner).filter(p=>SEL.ids.has(p.id)):[];
-const canMove=owner=>owner===ALBUM||!!collOf(owner);
+const canMove=owner=>owner===ALL||owner===ALBUM||!!collOf(owner);
 function selRepaint(){refreshPhotoGrid();render()}
-function selStart(owner){arrangeMode=false;SEL={owner,ids:new Set()};selRepaint()}
+function selStart(owner){arrangeMode=false;SEL={owner,ids:new Set()};selRepaint();toGrid()}
+// the cover leaves the top of the page while you select or arrange, so bring the grid to you
+function toGrid(){const s=$('psec');if(s)s.scrollIntoView({block:'start'})}
 function selEnd(){SEL=null;selRepaint()}
 function selBarHTML(owner){
   const n=SEL.ids.size,all=n&&n===photosOf(owner).length;
-  return `<div id="selbar" class="selbar"><button onclick="selEnd()">Cancel</button><b>${n} selected</b>
-    <button onclick="selAll()">${all?'None':'All'}</button>${canMove(owner)?`<button onclick="selMove()" ${n?'':'disabled'}>Move</button>`:''}<button class="del" onclick="selDelete()" ${n?'':'disabled'}>Delete</button></div>`;
+  // a memory's photo belongs to its day, so it can't be moved; the wall of all photos holds both
+  const move=canMove(owner)&&`<button onclick="selMove()" ${n&&selLive().every(inAlbum)?'':'disabled'}>Move</button>`;
+  return `<div id="selbar" class="selbar"><button onclick="selEnd()">Cancel</button><b>${n} selected</b>${owner===ALL?'':`<button onclick="selAll()">${all?'None':'All'}</button>`}${move||''}<button onclick="selDelete()" ${n?'':'disabled'}>Delete</button></div>`;
 }
 function paintSelBar(){const b=$('selbar');if(b&&SEL)b.outerHTML=selBarHTML(SEL.owner)}
 function selToggle(el){
   if(!SEL)return;const id=el.dataset.id;
   SEL.ids.has(id)?SEL.ids.delete(id):SEL.ids.add(id);
-  el.classList.toggle('on',SEL.ids.has(id));paintSelBar();     // in place: no redraw, no scroll jump
+  el.setAttribute('aria-checked',SEL.ids.has(id));paintSelBar();stale(el);stale($('selbar'));     // in place: no redraw, no scroll jump
 }
 function selAll(){
   if(!SEL)return;const ph=photosOf(SEL.owner);
   SEL.ids=SEL.ids.size===ph.length?new Set():new Set(ph.map(p=>p.id));selRepaint();
 }
 async function selDelete(){
-  const ph=selLive(),n=ph.length;if(!n)return;
-  if(!confirm(`Delete ${n} photo${n===1?'':'s'}? This can't be undone.`))return;
+  const asked=selLive().length;if(!asked)return;
+  if(!await ask(`Delete ${count(asked,'photo')}?`,'Delete',{text:'This can’t be undone.'}))return;
+  const ph=selLive(),n=ph.length;
   try{
     for(let i=0;i<n;i+=200){                 // a batch holds 500 writes; each photo is two
       const b=db.batch();
@@ -1545,17 +1815,15 @@ async function selDelete(){
   const gone=new Set(ph.map(p=>p.id));S.photos=S.photos.filter(p=>!gone.has(p.id));
   SEL=null;selRepaint();toast(`${n} photo${n===1?'':'s'} deleted`);
 }
-function selMove(){const ph=selLive();if(ph.length)openMoveSheet(ph.map(p=>p.id),SEL.owner)}
+function selMove(){const ph=selLive();if(ph.length)openMoveSheet(ph.map(p=>p.id),SEL.owner===ALL?null:SEL.owner)}
 function openMoveSheet(ids,from){
   moveIds=ids;
-  const opts=[{id:ALBUM,title:'Album'}].concat(S.colls).filter(o=>o.id!==from),n=ids.length;
-  openOverlay(`
-   <div class="sheet-head"><button class="hbtn subtle" onclick="closeTop()">Cancel</button><h2>Move ${n>1?n+' photos':'photo'} to…</h2></div>
-   <div class="sheet-body">${opts.map(o=>`<button class="move-row" onclick="moveDo('${o.id}')">${o.id===ALBUM?'🖼️ Album, outside any collection':'📁 '+esc(o.title)}</button>`).join('')}
-     <button class="move-row new" onclick="moveToNew()">＋ New collection…</button></div>`);
+  const opts=[{id:ALBUM,title:'No collection'}].concat(S.colls).filter(o=>o.id!==from),n=ids.length,t=`Move ${n>1?n+' photos':'photo'} to`;
+  openOverlay(`${lowHead(t)}<div class="sheet-body pad">${opts.map(o=>`<button class="move-row" onclick="moveDo('${o.id}')">${esc(o.title)}</button>`).join('')}
+     <button class="move-row" onclick="moveToNew()">New collection…</button></div>`,t,'low');
 }
-function moveToNew(){
-  const t=prompt('Name the new collection:','');if(t===null)return;
+async function moveToNew(){
+  const t=await ask('Name the new collection','Create',{value:''});if(t===null)return;
   const title=t.trim().slice(0,TITLE_MAX);if(!title)return toast('Give it a title');
   const row={title,desc:'',coverId:null,created:Date.now()};
   db.collection('collections').add(row).then(r=>{if(!collOf(r.id))S.colls.unshift({id:r.id,...row});moveDo(r.id)});
@@ -1572,14 +1840,9 @@ async function moveDo(to){
   }catch(e){console.error(e);return toast('Couldn’t move those photos ('+errCode(e)+')',3500)}
   S.photos.forEach(p=>{if(ids.includes(p.id)){p.dateId=to;delete p.order}});
   SEL=null;closeTop();selRepaint();
-  const where=to===ALBUM?'the Album':((collOf(to)||{}).title||'the collection');
-  toast(n>1?`${n} photos moved to ${where}`:`Moved to ${where}`);
+  toast(to===ALBUM?'Out of the collection':`Moved to ${(collOf(to)||{}).title||'the collection'}`);
 }
-function refreshPhotoGrid(){
-  if(!curDateId)return;
-  const el=$('psec');if(el)el.innerHTML=photoSectionHTML(curDateId);
-}
-function toggleArrange(){SEL=null;arrangeMode=!arrangeMode;refreshPhotoGrid()}
+function toggleArrange(){SEL=null;arrangeMode=!arrangeMode;refreshPhotoGrid();if(arrangeMode)toGrid()}
 function movePhoto(dateId,ix,n){
   const ph=photosOf(dateId);
   const t=ph.splice(ix,1)[0];ph.splice(ix+n,0,t);
@@ -1594,7 +1857,7 @@ function setCover(dateId,pid){
   d.coverId=next;
   db.collection(collOf(dateId)?'collections':'dates').doc(dateId).set({coverId:next},{merge:true});
   refreshPhotoGrid();
-  toast(next?'Cover photo set ★':'Back to the first photo as cover');
+  toast(next?'Cover set':'Back to the first photo as cover');
 }
 let photoTarget=null;
 function pickPhotos(dateId){photoTarget=dateId;const inp=$('photoInput');inp.value='';inp.click()}
@@ -1712,15 +1975,15 @@ async function compressClip(v,start,ms){
 function openClipEditor(file,dateId){
   return new Promise(resolve=>{
     const url=URL.createObjectURL(file);
-    openOverlay(`<div class="sheet-head"><button class="hbtn subtle" onclick="clipCancel()">Cancel</button><h2>Trim your clip</h2><button class="hbtn" onclick="clipSave('${dateId}')">Save</button></div>
-     <div class="sheet-body">
-       <video id="clip-v" src="${url}" muted playsinline></video>
-       <label>Start</label>
+    openOverlay(`<div class="sheet-head"><button class="txt" onclick="clipCancel()">Cancel</button><h2>Trim your clip</h2><button class="txt save" onclick="clipSave('${dateId}')">Save</button></div>
+     <div class="sheet-body form">
+       <video id="clip-v" src="${url}" muted playsinline></video><div style="padding:0 var(--gutter)">
+       <label for="clip-start">Start</label>
        <input type="range" id="clip-start" min="0" max="0" step="0.1" value="0" oninput="clipAdjust('start')">
-       <label>End</label>
+       <label for="clip-end">End</label>
        <input type="range" id="clip-end" min="0" max="0" step="0.1" value="0" oninput="clipAdjust('end')">
-       <div class="hint" id="clip-info">Loading…</div>
-     </div>`);
+       <p class="note" id="clip-info">Loading…</p></div>
+     </div>`,'Trim your clip');
     CLIP={resolve:()=>{URL.revokeObjectURL(url);resolve()},busy:false};
     const v=$('clip-v');
     v.addEventListener('loadedmetadata',()=>{
@@ -1741,7 +2004,7 @@ function clipAdjust(which){
   const v=$('clip-v');if(!v)return;
   const w=clipWindow(+$('clip-start').value,+$('clip-end').value,v.duration||0,which);
   $('clip-start').value=w.start;$('clip-end').value=w.end;
-  $('clip-info').textContent=`${w.start.toFixed(1)}s → ${w.end.toFixed(1)}s · keeping ${(w.end-w.start).toFixed(1)}s of ${(v.duration||0).toFixed(1)}s`;
+  $('clip-info').textContent=`Keeping ${(w.end-w.start).toFixed(1)}s of ${(v.duration||0).toFixed(1)}s, from ${w.start.toFixed(1)}s to ${w.end.toFixed(1)}s`;
   v.currentTime=w.start;v.play().catch(()=>{});
 }
 function clipCancel(){const c=CLIP;CLIP=null;closeTop();if(c)c.resolve()}
@@ -1754,10 +2017,10 @@ async function clipSave(dateId){
   toast('Making your loop…',40000);
   try{
     const out=await compressClip(v,w.start,secs*1000);
-    if(!out){CLIP.busy=false;return toast('That clip is too detailed to shrink — try a shorter moment',4000)}
+    if(!out){CLIP.busy=false;return toast('That clip is too detailed to shrink. Try a shorter moment.',4000)}
     const fr=await db.collection('photoFulls').add({data:out.full});
     await db.collection('photos').add({dateId,thumb:out.thumb,fullId:fr.id,kind:'clip',secs,created:Date.now()});
-    toast('Loop added ✓');
+    toast('Clip added');
   }catch(err){console.error(err);CLIP.busy=false;return toast('Could not make a loop from that video',3500)}
   clipCancel();
 }
@@ -1850,14 +2113,12 @@ function vBusy(on){
   else set(false);
 }
 let V=null;
-function openViewer(dateId,ix){
-  V={list:photosOf(dateId),ix};
-  const el=document.createElement('div');el.id='viewer';
-  el.innerHTML=`<button class="v-close" onclick="closeViewer()">✕</button>
-   <div class="v-img"><img id="v-img" src=""></div>
-   <div id="v-cap" class="v-cap" hidden></div>
-   <div class="v-bar"><button onclick="vNav(-1)">‹ Prev</button><button id="v-count" style="font-weight:400;color:#ccb"></button><button onclick="vNav(1)">Next ›</button></div>
-   <div class="v-acts">${inAlbum(V.list[0])?`<button id="v-capbtn" onclick="vCaption()">Add caption</button><button onclick="vMove()">Move to…</button>`:''}<button class="del" onclick="vDelete()">Delete this photo</button></div>`;
+function openViewer(owner,ix){
+  V={list:photosOf(owner),ix,owner};
+  const el=document.createElement('div');el.id='viewer';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Photo');
+  el.innerHTML=`<div class="v-top"><span id="v-count"></span>${ib('x','Close','closeViewer()')}</div>
+   <div class="v-img"><img id="v-img" alt=""></div>
+   <div id="v-cap" class="v-cap" hidden></div><div id="v-low" class="v-low"></div>`;
   document.body.appendChild(el);lockScroll();
   const box=el.querySelector('.v-img');
   box.addEventListener('pointerdown',vPtrDown);
@@ -1933,6 +2194,9 @@ function vPtrUp(e){
   if(Z.ptrs.size===1){const p=[...Z.ptrs.values()][0];Z.start={tx:Z.tx,ty:Z.ty,x:p.x,y:p.y}}
   else Z.start=null;
   if(!Z.ptrs.size){
+    // a sideways swipe turns the page, but only when there is nothing to pan
+    const g=Z.gest,dx=g?e.clientX-g.x:0,dy=g?e.clientY-g.y:0;
+    if(g&&e.type==='pointerup'&&!g.multi&&Z.scale===1&&V.list.length>1&&Math.abs(dx)>45&&Math.abs(dx)>1.5*Math.abs(dy))return vNav(dx<0?1:-1);
     if(Z.gest&&!Z.gest.multi&&!Z.gest.moved&&Date.now()-Z.gest.t<250){Z.lastTap=Date.now();Z.tapX=Z.gest.x;Z.tapY=Z.gest.y}
     Z.gest=null;
     if(Z.scale<1.05&&Z.scale!==1)vResetZoom(true); // snap back from a near-1x pinch
@@ -1948,14 +2212,14 @@ let vGen=0;
 async function vShow(){
   const gen=++vGen,p=V.list[V.ix],box=document.querySelector('#viewer .v-img');
   if(!p||!box)return;
-  $('v-count').textContent=`${V.ix+1} / ${V.list.length}`;
+  $('v-count').textContent=`${V.ix+1} of ${V.list.length}`;
   vShowCaption(p);
   // clips play as a silent loop; photos stay images (and keep pinch/pan)
   const clip=p.kind==='clip',cached=fullCache.get(p.fullId);
   if(boomStop){boomStop();boomStop=null}
   vBusy(false);
   // no `loop` attribute — playBoomerang drives the looping so it can reverse
-  box.innerHTML=(clip?`<video id="v-img" muted playsinline poster="${p.thumb}"></video>`:`<img id="v-img">`)
+  box.innerHTML=(clip?`<video id="v-img" muted playsinline poster="${p.thumb}"></video>`:`<img id="v-img" alt="">`)
     +`<div id="v-busy" class="v-busy" hidden></div>`
     +`<div id="v-fail" class="v-fail" hidden onclick="vShow()">Couldn’t load the full-size photo.<br>Tap to try again.</div>`;
   // Never mutate src on an <img> that has already painted. That is what left the first
@@ -1972,7 +2236,7 @@ async function vShow(){
   // frame, which is what left the first photo of an entry blurry. Decode off-screen first,
   // then swap the element in.
   const swap=async d=>{
-    const img=new Image();img.id='v-img';img.src=d;
+    const img=new Image();img.id='v-img';img.alt='';img.src=d;
     try{if(img.decode)await capped(img.decode(),8000,'decode')}catch(e){}   // best effort: swap regardless
     if(gen!==vGen)return;
     const cur=$('v-img');if(!cur||!cur.parentNode)return;
@@ -1998,114 +2262,135 @@ async function vShow(){
 }
 function vNav(n){if(!V)return;V.ix=(V.ix+n+V.list.length)%V.list.length;vResetZoom();vShow().catch(()=>vBusy(false))}
 function closeViewer(){vGen++;clearTimeout(busyT);const el=$('viewer');if(el){el.remove();unlockScroll()}if(boomStop){boomStop();boomStop=null}V=null}
-// Captions belong to Album photos (memories already have their reflections). A short line,
-// so the native prompt does — the same one used for naming a stop.
+// Captions belong to photos outside a memory (memories already have their reflections). From
+// the wall of all photos, a memory's photo names its day instead and leads there.
+const memOf=p=>p&&liveDates().find(d=>d.id===p.dateId);
 function vShowCaption(p){
-  const el=$('v-cap'),btn=$('v-capbtn');
-  if(el){el.textContent=(p&&p.caption)||'';el.hidden=!(p&&p.caption)}
-  if(btn)btn.textContent=p&&p.caption?'Edit caption':'Add caption';
+  const el=$('v-cap'),low=$('v-low');if(!p||!el||!low)return;
+  el.textContent=p.caption||'';el.hidden=!p.caption;
+  const d=V.owner===ALL&&memOf(p);
+  low.innerHTML=(d?`<button class="go" onclick="vMemory()"><span>${esc(d.title)}</span><span class="q">${dayShort(d.day)}</span></button>`:'')
+    +(inAlbum(p)?`<button class="txt" onclick="vCaption()">${p.caption?'Edit caption':'Add caption'}</button><button class="txt" onclick="vMove()">Move</button>`:'')
+    +`<button class="txt" onclick="vDelete()">Delete</button>`
+    +(V.list.length>1?`<span class="turn">${ib('left','Previous photo','vNav(-1)')}${ib('right','Next photo','vNav(1)')}</span>`:'');
 }
-function vCaption(){
+function vMemory(){const d=V&&memOf(V.list[V.ix]);if(d){closeViewer();openDate(d.id)}}
+async function vCaption(){
   const p=V&&V.list[V.ix];if(!p)return;
-  const v=prompt('Caption:',p.caption||'');if(v===null)return;
+  const v=await ask('Caption','Save',{value:p.caption||''});if(v===null)return;
   p.caption=v.trim();                        // the viewer's own copy; the snapshot brings the rest
   db.collection('photos').doc(p.id).set({caption:p.caption},{merge:true});
-  vShowCaption(p);
+  if(V&&V.list[V.ix]===p)vShowCaption(p);
 }
 function vMove(){
   const p=V&&V.list[V.ix];if(!p)return;
   closeViewer();openMoveSheet([p.id],p.dateId);
 }
 async function vDelete(){
-  if(!V||!confirm('Delete this photo?'))return;
-  const p=V.list[V.ix];
+  const p=V&&V.list[V.ix];
+  if(!p||!await ask('Delete this photo?','Delete',{text:'This can’t be undone.'}))return;
   await db.collection('photos').doc(p.id).delete();
   if(p.fullId){fullCache.delete(p.fullId);await db.collection('photoFulls').doc(p.fullId).delete()}
   closeViewer();toast('Photo deleted');
 }
 
 // ══════════ big map ══════════
-let bigMap=null,bigShow={ideas:true,mems:true,cat:'all'};
+// Ideas are plain black dots; a place you've been shows its photo. Places too close to tell
+// apart share one pin with a count, which opens up when tapped.
+let bigMap=null,bigPin=null,bigShow={ideas:true,mems:true,cat:'all'};
 const mappedIdeas=()=>S.ideas.filter(i=>i.loc);
-function mapView(){
+function mapKeysHTML(){
   // only offer categories that actually have a pin on the map
   const cats=CATS.filter(c=>mappedIdeas().some(i=>i.category===c));
   if(bigShow.cat!=='all'&&!cats.includes(bigShow.cat))bigShow.cat='all';
-  const catRow=(bigShow.ideas&&cats.length>1)?`<div class="filters">${['all'].concat(cats).map(c=>`<button class="${bigShow.cat===c?'on':''}" data-c="${esc(c)}" onclick="setMapCat(this)">${c==='all'?'All ideas':esc(c)}</button>`).join('')}</div>`:'';
-  return `<h1 class="screen-title">Our map</h1><p class="screen-sub">Where we've been & where we're going</p>
- <div class="filters"><button class="${bigShow.ideas?'on':''}" onclick="bigShow.ideas=!bigShow.ideas;render()">💡 Ideas</button><button class="${bigShow.mems?'on':''}" style="${bigShow.mems?'background:var(--mem);color:#fff':''}" onclick="bigShow.mems=!bigShow.mems;render()">📖 Memories</button></div>
- ${catRow}
- <div id="bigmap" class="map tall${catRow?' with-cats':''}"></div>`;
+  const box=(k,l)=>`<button class="box" role="checkbox" aria-checked="${bigShow[k]}" onclick="bigSet({${k}:!bigShow.${k}})">${l}</button>`;
+  return box('mems','Dates')+box('ideas','Ideas')
+    +(bigShow.ideas&&cats.length>1?`<select aria-label="Which ideas" onchange="bigSet({cat:this.value})">${['all'].concat(cats).map(c=>`<option value="${esc(c)}"${bigShow.cat===c?' selected':''}>${c==='all'?'All ideas':esc(c)}</option>`).join('')}</select>`:'');
 }
-function setMapCat(btn){bigShow.cat=btn.dataset.c;render()}
-let bigMemGroups={};
+function bigSet(o){blurActive();Object.assign(bigShow,o);render()}
+// one entry per distinct place, however many times you've been, latest visit first
+function bigPlaces(){
+  const by=new Map();
+  if(bigShow.mems)liveDates().forEach(d=>(d.locs||[]).forEach(l=>{
+    const k=placeKey(l);
+    if(!by.has(k))by.set(k,{name:labelOf(l),addr:l.addr||'',lat:l.lat,lng:l.lng,ids:[]});
+    const g=by.get(k);if(!g.ids.includes(d.id))g.ids.push(d.id);
+  }));
+  return [...by.values()];
+}
+// The map is built once and only its pins are redrawn, so a change from the other phone
+// doesn't throw away where you had scrolled to.
 function drawBigMap(){
   const el=$('bigmap');if(!el)return;
-  if(bigMap){try{bigMap.remove()}catch(e){}bigMap=null}
-  bigMap=mkMap('bigmap');bigMap.scrollWheelZoom.enable();
-  const pts=homeMarkers(bigMap);
-  if(bigShow.ideas)mappedIdeas().forEach(i=>{if(bigShow.cat==='all'||i.category===bigShow.cat){
-    L.marker([i.loc.lat,i.loc.lng],{icon:L.divIcon({className:'',html:'<div class="idea-pin"></div>',iconSize:[0,0]})}).addTo(bigMap)
-     .bindPopup(`<b>💡 ${esc(i.title)}</b><br>${esc(labelOf(i.loc))}${i.category?`<br><span class="chip plain">${esc(i.category)}</span>`:''}${extMapLinks(i.loc)}`);
-    pts.push([i.loc.lat,i.loc.lng]);
-  }});
-  // one pin per unique memory location; its popup flashes back to the entry (or a list)
-  bigMemGroups={};
-  if(bigShow.mems)liveDates().forEach(d=>(d.locs||[]).forEach(l=>{
-    const key=placeKey(l);
-    const g=bigMemGroups[key]=bigMemGroups[key]||{name:labelOf(l),addr:l.addr||'',lat:l.lat,lng:l.lng,ids:[]};
-    if(!g.ids.includes(d.id))g.ids.push(d.id);
-  }));
-  Object.entries(bigMemGroups).forEach(([key,g])=>{
-    // the place is the headline; what happened there sits underneath
-    const ds=g.ids.map(id=>S.dates.find(x=>x.id===id)).filter(Boolean)
-      .sort((a,b)=>(b.day||'').localeCompare(a.day||''));
-    const shown=ds.slice(0,3).map(d=>`📖 ${esc(d.title)} · ${fmtDayShort(d.day)}`).join('<br>');
-    const head=`<b>📍 ${esc(g.name)}</b>`
-      +(g.addr&&g.addr!==g.name?`<br><span style="color:var(--muted)">${esc(g.addr)}</span>`:'')
-      +`<br>${shown}`
-      +(ds.length>3?`<br><span style="color:var(--muted)">+${ds.length-3} more</span>`:'');
-    L.marker([g.lat,g.lng],{icon:L.divIcon({className:'',html:'<div class="mem-pin"></div>',iconSize:[0,0]})}).addTo(bigMap)
-     .bindPopup(`${head}<div class="maplinks"><a href="#" onclick="flashback('${key}');return false">⏪ Flashback</a></div>`);
-    pts.push([g.lat,g.lng]);
-  });
-  fit(bigMap,pts);
+  if(bigMap&&bigMap.getContainer()!==el){try{bigMap.remove()}catch(e){}bigMap=null}
+  if(!bigMap){
+    bigMap=mkMap('bigmap');bigMap.scrollWheelZoom.enable();
+    const at=x=>[x.lat,x.lng];
+    fit(bigMap,homeMarkers(bigMap).concat(bigPlaces().map(at),bigShow.ideas?mappedIdeas().map(i=>at(i.loc)):[]));
+    bigMap.fire('zoomend');
+    bigPin=L.layerGroup().addTo(bigMap);
+    bigMap.on('zoomend',bigPins);
+  }
+  bigPins();
 }
-function flashback(key){
-  const g=bigMemGroups[key];if(!g)return;
-  if(g.ids.length===1)return openDate(g.ids[0]);
-  openOverlay(`<div class="sheet-head"><button class="hbtn subtle" onclick="closeTop()">✕</button><h2>📖 ${esc(g.name)}</h2><span></span></div>
-   <div class="sheet-body">${g.ids.map(id=>{const d=S.dates.find(x=>x.id===id);return d?`<div class="card mem-card" onclick="closeTop();openDate('${d.id}')"><span class="mem-day">${fmtDay(d.day)}</span><div class="mem-title">${esc(d.title)}</div></div>`:''}).join('')}</div>`);
+function bigPins(){
+  bigPin.clearLayers();
+  if(bigShow.ideas)mappedIdeas().filter(i=>bigShow.cat==='all'||i.category===bigShow.cat).forEach(i=>{
+    L.marker([i.loc.lat,i.loc.lng],{icon:L.divIcon({className:'',html:`<div class="pin-idea" role="img" aria-label="${esc(i.title)}"></div>`,iconSize:[0,0]})}).addTo(bigPin)
+     .bindPopup(`<span class="h">${esc(i.title)}</span>${esc(labelOf(i.loc))}<button class="go" onclick="openIdea('${i.id}')">Open idea</button>${extMapLinks(i.loc)}`);
+  });
+  const px=g=>bigMap.latLngToLayerPoint([g.lat,g.lng]),near=[];
+  bigPlaces().forEach(g=>{
+    const p=px(g),c=near.find(c=>Math.hypot(c.p.x-p.x,c.p.y-p.y)<50);
+    if(c)c.all.push(g);else near.push({p,all:[g]});
+  });
+  near.forEach(({all})=>{
+    const g=all[0],cov=all.flatMap(g=>g.ids).map(id=>coverOf({...S.dates.find(d=>d.id===id)})).find(Boolean);
+    const mk=L.marker([g.lat,g.lng],{zIndexOffset:300,icon:L.divIcon({className:'',iconSize:[0,0],
+      html:`<div class="pin-mem" role="img" aria-label="${esc(all.map(g=>g.name).join(', '))}" data-n="${all.length}">${cov?`<img alt="" src="${cov.thumb}">`:''}${all.length>1?`<i>${all.length}</i>`:''}</div>`})}).addTo(bigPin);
+    const box=L.latLngBounds(all.map(g=>[g.lat,g.lng]));
+    mk.on('click',()=>{
+      if(all.length>1&&bigMap.getBoundsZoom(box,false,[90,90])>bigMap.getZoom())return bigMap.fitBounds(box,{padding:[60,60]});
+      L.popup({offset:[0,-4]}).setLatLng([g.lat,g.lng]).setContent(placePopup(all)).openOn(bigMap);
+    });
+  });
+}
+function placePopup(all){
+  const ids=[...new Set(all.flatMap(g=>g.ids))],ds=ids.map(id=>S.dates.find(d=>d.id===id)).filter(Boolean).sort((a,b)=>(b.day||'').localeCompare(a.day||''));
+  const name=all.map(g=>g.name).join(', ');
+  bigList={name,ids:ds.map(d=>d.id)};
+  return `<span class="h">${esc(name)}</span>${all.length===1&&all[0].addr&&all[0].addr!==name?esc(all[0].addr):''}`
+    +ds.slice(0,ds.length>4?3:4).map(memRow).join('')+(ds.length>4?`<button class="go" onclick="openPlace()">All ${ds.length}</button>`:'');
+}
+let bigList=null;
+function openPlace(){
+  if(!bigList)return;
+  openOverlay(`${lowHead(esc(bigList.name))}<div class="sheet-body pad">${bigList.ids.map(id=>S.dates.find(d=>d.id===id)).filter(Boolean).map(memRow).join('')}</div>`,bigList.name,'low');
 }
 
 // ══════════ settings ══════════
+function closeSettings(){setTab(S.from||'ideas')}
 function settingsView(){
-  const st=S.settings,homes=st.homes||[];
-  const myIx=S.me==='A'?0:1;
-  return `<h1 class="screen-title">Settings</h1>
-   <div class="card"><div class="section-title" style="margin-top:0">Home base 🏠</div>
-     <p class="hint" style="margin-top:0">Set your home location to display on maps</p>
-     ${bothKeys().map(k=>{const ix=k==='A'?0:1,h=homes[ix],mine=ix===myIx;return `<label>${esc(pname(k))}'s place${mine?' (you)':''}</label>
-       <div class="loc-row">${h&&h.lat!=null?`<span class="grow">📍 ${esc(h.addr||h.label)}</span>`:`<span class="grow" style="color:var(--muted)">Not set yet</span>`}${mine?`<button class="x" style="color:var(--rose-dark);font-size:14px;font-weight:700" onclick="pickHome(${ix})">${h&&h.lat!=null?'Change':'Set'}</button>`:''}</div>`}).join('')}
-   </div>
-   <div class="card"><div class="section-title" style="margin-top:0">Account</div>
-     <p class="hint" style="margin-top:0">Signed in as ${esc(S.user.email||'')}</p>
-     <button class="btn small ghost" onclick="signOut()">Sign out</button></div>
-   <div class="card"><div class="section-title" style="margin-top:0">Backup</div>
-     <p class="hint" style="margin-top:0">Save all current data as JSON</p>
-     <div id="backupbox">${backupHTML()}</div></div>
-   <div class="card"><div class="section-title" style="margin-top:0">Version</div>
-     <div id="verline" class="hint" style="margin-top:0">${verHTML()}</div></div>`;
+  const st=S.settings,homes=st.homes||[],trash=S.dates.filter(d=>d.trash);
+  return `<header class="top"><h1>Settings</h1><div class="tools">${ib('x','Close','closeSettings()')}</div></header><div class="wh">
+   <section class="set"><h2>Home base</h2><p class="note">Both homes show on every map</p>
+     ${bothKeys().map(k=>{const ix=k==='A'?0:1,h=homes[ix],mine=k===S.me,set=h&&h.lat!=null;return `<div class="stop"><span class="w"><b>${esc(pname(k))}</b><span>${set?esc(h.addr||h.label):'Not set yet'}</span></span>${mine?`<button class="txt" onclick="pickHome(${ix})">${set?'Change':'Set'}</button>`:''}</div>`}).join('')}
+   </section>
+   ${trash.length?`<section class="set"><h2>Trash</h2>${trash.map(d=>{const mine=d.trash.by===S.me;return `<div class="stop free"><span class="w"><b>${esc(d.title)}</b><span>${dayShort(d.day)}. Trashed by ${mine?'you':esc(pname(d.trash.by))}.${mine?` Deleted forever once ${esc(pname(otherOf(S.me)))} confirms.`:''}</span></span></div>
+     <div class="acts"><button class="txt" onclick="restoreDate('${d.id}')">Restore</button>${mine?'':`<button class="txt" onclick="hardDeleteDate('${d.id}')">Delete forever</button>`}</div>`}).join('')}</section>`:''}
+   <section class="set"><h2>Backup</h2><p class="note">Everything, photos included, in one file</p><div id="backupbox">${backupHTML()}</div></section>
+   <section class="set"><h2>Account</h2><p class="note">Signed in as ${esc(S.user.email||'')}</p><button class="txt" onclick="signOut()">Sign out</button></section>
+   <section class="set"><h2>Version</h2><div id="verline" class="note">${verHTML()}</div></section></div>`;
 }
-function setMe(k){S.me=k;localStorage.setItem('dj_me',k);render();toast(`Hi, ${pname(k)}!`)}
+function setMe(k){S.me=k;localStorage.setItem('dj_me',k);render();toast(`Hi, ${pname(k)}`)}
 function pickHome(ix){
   if(ix!==(S.me==='A'?0:1))return toast('You can only set your own home');
   F={locs:[],max:1,homeIx:ix,showAddr:true};
   const h=(S.settings.homes||[])[ix];
   if(h&&h.lat!=null)F.locs=[{name:h.label,lat:h.lat,lng:h.lng,addr:h.addr||null}];
-  openOverlay(`<div class="sheet-head"><button class="hbtn subtle" onclick="closeTop()">Cancel</button><h2>Set home base</h2><button class="hbtn" onclick="saveHome()">Save</button></div>
-   <div class="sheet-body"><label>Label</label><input id="f-hlabel" value="${esc(h&&h.label?h.label:pname(ix===0?'A':'B')+'’s place')}">
-   <label>Location</label>${locPickerHTML()}</div>`);
+  openOverlay(`${formHead('Home base','saveHome()')}
+   <div class="sheet-body pad form"><label for="f-hlabel">Name</label><input id="f-hlabel" value="${esc(h&&h.label?h.label:pname(ix===0?'A':'B')+'’s place')}">
+   <label for="loc-q">Place</label>${locPickerHTML()}</div>`,'Home base');
   drawLocPicker();
 }
 function saveHome(){
@@ -2118,7 +2403,7 @@ function saveHome(){
   const clear={},del=fieldDelete();
   [was,homes[F.homeIx]].forEach(h=>{if(h&&h.lat!=null&&S.places[placeKey(h)]&&del)clear[placeKey(h)]=del});
   if(Object.keys(clear).length)db.collection('meta').doc('places').set(clear,{merge:true});
-  db.collection('meta').doc('settings').set({homes},{merge:true}).then(()=>{closeTop();toast('Home saved 🏠')});
+  db.collection('meta').doc('settings').set({homes},{merge:true}).then(()=>{closeTop();toast('Home saved')});
 }
 // Backing up is two taps on purpose. Gathering every full-size photo takes a while, and
 // iOS will only hand a file to the share sheet from inside a real tap — so the gathering
@@ -2130,10 +2415,10 @@ const fmtSize=b=>b>=1048576?(b/1048576).toFixed(1)+' MB':Math.max(1,Math.round(b
 function paintBackup(){const el=$('backupbox');if(el)el.innerHTML=backupHTML()}
 function backupHTML(){
   const b=S.backup;
-  if(b==='working')return `<button class="btn small" disabled>${esc(S.backupMsg||'Preparing…')}</button>`;
-  if(b&&b.name)return `<button class="btn small" onclick="saveBackup()">Save backup (${esc(b.size)})</button>
-    <p class="hint">${esc(b.name)}${b.missing?` · ${b.missing} photo${b.missing===1?'':'s'} couldn’t be read`:''}</p>`;
-  return `<button class="btn small" onclick="makeBackup()">Prepare backup</button>${b==='error'?`<p class="hint">${esc(S.backupMsg||'')}</p>`:''}`;
+  if(b==='working')return `<button class="btn" disabled>${esc(S.backupMsg||'Preparing…')}</button>`;
+  if(b&&b.name)return `<button class="btn" onclick="saveBackup()">Save backup (${esc(b.size)})</button>
+    <p class="note">${esc(b.name)}${b.missing?` · ${b.missing} photo${b.missing===1?'':'s'} couldn’t be read`:''}</p>`;
+  return `<button class="btn" onclick="makeBackup()">Prepare backup</button>${b==='error'?`<p class="note">${esc(S.backupMsg||'')}</p>`:''}`;
 }
 async function makeBackup(){
   S.backup='working';S.backupMsg='Preparing…';paintBackup();
@@ -2168,7 +2453,7 @@ function saveBackup(){
   if(!backupFile)return;
   // drop the File once it's away: it holds every full-size photo, and leaving tens of MB
   // alive invites iOS to start reclaiming memory underneath the app
-  const done=()=>{backupFile=null;S.backup=null;paintBackup();toast('Backup saved ✓')};
+  const done=()=>{backupFile=null;S.backup=null;paintBackup();toast('Backup saved')};
   if(navigator.canShare&&navigator.canShare({files:[backupFile]})){
     navigator.share({files:[backupFile],title:backupFile.name})
       .then(done,e=>{if(!e||e.name!=='AbortError')downloadBackup(done)});
@@ -2187,32 +2472,31 @@ function downloadBackup(done){
 }
 
 // ══════════ shared login ══════════
-function loginScreen(){return `<div class="hero"><div class="big"><span class="calico"><i>JUL</i><b>19</b></span></div><h1>ConsoliDated</h1><p>Our dates in one place</p></div>
- <div class="card"><label>Email</label><input id="li-email" type="email" autocomplete="username" placeholder="your sign-in email">
- <label>Password</label><input id="li-pass" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
+function loginScreen(){return `<div class="hello">${JUL}<h1>ConsoliDated</h1><p>Our dates in one place</p>
+ <label for="li-email" style="margin-top:28px">Email</label><input id="li-email" type="email" autocomplete="username" placeholder="your sign-in email">
+ <label for="li-pass">Password</label><input id="li-pass" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
  <button class="btn" onclick="doLogin()">Unlock</button>
- <div class="hint" id="li-err" style="margin-top:10px;text-align:center"></div></div>`}
+ <p class="note" id="li-err" role="alert" style="margin-top:12px"></p></div>`}
 async function doLogin(){
   const e=$('li-email').value.trim(),p=$('li-pass').value;
   if(!e||!p)return toast('Email and password, please');
   $('li-err').textContent='';toast('Signing in…',10000);
   try{await firebase.auth().signInWithEmailAndPassword(e,p);toast('Welcome back')}
-  catch(err){console.error(err);$('li-err').textContent='That didn’t work — double-check your email & password.';toast('Sign-in failed',2000)}
+  catch(err){console.error(err);$('li-err').textContent='That didn’t work. Double-check your email and password.';toast('Sign-in failed',2000)}
 }
 function signOut(){firebase.auth().signOut().then(()=>location.reload())}
 
 // ══════════ first-run screens ══════════
-function whoAmI(){return `<div class="hero"><div class="big">👋</div><h1>Who are you?</h1><p>So your notes are saved under the right name.</p></div>
- <button class="whoami-btn" onclick="setMe('A')"><span class="dotA"></span>${esc(pname('A'))}</button>
- <button class="whoami-btn" onclick="setMe('B')"><span class="dotB"></span>${esc(pname('B'))}</button>`}
-function configHelp(){return `<div class="hero"><div class="big"><span class="calico"><i>JUL</i><b>19</b></span></div><h1>ConsoliDated</h1><p>Almost there — the app just needs its database keys.</p></div>
+function whoAmI(){return `<div class="hello">${JUL}<h1>Who are you?</h1><p>So your notes are saved under the right name</p>
+ <button class="btn" onclick="setMe('A')">${esc(pname('A'))}</button><button class="btn" onclick="setMe('B')">${esc(pname('B'))}</button></div>`}
+function configHelp(){return `<div class="hello">${JUL}<h1>ConsoliDated</h1><p>Almost there. The app just needs its database keys.</p>
  <div class="steps">
- <p><b>1.</b> Go to <code>console.firebase.google.com</code> and create a free project (Spark plan — no credit card needed).</p>
+ <p><b>1.</b> Go to <code>console.firebase.google.com</code> and create a free project (Spark plan, no credit card needed).</p>
  <p><b>2.</b> In it, open <b>Build → Firestore Database → Create database</b> and pick the region closest to you.</p>
  <p><b>3.</b> In the <b>Rules</b> tab, paste the rules from the README and hit Publish.</p>
  <p><b>4.</b> Open <b>Project settings → Your apps</b>, add a <b>Web app</b> (the <code>&lt;/&gt;</code> icon), and copy the <code>firebaseConfig</code> block it shows you.</p>
  <p><b>5.</b> Paste it near the top of <code>index.html</code> (look for the "STEP 1" banner), push to GitHub, and reload this page.</p>
- </div>`}
+ </div></div>`}
 
 // ══════════ wire up & go ══════════
 $('photoInput').addEventListener('change',async e=>{
@@ -2230,7 +2514,7 @@ $('photoInput').addEventListener('change',async e=>{
       ok++;
     }catch(err){console.error(err)}
   }
-  if(imgs.length)toast(ok===imgs.length?(ok>1?`${ok} photos added ✓`:'Photo added ✓'):`${ok} of ${imgs.length} added — one photo format didn't work`);
+  if(imgs.length)toast(ok===imgs.length?(ok>1?`${ok} photos added`:'Photo added'):`${ok} of ${imgs.length} added. The rest were in a format that didn’t work.`);
   for(const f of vids)await openClipEditor(f,target); // one trim sheet at a time
 });
 boot();
