@@ -927,8 +927,11 @@ function verHTML(){
 const overlayStack=[];
 // Anything covering the app freezes the page behind it. body{position:fixed} is the only
 // thing iOS reliably respects; the offset keeps the background from jumping to the top.
+// It also takes focus off the page: iOS leaves it in the field you were typing in when you tap
+// a button, so a search result opened under the keyboard, and render() went on skipping redraws.
 let scrollLocks=0,lockedY=0;
 function lockScroll(){
+  blurActive();
   if(scrollLocks++)return;
   lockedY=window.scrollY;
   document.body.style.position='fixed';
