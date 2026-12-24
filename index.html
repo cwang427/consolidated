@@ -12,7 +12,7 @@
 <meta name="theme-color" content="#faf5ef">
 <!-- Bump this on every deploy. Settings reads it, and compares it against the copy
      live on Pages, so you can tell whether your phone is showing the latest. -->
-<meta name="build" content="2026-11-18.2">
+<meta name="build" content="2026-12-24.1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
@@ -934,8 +934,10 @@ function hits(hay,q){
 }
 const ideaHay=i=>[i.title,i.desc,i.category,i.loc&&labelOf(i.loc),i.loc&&i.loc.addr,
                   i.notes&&i.notes.A,i.notes&&i.notes.B];
+// a match gives away what was written, so search follows the same gate as the page (noteBoxes)
+const readable=(d,k)=>k===S.me||!d.blind||(shared(d.sealed,k)&&shared(d.sealed,S.me));
 const memHay=d=>[d.title,(d.locs||[]).map(l=>`${labelOf(l)} ${l.addr||''}`).join(' '),
-                 d.refl&&d.refl.A,d.refl&&d.refl.B];
+                 ...['A','B'].map(k=>d.refl&&readable(d,k)&&d.refl[k])];
 // typing re-renders only the list: render() deliberately skips redraws while an input in
 // #app has focus, which would otherwise freeze the results mid-search
 function showClear(which,v){const b=$(which+'-x');if(b)b.hidden=!v}
