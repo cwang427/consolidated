@@ -12,7 +12,7 @@
 <meta name="theme-color" content="#f8e2a6">
 <!-- Bump this on every deploy. Settings reads it, and compares it against the copy
      live on Pages, so you can tell whether your phone is showing the latest. -->
-<meta name="build" content="2026-12-24.7">
+<meta name="build" content="2026-12-24.8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&display=swap" rel="stylesheet">
@@ -173,7 +173,7 @@ code{background:var(--fill);padding:1px 5px;border-radius:4px;font-size:var(--fs
 .hero b.run{font-size:58px}
 .hero small{font-size:inherit}
 .hero .big{font-weight:var(--w-bold);margin:10px 0 3px}
-.hero em{display:inline-flex;align-items:center;gap:4px;min-height:var(--tap);padding:0 13px 0 20px;margin-top:13px;border-radius:22px;font-style:normal;font-weight:var(--w-bold)}
+.hero em{display:inline-flex;align-items:center;gap:4px;min-height:var(--tap);padding:0 20px;margin-top:13px;border-radius:22px;font-style:normal;font-weight:var(--w-bold)}
 
 /* ---- sheets: every page above the two tabs ---- */
 .overlay{position:fixed;inset:0;z-index:500;display:flex;background:#43302a99;overscroll-behavior:contain;touch-action:none;animation:fade .16s}
@@ -1339,7 +1339,7 @@ function ideaRow(i){
 function heroHTML(i){
   const b=dayBits(i.when),run=dayRun(i),r=relDay(i);
   return `${string(85)}<button class="card hero" onclick="openIdea('${i.id}')"><i>${b.month}${thisYear(i.when)?'':' '+b.y}</i><b${run.includes('–')?' class="run"':''}>${run}</b>
-    <small>${ideaEnd(i)>i.when?whenLine(i):`${b.weekday}${r?', '+r:''}`}</small><span class="big">${esc(i.title)}</span>${i.loc?`<small>${esc(labelOf(i.loc))}</small>`:''}<em>Open${icon('right',18)}</em></button>`;
+    <small>${ideaEnd(i)>i.when?whenLine(i):`${b.weekday}${r?', '+r:''}`}</small><span class="big">${esc(i.title)}</span>${i.loc?`<small>${esc(labelOf(i.loc))}</small>`:''}<em>Open</em></button>`;
 }
 function ideasHTML(){
   if(!S.ideas.length)return `<section class="card blank"><h2>No ideas yet</h2><button class="btn" onclick="importSeed()">Import our list of ${SEED.length}</button></section>`;
@@ -1613,7 +1613,7 @@ function monthsOf(y){
 function yearParts(y){
   const older=yearsOf().find(o=>o<y);
   return [...monthsOf(y)].map(([k,l])=>`<section class="card month" data-m="${k}"><header><h2>${dayBits(k+'-01').month}</h2><small>${count(l.length,'date')}</small></header><div class="grid">${l.map(d=>dateCell(d)).join('')}</div></section>`)
-    .concat(older?`<button class="txt" onclick="setYear('${older}')">See ${older}${icon('right',18)}</button>`:'<p class="end">That’s the beginning</p>');
+    .concat(older?`<button class="txt" onclick="setYear('${older}')">See ${older}</button>`:'<p class="end">That’s the beginning</p>');
 }
 // The month button names the month you're looking at. Near the end of the page the line it reads
 // at slides down, or the last few months, too short to reach the top, would never be named. The
