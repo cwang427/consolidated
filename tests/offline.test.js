@@ -1,7 +1,7 @@
 // What happens when the phone is offline, the signal is dead, the server refuses, or the other phone
 // changes something: the real Firestore SDK with the network cut. ONLY=<words> runs a subset.
-// Only three things are stand-ins: sign-in, the server's answer to a write (__net), and a listener
-// being refused (__deny). db writes made by a test reach the app through its own listeners, so they
+// Only three things are stand-ins: sign-in, the server's answer to a write or to a read that asks it
+// by name (__net, and __server for a record that differs there), and a listener being refused (__deny). db writes made by a test reach the app through its own listeners, so they
 // also play the other phone.
 const {chromium}=require('playwright');const fs=require('fs'),path=require('path');
 const APP=process.env.APP||path.join(__dirname,'../index.html'),D=path.join(__dirname,'node_modules');
@@ -23,11 +23,15 @@ const AUTH=`(()=>{
   if(window.__disk===false)F.Firestore.prototype.enablePersistence=()=>Promise.reject(new Error('refused'));
   const DP=F.DocumentReference.prototype,CP=F.CollectionReference.prototype,BP=F.WriteBatch.prototype;
   for(const k of ['set','update','delete']){const f=DP[k];DP[k]=function(...a){return answer(f.apply(this,a))}}
+  const g=DP.get;DP.get=function(o){
+    if(window.__net!=='ack'||!o||o.source!=='server')return g.apply(this,arguments);
+    const there=(window.__server||{})[this.path];
+    return wait(120).then(()=>there?{exists:true,data:()=>there}:g.call(this,{source:'cache'}))};
   CP.add=function(d){const r=this.doc();return r.set(d).then(()=>r)};
   const c=BP.commit;BP.commit=function(){return answer(c.apply(this))};
-  const denied=p=>{const f=p.onSnapshot;p.onSnapshot=function(ok,err){
+  const denied=p=>{const f=p.onSnapshot;p.onSnapshot=function(...a){const err=a.find((x,i)=>typeof x==='function'&&typeof a[i-1]==='function');
     if(window.__deny.includes(this.path)){setTimeout(()=>{const e=Object.assign(new Error('Missing or insufficient permissions.'),{code:'permission-denied'});if(err)err(e);else console.error('Uncaught Error in snapshot listener',e.code)},50);return()=>{}}
-    (window.__err=window.__err||{})[this.path]=err;return f.call(this,ok,err)}};
+    (window.__err=window.__err||{})[this.path]=err;return f.apply(this,a)}};
   denied(DP);denied(F.CollectionReference.prototype.hasOwnProperty('onSnapshot')?F.CollectionReference.prototype:F.Query.prototype);
 })();`;
 async function open(browser,{net='offline',deny=[],me='A',ready=true,deadSignal=false,disk=true}={}){
@@ -267,6 +271,20 @@ test('saving offline: a slow “New collection…” moves the photos it was ope
   await p.evaluate(()=>{closeAll();openMoveSheet(['p6'],ALBUM)});await until(p,()=>{const c=S.colls.find(c=>c.title==='Trip');return c&&photosOf(c.id).length},'the move');await p.waitForTimeout(1800);
   eq(await p.evaluate(()=>[photosOf(S.colls.find(c=>c.title==='Trip').id).map(x=>x.id),document.querySelectorAll('.overlay').length]),[['p5'],1],'moved, sheets');
 });
+for(const [what,page,form] of [['idea',"openIdea('idea1')","openIdeaForm('idea1')"],['memory',"openDate('mem1')","openDateForm('mem1')"],['collection',"openColl('col1')","openCollForm('col1')"]]){
+  test(`saving offline: a trim sheet opening over an edited ${what} leaves one page of it, and stays`,async open=>{
+    const p=await open({deadSignal:true});await p.evaluate(js=>eval(js),page);await p.evaluate(js=>eval(js),form);await click(p,'.overlay:last-of-type .save');await p.waitForTimeout(300);
+    await p.evaluate(()=>{openClipEditor(new Blob(['x']),'mem1')});await until(p,()=>!document.querySelector('.save[onclick^=save]'),'the form to close');await p.waitForTimeout(100);
+    eq(await p.evaluate(()=>[document.querySelectorAll('[id=phead]').length,overlayStack.includes(CLIP&&CLIP.sheet)]),[1,true],'pages, trim sheet');
+    if(what!=='memory')return;
+    await p.fill('#nb-date-A','New words');await p.evaluate(()=>document.activeElement.blur());await until(p,()=>S.dates.find(d=>d.id==='mem1').refl.A==='New words','the words to be kept');
+  });
+}
+test('saving offline: a new memory leaves a trim sheet that opened meanwhile alone',async open=>{
+  const p=await open({deadSignal:true});await p.evaluate(()=>openDateForm());await p.fill('#f-title','Boat day');await click(p,'.save');await p.waitForTimeout(300);
+  await p.evaluate(()=>{openClipEditor(new Blob(['x']),'mem1')});await until(p,()=>/Boat day/.test((document.querySelector('#phead')||{}).textContent),'its page');
+  eq(await p.evaluate(()=>overlayStack.includes(CLIP&&CLIP.sheet)),true,'trim sheet');
+});
 test('saving offline: restoring, and marking an idea done, both say so',async open=>{
   const p=await open();await p.evaluate(()=>{openIdea('idea1');markDid('idea1')});await until(p,()=>/^Marked done\. It’ll sync/.test(document.querySelector('#toast').textContent),'“Marked done”');
   await p.evaluate(()=>{db.doc('dates/mem1').set({trash:{by:'B',at:1}},{merge:true});restoreDate('mem1')});await until(p,()=>/^Restored\. It’ll sync/.test(document.querySelector('#toast').textContent),'“Restored”');
@@ -280,6 +298,20 @@ test('saving offline: “Delete forever” waits for a connection, and nothing g
   await until(p,()=>S.dates.find(d=>d.id==='mem1').trash,'trash');await p.evaluate(()=>{setTab('settings')});await btn(p,'Delete forever','#app');
   await until(p,()=>/online/.test(document.querySelector('#toast').textContent),'it to say why');
   eq(await p.evaluate(()=>[!!document.querySelector('.ask'),S.dates.length,photosOf('mem1').length]),[false,2,4],'question, memories, its photos');
+});
+const forever=async p=>{
+  await p.evaluate(()=>{db.doc('dates/mem1').set({trash:{by:'B',at:1}},{merge:true})});await until(p,()=>S.dates.find(d=>d.id==='mem1').trash,'trash');
+  await p.evaluate(()=>{setTab('settings')});await btn(p,'Delete forever','#app');await click(p,'[data-yes]');
+};
+test('saving on a dead signal: “Delete forever” deletes nothing, now or later, and says so',async open=>{
+  const p=await open({deadSignal:true});await forever(p);
+  await until(p,()=>/nothing was deleted/.test(document.querySelector('#toast').textContent),'it to say nothing was deleted',null,9000);
+  eq(await p.evaluate(()=>[S.dates.length,photosOf('mem1').length]),[2,4],'memories, its photos');
+});
+test('saving ack: “Delete forever” deletes nothing if the server says it was restored',async open=>{
+  const p=await open({net:'ack'});await p.evaluate(()=>{window.__server={'dates/mem1':{title:'Picnic',trash:null}}});await forever(p);
+  await until(p,()=>/already been restored/.test(document.querySelector('#toast').textContent),'it to say so');
+  eq(await p.evaluate(()=>[S.dates.length,photosOf('mem1').length]),[2,4],'memories, its photos');
 });
 
 // ── loading: a listener that never answers is not an empty journal ──
@@ -314,12 +346,21 @@ test('loading refused after an empty answer from the phone: still couldn’t loa
   const p=await open({ready:false});await p.waitForFunction(()=>S.ready,null,{timeout:15000});await p.evaluate(()=>window.__err.ideas(Object.assign(new Error('no'),{code:'permission-denied'})));
   await until(p,()=>/couldn’t load.*permission-denied/i.test(document.querySelector('#app').textContent),'“couldn’t load (permission-denied)”');
 });
-test('loading: one empty answer from the phone, with others still to come, is not “couldn’t load”',async open=>{
-  const p=await open({ready:false});eq(await p.evaluate(()=>{
-    told=false;unheard=0;S.lost=null;S.settings=null;S.ready=false;const seen=[],say={},ref=k=>({onSnapshot(ok){say[k]=ok}}),was=S.ideas;
-    listen(ref('homes'),d=>{S.settings={}});listen(ref('ideas'),q=>{S.ideas=was});listen(ref('dates'),q=>{});
-    const metadata={fromCache:true};
-    say.homes({exists:false,metadata});seen.push(lastScreen);say.ideas({empty:false,metadata});seen.push(lastScreen);say.dates({empty:true,metadata});seen.push(lastScreen);return seen}),['load','main','main'],'screens');
+// the order the listeners answer in, which only a stand-in can choose; seen: the screen after each answer
+for(const [n,say,want] of [
+  ['one empty answer from the phone, with others still to come, is not “couldn’t load”',[['settings',0,1],['ideas',1,1],['dates',1,1]],['load','load','main']],
+  ['settings first is not an empty journal',[['settings',1,0],['dates',1,0],['ideas',1,0]],['load','load','main']],
+  ['settings are all the phone has: couldn’t load, not “No ideas yet”',[['settings',1,1],['ideas',0,1],['dates',0,1]],['load','load','lost']],
+  ['a brand-new journal opens again on its second visit: the server only confirms what the phone had',[['settings',0,1],['ideas',0,1],['dates',0,1],['ideas',0,0,1]],['load','load','lost','main']],
+  ['a brand-new journal opens empty',[['settings',0,0],['ideas',0,0],['dates',0,0]],['load','load','main']],
+])test('loading: '+n,async open=>{
+  const p=await open({ready:false});
+  eq(await p.evaluate(say=>{
+    // the SDK reports a change of source alone (its last argument here) only to a listener that asked
+    told=false;coreLeft=0;S.lost=null;S.settings=null;S.ready=false;S.blank=false;subbed=false;
+    const on={},ref=k=>({doc:id=>ref(id),onSnapshot(...a){const ok=a.find(x=>typeof x==='function');on[k]=(q,sourceOnly)=>{if(!sourceOnly||a[0].includeMetadataChanges)ok(q)}}}),was=db.collection;db.collection=ref;subscribe();db.collection=was;
+    return say.map(([k,full,fromCache,sourceOnly])=>{on[k](k==='settings'?{exists:!!full,data:()=>({}),metadata:{fromCache:!!fromCache}}
+      :{empty:!full,docs:full?[{id:'x',data:()=>({title:'X',day:'2026-01-01',created:1})}]:[],metadata:{fromCache:!!fromCache}},sourceOnly);return lastScreen})},say),want,'screens');
 });
 test('loading a slow start is still “Loading”, not an error',async open=>{
   const p=await open({ready:false});eq(await p.evaluate(()=>{S.ready=false;S.settings=null;render();return document.querySelector('#app').textContent.includes('Loading')}),true,'loading');

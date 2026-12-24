@@ -819,14 +819,16 @@ function boot(){
 // answer, what it feeds would sit there empty, as if nothing had ever been saved (and offer to
 // import the starter list), so the app says it couldn't load. After that, what's on screen stands.
 // With no network and nothing stored on the phone, every listener answers "empty", which looks the
-// same and gets the same screen. One record, or any answer from the server, settles that (`told`).
-let told=false,unheard=0;
-function listen(ref,take){
-  let had=false;unheard++;
-  ref.onSnapshot(q=>{
-    if(!had){had=true;unheard--}
-    told=told||!q.metadata.fromCache||q.exists||q.empty===false;
-    take(q);S.ready=!!S.settings&&(told||!unheard);S.blank=!told;
+// same and gets the same screen. The journal itself (`core`: ideas and memories) settles that, with
+// one record or an answer from the server (`told`), and nothing opens until both have answered.
+let told=false,coreLeft=0;
+function listen(ref,take,core){
+  let had=false;if(core)coreLeft++;
+  // a journal with nothing in it yet: the server's "still empty" is reported only if asked for
+  ref.onSnapshot({includeMetadataChanges:!!core},q=>{
+    if(!had){had=true;if(core)coreLeft--}
+    told=told||!!core&&!(q.metadata.fromCache&&q.empty);
+    take(q);S.ready=!!S.settings&&!coreLeft;S.blank=!told;
     // one change can reach several listeners in turn (a deleted collection, then its photos):
     // the viewer waits for them all, or it would leave a photo that hasn't gone anywhere
     clearTimeout(vWait);vWait=setTimeout(vSync,50);
@@ -842,8 +844,8 @@ function subscribe(){
   if(subbed)return;subbed=true;
   listen(db.collection('meta').doc('settings'),d=>{S.settings=d.exists?d.data():{}});
   db.collection('meta').doc('places').onSnapshot(d=>{S.places=d.exists?d.data():{};render()},e=>console.error(e));
-  listen(db.collection('ideas'),q=>{S.ideas=q.docs.map(d=>({id:d.id,...d.data()}));S.ideas.sort((a,b)=>(b.created||0)-(a.created||0))});
-  listen(db.collection('dates'),q=>{S.dates=q.docs.map(d=>({id:d.id,...d.data()}));S.dates.sort((a,b)=>(b.day||'').localeCompare(a.day||'')||(b.created||0)-(a.created||0))});
+  listen(db.collection('ideas'),q=>{S.ideas=q.docs.map(d=>({id:d.id,...d.data()}));S.ideas.sort((a,b)=>(b.created||0)-(a.created||0))},true);
+  listen(db.collection('dates'),q=>{S.dates=q.docs.map(d=>({id:d.id,...d.data()}));S.dates.sort((a,b)=>(b.day||'').localeCompare(a.day||'')||(b.created||0)-(a.created||0))},true);
   listen(db.collection('collections'),q=>{S.colls=q.docs.map(d=>({id:d.id,...d.data()}));S.colls.sort((a,b)=>(b.created||0)-(a.created||0))});
   listen(db.collection('photos'),q=>{S.photos=q.docs.map(d=>({id:d.id,...d.data()}));S.photos.sort((a,b)=>(a.created||0)-(b.created||0));refreshPhotoGrid()});
 }
@@ -982,14 +984,14 @@ const topSheet=()=>[...overlayStack].reverse().find(e=>!e.classList.contains('as
 function closeTop(){closeOverlay(topSheet())}
 function closeAll(){[...overlayStack].reverse().forEach(closeOverlay)}
 const formHead=(title,save,no='Cancel')=>`<div class="sheet-head"><button class="txt" onclick="closeTop()">${no}</button><h2>${title}</h2><button class="txt save" onclick="${save}">Save</button></div>`;
-// Saves the form on top, then `after` shows what it made. One tap is one save. If you leave the
-// form before the answer comes, whatever you have opened since is left alone; if the save is
-// refused, the form stays, with your words in it.
+// Saves the form on top, then `after` shows what it made; it gets the page the form was opened
+// from, to replace. One tap is one save. If you leave the form before the answer comes, whatever
+// you have opened since is left alone; if the save is refused, the form stays, with your words in it.
 function saveForm(write,after,msg='Saved'){
-  const form=topSheet(),btn=form.querySelector('.save');
+  const form=topSheet(),page=overlayStack[overlayStack.indexOf(form)-1],btn=form.querySelector('.save');
   btn.disabled=true;
   sent(write).then(ok=>{
-    if(overlayStack.includes(form)){closeOverlay(form);after()}
+    if(overlayStack.includes(form)){closeOverlay(form);after(page)}
     said(msg,ok);
   },()=>{btn.disabled=false});
 }
@@ -1432,7 +1434,7 @@ function saveIdea(id){
   const data={title,category:$('f-cat').value,desc:$('f-desc').value.trim(),when,until,loc:F.locs[0]||null};
   savePlaces(F.locs);
   const p=id?db.collection('ideas').doc(id).set(data,{merge:true}):db.collection('ideas').add({...data,notes:{A:'',B:''},created:Date.now()});
-  saveForm(Promise.all([p,pruneDone(id,data.desc)]),()=>{if(id){closeTop();openIdea(id)}});
+  saveForm(Promise.all([p,pruneDone(id,data.desc)]),page=>{if(id){closeOverlay(page);openIdea(id)}});
 }
 // Ticks are keyed by the item's own text, so editing a line away leaves a stale key behind.
 // Drop it, or the tick would quietly resurrect if that exact text were ever typed again.
@@ -1695,12 +1697,12 @@ function saveDate(id){
   const day=$('f-day').value;if(!day)return toast('Pick the day');
   const data={title,day,locs:F.locs};
   savePlaces(F.locs);
-  if(id)return saveForm(db.collection('dates').doc(id).set(data,{merge:true}),()=>{closeTop();openDate(id)});
+  if(id)return saveForm(db.collection('dates').doc(id).set(data,{merge:true}),page=>{closeOverlay(page);openDate(id)});
   // `blind:true` from birth: the gate can't wait to be armed by the first save, or the
   // Share button only turns up after closing and reopening the memory. Nothing is
   // grandfathered here — a new memory has no reflections to protect.
   const row={...data,refl:{A:'',B:''},blind:true,created:Date.now()};
-  saveForm(db.collection('dates').add(row),()=>{closeAll();openDate(madeId(S.dates,row))},'Logged');
+  saveForm(db.collection('dates').add(row),()=>openDate(madeId(S.dates,row)),'Logged');
 }
 
 // ══════════ memory detail ══════════
@@ -1764,11 +1766,16 @@ async function hardDeleteDate(id){
   const find=()=>S.dates.find(x=>x.id===id&&x.trash);
   if(!find())return;
   if(find().trash.by===S.me)return toast(`${pname(otherOf(S.me))} has to confirm this one`);
-  // it can't be undone, and offline the phone can't know whether it has been restored since
   if(!navigator.onLine)return toast('You’re offline. Delete it once you’re back online',3500);
   if(!await ask('Delete forever?','Delete forever',{text:'This removes the memory and its photos for both of you.'}))return;
   if(!find())return toast('That one has already been restored');       // while the question was up
-  toast('Deleting…',6000);
+  toast('Deleting…',20000);
+  // It can't be undone, and without a connection it would wait on the phone and go out later, even
+  // if the memory had been restored by then. So the server has to say it is still in the trash.
+  let now;
+  try{now=await capped(db.collection('dates').doc(id).get({source:'server'}),LOAD_TRIES[0],'server')}
+  catch(e){console.error(e);return toast(`Couldn’t reach the server, so nothing was deleted (${errCode(e)})`,4000)}
+  if(!now.exists||!now.data().trash)return toast('That one has already been restored');
   sent(Promise.all([dropPhotos(photosOf(id)),db.collection('dates').doc(id).delete()])).then(ok=>said('Deleted forever',ok));
 }
 
@@ -1850,9 +1857,9 @@ function openCollForm(id){
 function saveColl(id){
   const title=$('f-title').value.trim();if(!title)return toast('Give it a title');
   const data={title,desc:$('f-desc').value.trim()};
-  if(id)saveForm(db.collection('collections').doc(id).set(data,{merge:true}),()=>{
+  if(id)saveForm(db.collection('collections').doc(id).set(data,{merge:true}),page=>{
     const c=collOf(id);if(c)Object.assign(c,data);
-    closeTop();openColl(id);
+    closeOverlay(page);openColl(id);
   });
   else{
     const row={...data,coverId:null,created:Date.now()};let ref;
