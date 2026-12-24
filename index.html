@@ -280,7 +280,7 @@ label,.lb{display:flex;justify-content:space-between;align-items:center;min-heig
 .searchrow{display:flex;gap:8px}
 .stop+.searchrow,.note+.searchrow,#locwrap:not(:empty)+.searchrow{margin-top:10px}
 .bin+.bin{margin-top:16px;padding-top:14px;border-top:1.5px solid var(--line)}
-#backupbox{margin-top:12px}
+#backupbox,#verline .txt{margin-top:12px}
 #clip-v{width:100%;background:#000;display:block;border-radius:10px}
 .ask .sheet{padding:22px var(--gutter) calc(18px + var(--safe-b))}
 .ask h2{margin-bottom:8px}
@@ -1110,7 +1110,7 @@ function homeMarkers(m,{skip,to=m}={}){
 function fit(m,pts){
   if(!pts.length)m.setView([33.749,-84.388],11);
   else if(pts.length===1)m.setView(pts[0],14);
-  else m.fitBounds(pts,{padding:[44,44]});
+  else m.fitBounds(pts,{padding:[66,44]});      // half a home's label fits inside the edge
 }
 // Draws a sheet's map once the sheet has a size. `draw` adds the pins and returns every point.
 function laterMap(elId,draw){
@@ -1294,13 +1294,13 @@ function paintHits(){
 }
 function ideaHits(q){
   const l=S.ideas.filter(i=>hits(ideaHay(i),q));
-  return l.length&&`<section class="card"><header><h2>${count(l.length,'idea')}</h2></header><div class="list">${l.map(ideaRow).join('')}</div></section>`;
+  return l.length&&`<section class="card"><header><h2>Ideas</h2><small>${l.length} found</small></header><div class="list">${l.map(ideaRow).join('')}</div></section>`;
 }
 // every year at once, so each result says which day; then any collection that matches
 function dateHits(q){
   const l=liveDates().filter(d=>hits(memHay(d),q)),c=S.colls.filter(c=>hits([c.title,c.desc,...photosOf(c.id).map(p=>p.caption)],q));
-  return (l.length?`<section class="card"><header><h2>${count(l.length,'date')}</h2></header><div class="grid">${l.slice(0,SHOWN).map(d=>dateCell(d,true)).join('')}</div>${l.length>SHOWN?`<p class="note" style="margin-top:14px">These are the newest ${SHOWN}. Another word narrows it down.</p>`:''}</section>`:'')
-    +(c.length?`<section class="card"><header><h2>${count(c.length,'collection')}</h2></header><div class="grid">${c.map(collCardHTML).join('')}</div></section>`:'');
+  return (l.length?`<section class="card"><header><h2>Dates</h2><small>${l.length} found</small></header><div class="grid">${l.slice(0,SHOWN).map(d=>dateCell(d,true)).join('')}</div>${l.length>SHOWN?`<p class="note" style="margin-top:14px">These are the newest ${SHOWN}. Another word narrows it down.</p>`:''}</section>`:'')
+    +(c.length?`<section class="card"><header><h2>Collections</h2><small>${c.length} found</small></header><div class="grid">${c.map(collCardHTML).join('')}</div></section>`:'');
 }
 const count=(n,one,many)=>`${n} ${n===1?one:many||one+'s'}`;
 // Someday: everything not dated ahead and not done. Chips narrow it, and only it.
