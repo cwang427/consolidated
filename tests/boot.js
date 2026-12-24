@@ -36,7 +36,7 @@ async function boot(opt={}){const vp=opt.vp||{width:390,height:844};const FX=opt
    window.W=[];let n=0;const F=Object.fromEntries(ph.map(p=>[p.fullId,p.data]));window.FULLS=F;
    const ser=v=>v&&v._delegate&&v._delegate._methodName?'<'+v._delegate._methodName+'>':Array.isArray(v)?v.map(ser):v&&typeof v==='object'?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,ser(x)])):v;
    const ref=(c,id)=>({c,id,set:async(d,o)=>{W.push(['set',c,id,ser(d),o||null])},update:async d=>{W.push(['update',c,id,ser(d)])},delete:async()=>{W.push(['delete',c,id])},
-     get:async()=>({exists:true,data:()=>c==='photoFulls'&&F[id]?{data:F[id]}:{}})});
+     get:async()=>({exists:true,data:()=>c==='photoFulls'&&F[id]?{data:F[id]}:c==='dates'&&S.dates.find(x=>x.id===id)||{}})});
    db={collection:c=>({doc:id=>ref(c,id||'auto'+(++n)),add:async d=>{const id='new'+(++n);W.push(['add',c,ser(d)]);return ref(c,id)}}),
      batch:()=>{const q=[];return{set:(r,d,o)=>q.push(['set',r.c,r.id,ser(d),o||null]),delete:r=>q.push(['delete',r.c,r.id]),commit:async()=>{W.push(...q)}}}};
    render();if(typeof initCalMonth==='function')initCalMonth();render();
