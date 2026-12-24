@@ -14,8 +14,8 @@ calendar on it, and the prints you've stuck up. Warm, relaxed, and sincere, neve
 4. **One strong color.** Cranberry marks the main action, where you are, and calendar bands. The
    photos supply all the rest.
 5. **Every word and mark earns its place.** It stays only if someone would lose something without
-   it. A name that needs explaining gets a better name, never a subtitle. Test G10 lists the few
-   lines that passed.
+   it. A name that needs explaining gets a better name, never a subtitle. `tests/words.json`
+   lists every word that passed, and why each line of explanation did.
 
 Also fixed: no hearts or couples-app imagery, no emoji in the app's own words (yours are left
 alone), no small labels above titles, no heading built as a count, no serifs or handwriting, and

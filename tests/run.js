@@ -2,7 +2,7 @@
 const {spawn}=require('child_process');const fs=require('fs');
 const ids=[...fs.readFileSync(__dirname+'/ui.test.js','utf8').matchAll(/^(?:test|stays)\('([A-Z]\d+)'/gm)].map(m=>m[1]);
 const slow=ids.filter(i=>/^S/.test(i)),rest=ids.filter(i=>!/^S/.test(i)),n=4,size=Math.ceil(rest.length/n);
-const jobs=[...Array.from({length:n},(_,i)=>['ui.test.js',rest.slice(i*size,(i+1)*size),1]),['ui.test.js',slow,2],['writes.test.js'],['bugs.test.js'],...['^saving offline','^saving (?!offline)','^(loading|keyboard|viewer)'].map(o=>['offline.test.js',[o],1])];
+const jobs=[...Array.from({length:n},(_,i)=>['ui.test.js',rest.slice(i*size,(i+1)*size),1]),['ui.test.js',slow,2],['writes.test.js'],['words.test.js'],['bugs.test.js'],...['^saving offline','^saving (?!offline)','^(loading|keyboard|viewer)'].map(o=>['offline.test.js',[o],1])];
 const one=([f,only,j])=>new Promise(done=>{
   const p=spawn(process.execPath,[f],{cwd:__dirname,env:{...process.env,...(only?{ONLY:only.join(),J:j}:{})}});let out='';
   p.stdout.on('data',d=>out+=d);p.stderr.on('data',d=>out+=d);

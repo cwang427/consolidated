@@ -1,0 +1,270 @@
+{
+ "names": [
+  "# date",
+  "# dates",
+  "# found",
+  "# photos",
+  "# selected",
+  "#s clip",
+  "(day), in # days",
+  "Account",
+  "Add",
+  "Add from Gallery",
+  "Add idea",
+  "Add photos",
+  "Add photos or a clip",
+  "Adventure",
+  "Album",
+  "All",
+  "All ideas",
+  "All years",
+  "Another",
+  "Arrange",
+  "Arts & culture",
+  "At home",
+  "Back",
+  "Backup",
+  "Cancel",
+  "Category",
+  "Change",
+  "Collections",
+  "Coming up",
+  "ConsoliDated",
+  "Dates",
+  "Day",
+  "Day trip",
+  "Delete",
+  "Delete collection",
+  "Delete forever",
+  "Delete idea",
+  "Description",
+  "Details",
+  "Done",
+  "Done twice",
+  "Edit",
+  "Email",
+  "Food & drink",
+  "Gallery",
+  "Go to",
+  "Homes",
+  "Ideas",
+  "Import our list of #",
+  "JUL",
+  "Journal",
+  "Last day",
+  "Log a date",
+  "Map",
+  "Move",
+  "Move to trash",
+  "Mr. Soccerboy",
+  "Ms. Chairgirl",
+  "Name",
+  "New collection",
+  "New idea",
+  "No dates",
+  "No dates yet",
+  "No ideas",
+  "No ideas yet",
+  "No photos yet",
+  "Open",
+  "Other",
+  "Outdoors",
+  "Password",
+  "Pick one for us",
+  "Place",
+  "Prepare backup",
+  "Restore",
+  "SCAD , Arts & culture",
+  "Save",
+  "Search",
+  "Search ideas",
+  "See this one",
+  "Select",
+  "Select all",
+  "Settings",
+  "Share with Ms. Chairgirl",
+  "Sign out",
+  "Someday",
+  "Stops along the way",
+  "Title",
+  "Trash # for you to decide",
+  "Undo last time",
+  "Unlock",
+  "Version",
+  "Visited",
+  "We did it again",
+  "We did this",
+  "What did you do?",
+  "Where",
+  "Who are you?",
+  "Your home",
+  "once",
+  "twice",
+  "was (month) #",
+  "… , Adventure",
+  "… , Arts & culture",
+  "… , At home",
+  "… , Food & drink",
+  "… , Other",
+  "… , Outdoors"
+ ],
+ "lines": {
+  "# of #": {
+   "on": [
+    "a photo"
+   ],
+   "lost": "how many photos there are, and where you are among them"
+  },
+  "#-#-#, up to date": {
+   "on": [
+    "settings"
+   ],
+   "lost": "whether this phone runs the newest version"
+  },
+  "(month) #, # stops": {
+   "on": [
+    "a date both shared",
+    "arranging"
+   ],
+   "lost": "when it was, and that the map below shows more than one place"
+  },
+  "Already written. Share yours to read it.": {
+   "on": [
+    "a date"
+   ],
+   "lost": "that there is something to read, and what opens it"
+  },
+  "Dated (month) #, trashed by Ms. Chairgirl": {
+   "on": [
+    "settings"
+   ],
+   "lost": "which date it is, and that the choice is yours"
+  },
+  "Dated (month) #, trashed by you. Deleted forever once Ms. Chairgirl confirms.": {
+   "on": [
+    "settings"
+   ],
+   "lost": "why you can't delete it yourself"
+  },
+  "Links, cravings, plans…": {
+   "on": [
+    "an idea",
+    "an idea with a place",
+    "an idea already done"
+   ],
+   "lost": "what the box is for: it has a name on it and no other label"
+  },
+  "Name or address": {
+   "on": [
+    "an idea form",
+    "a date form",
+    "your home"
+   ],
+   "lost": "that an address works too"
+  },
+  "Nothing matches “zzz”": {
+   "on": [
+    "a search with nothing found"
+   ],
+   "lost": "that the search ran and found nothing"
+  },
+  "Nothing shared yet": {
+   "on": [
+    "a date without photos"
+   ],
+   "lost": "that they haven't shared, rather than that something failed to load"
+  },
+  "Nothing written yet": {
+   "on": [
+    "an idea with a place",
+    "an idea already done"
+   ],
+   "lost": "that the box is empty, rather than that something failed to load"
+  },
+  "Or tap the map to drop a pin": {
+   "on": [
+    "an idea form",
+    "a date form",
+    "your home"
+   ],
+   "lost": "that the map can be tapped: a place without an address has no other way in"
+  },
+  "Photos that aren’t from a date go here": {
+   "on": [
+    "album, empty"
+   ],
+   "lost": "what an empty Gallery is for, since there is no photo to show it"
+  },
+  "Picnic at the botanical garden": {
+   "on": [
+    "an idea form"
+   ],
+   "lost": "nothing: a candidate to cut"
+  },
+  "Private until you’ve both shared": {
+   "on": [
+    "a date",
+    "a date without photos"
+   ],
+   "lost": "that it is safe to write honestly"
+  },
+  "Search the whole journal": {
+   "on": [
+    "dates",
+    "a search",
+    "album",
+    "selecting",
+    "map",
+    "dates, empty",
+    "album, empty"
+   ],
+   "lost": "that it covers every year, not the one on screen"
+  },
+  "Shared. Later edits show up straight away.": {
+   "on": [
+    "a date both shared",
+    "arranging"
+   ],
+   "lost": "that what you type from now on is seen at once"
+  },
+  "Start a line with - to make a checklist": {
+   "on": [
+    "an idea form"
+   ],
+   "lost": "that checklists exist: nothing else shows it"
+  },
+  "Sunset picnic + gelato walk": {
+   "on": [
+    "a date form"
+   ],
+   "lost": "nothing: a candidate to cut"
+  },
+  "That’s the beginning": {
+   "on": [
+    "dates"
+   ],
+   "lost": "that the list ends here, rather than stopping short"
+  },
+  "The star marks the cover": {
+   "on": [
+    "arranging"
+   ],
+   "lost": "what the star does"
+  },
+  "Ticked off (#)": {
+   "on": [
+    "an idea"
+   ],
+   "lost": "that ticked items are kept, and where"
+  },
+  "What do you remember?": {
+   "on": [
+    "a date",
+    "a date both shared",
+    "a date without photos",
+    "arranging"
+   ],
+   "lost": "what to write: the box has a name on it and no other label"
+  }
+ }
+}
