@@ -12,7 +12,7 @@
 <meta name="theme-color" content="#f8e2a6">
 <!-- Bump this on every deploy. Settings reads it, and compares it against the copy
      live on Pages, so you can tell whether your phone is showing the latest. -->
-<meta name="build" content="2026-12-24.5">
+<meta name="build" content="2026-12-24.6">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&display=swap" rel="stylesheet">
@@ -199,7 +199,7 @@ code{background:var(--fill);padding:1px 5px;border-radius:4px;font-size:var(--fs
 .cap{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:start}
 .cap .when{flex-direction:column;align-items:center;gap:4px;margin:0;color:var(--ink);font-size:var(--fs-m)}
 .cap .when b{font-size:var(--fs-day);line-height:.9;color:var(--red)}
-#idea-did>.btn{margin-bottom:18px}
+#idea-did{margin-bottom:18px}#idea-did>.note{padding:10px 6px 0}
 #psec{margin-bottom:20px}
 #psec .acts{margin-top:12px}
 .facts{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
@@ -272,7 +272,7 @@ label,.lb{display:flex;justify-content:space-between;align-items:center;min-heig
 .stop{display:flex;align-items:center;gap:6px;min-height:56px;padding:6px 0;border-bottom:1.5px solid var(--line)}
 .stop:last-child{border-bottom:0}
 .stop .n,.pin-n{width:28px;height:28px;border-radius:50%;background:var(--red);color:#fff;font-size:16px;font-weight:var(--w-bold);display:grid;place-items:center;flex:none}
-.stop .n{margin-right:6px}
+.stop .n,.stop .pin-idea{margin-right:6px;transform:none;flex:none}
 .stop .who{margin-right:6px}
 .stop .w{flex:1;overflow-wrap:anywhere;line-height:1.25}
 .stop .w b{display:block;font-weight:var(--w-normal)}
@@ -296,12 +296,14 @@ label,.lb{display:flex;justify-content:space-between;align-items:center;min-heig
 #bigmap{height:calc(100dvh - 184px - var(--bar) - var(--safe-b));min-height:260px;margin:0 calc(-1*var(--gutter)) calc(-14px);border-radius:0}
 .mapkeys{display:flex;align-items:center;gap:8px;padding:0 0 10px}
 .mapkeys .chips{margin:0;flex-wrap:nowrap;flex:none}
-.mapkeys select{width:auto;field-sizing:content;font-size:16px;font-weight:var(--w-bold);min-height:var(--tap);border:0;border-radius:22px;padding:0 30px 0 14px;background:var(--caret) right 12px center no-repeat var(--btn);text-overflow:ellipsis}
+.mapkeys select{width:auto;field-sizing:content;font-size:16px;font-weight:var(--w-bold);min-height:var(--tap);border:0;border-radius:22px;padding:0 36px 0 14px;min-width:0;background:var(--caret) right 12px center no-repeat var(--btn);text-overflow:ellipsis}
 .pin-home{width:max-content;display:flex;align-items:center;gap:5px;background:var(--ink);color:#fff;border-radius:15px;padding:4px 11px 4px 7px;font-size:var(--fs-s);line-height:1.4;white-space:nowrap;box-shadow:0 0 0 1.5px #fff;transform:translate(-50%,-50%)}
 /* with no room for the names, a home is a little house, outlined so two close ones stay two */
 .tight .leaflet-marker-icon:has(.pin-home){filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff)}
-.tight .pin-home b{display:none}
+.tight .pin-home b,.pin-home i{display:none}
+.one .pin-home i{display:block}.one .pin-home:not(:has(i)){display:none}
 .tight .pin-home{width:42px;height:44px;justify-content:center;padding:12px 0 0;border-radius:0;box-shadow:none;clip-path:polygon(50% 0,100% 40%,100% 100%,0 100%,0 40%)}
+.one .pin-home{width:68px}
 .pin-n{box-shadow:0 0 0 2px #fff;transform:translate(-50%,-50%)}
 .pin-idea{width:32px;height:32px;border-radius:50%;background:var(--paper);color:var(--red);display:grid;place-items:center;box-shadow:0 0 0 2px var(--red),0 2px 5px #0005;transform:translate(-50%,-50%)}
 .pin-mem{position:relative;width:56px;height:56px;border:4px solid #fff;border-radius:4px;background:#f6eedd;box-shadow:0 2px 6px #0006;transform:translate(-50%,calc(-100% - 7px))}
@@ -356,7 +358,7 @@ label,.lb{display:flex;justify-content:space-between;align-items:center;min-heig
 #toast.show{opacity:1}
 
 :root{--tick:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E");
-  --caret:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' fill='none' stroke='%2343302a' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m1.5 1.5 5.5 5.5 5.5-5.5'/%3E%3C/svg%3E")}
+  --caret:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' fill='none' stroke='%2343302a' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m1.5 1.5 5.5 5.5 5.5-5.5'/%3E%3C/svg%3E")}
 @media(max-width:374px){.seg button{padding:0 11px}.chips button{padding:0 12px 0 10px}.mapkeys select{padding-left:10px}}
 @media(prefers-reduced-motion:reduce){*,::before,::after{animation-duration:0s!important;transition-duration:0s!important}}
 </style>
@@ -440,7 +442,7 @@ function richText(t,id,done){
 function doneHTML(i){
   const done=i.done||{},had=items(i.desc).filter(x=>done[x]!=null).sort((a,b)=>done[b]-done[a]);
   if(!had.length)return'';
-  return `<details class="donebox"><summary>Done (${had.length})</summary><ul class="md-list chk" role="group">`
+  return `<details class="donebox"><summary>Ticked off (${had.length})</summary><ul class="md-list chk" role="group">`
     +had.map(x=>`<li class="done" role="checkbox" aria-checked="true" tabindex="0" data-k="${esc(x)}" onclick="tickItem('${i.id}',this,event)"><span>${linkify(x)}</span><span class="donewhen">${fmtStamp(done[x])}</span></li>`).join('')
     +`</ul></details>`;
 }
@@ -500,7 +502,7 @@ const lastDid=i=>{const d=didOf(i);return d.length?d[d.length-1]:0};
 const timesTxt=n=>n===1?'once':n===2?'twice':`${n} times`;
 function didHTML(i){
   const d=didOf(i);
-  if(!d.length)return `<button class="btn" onclick="markDid('${i.id}')">We did this</button>`;
+  if(!d.length)return `<button class="btn" onclick="markDid('${i.id}')">We did this</button><p class="note">This idea moves to Done. You can do it again.</p>`;
   return `<section class="card"><header><h2>Done ${timesTxt(d.length)}</h2></header><button class="btn" onclick="markDid('${i.id}')">We did it again</button>
     <button class="txt" onclick="undoDid('${i.id}')">Undo last time</button></section>`;
 }
@@ -569,7 +571,7 @@ function patch(el,parts){
   });
   while(at){const next=at.nextSibling;at.remove();at=next}
 }
-function stale(el){for(;el;el=el.parentElement)el._h=null}
+function stale(el){for(;el;el=el.parentElement)if('_h'in el)return el._h=null}   // no further: the shell never changes
 // What you're reading stays where it is when something arrives above it. Chrome does this by
 // itself and Safari doesn't, so the app does it for both (the CSS turns Chrome's off). The page is
 // held by whichever date, idea or photo is on screen, found again by id after the redraw.
@@ -693,6 +695,15 @@ const liveDates=()=>S.dates.filter(d=>!d.trash);
 // Dates come one year at a time, so the page stays the same length however long you keep at it
 const yearsOf=()=>[...new Set(liveDates().map(d=>(d.day||'').slice(0,4)).filter(Boolean))].sort().reverse();
 const yearNow=()=>{const y=yearsOf();return y.includes(S.year)?S.year:y[0]||''};
+// A year you're reading stays, even when the other phone logs the first date of the next one: that
+// waits for your next visit. If they empty the year you're in, you get the one beside it.
+let yearOn='';                               // the year Dates last drew on this visit
+function settleYear(){
+  const y=yearsOf();
+  if(S.year&&!y.includes(S.year))S.year=y.find(v=>v<S.year)||y.at(-1)||'';
+  if(!S.year&&(scrollLocks?lockedY:window.scrollY)&&y.includes(yearOn))S.year=yearOn;
+  if(!y.includes(S.mapYear))S.mapYear='';
+}
 const otherOf=k=>k==='A'?'B':'A';
 // A spot is identified by its rounded coordinates (~1m). Underscores, not dots, because
 // dots would read as nested field paths in Firestore. `meta/places` maps that key to the
@@ -842,12 +853,13 @@ function render(){
   else{
     put(bar,barHTML());
     const draw=()=>S.tab==='settings'?put(app,settingsView()):paintMain();
-    const place=[S.tab,S.view,yearNow(),S.ideaFilter,!!S.q].join();
-    if(place===lastPlace)holdPage(draw);else draw();
-    lastPlace=place;
+    settleYear();
+    if(placeNow()===lastPlace)holdPage(draw);else draw();
+    lastPlace=placeNow();
   }
   here();
 }
+const placeNow=()=>[S.tab,S.view,yearNow(),S.ideaFilter,!!S.q].join();
 const adds=()=>S.tab==='ideas'?'Add idea':S.view==='album'?'Add photos':'Log a date';
 function barHTML(){
   const tab=(t,ic,l)=>`<button${S.tab===t?' aria-current="page"':''} onclick="setTab('${t}')">${icon(ic,22)}${l}</button>`;
@@ -856,7 +868,7 @@ function barHTML(){
 function addTap(){S.tab==='ideas'?openIdeaForm():S.view==='album'?pickPhotos(ALBUM):openDateForm()}
 // Search is always at the top. What you were looking at waits, hidden, under the results.
 function topHTML(){
-  const l=S.tab==='ideas'?'Search ideas':'Search dates, places, notes';
+  const l=S.tab==='ideas'?'Search ideas':'Search the whole journal';
   return `<h1 class="sr">${cap(S.tab)}</h1><header class="top"><div class="find">${icon('search',20)}<input type="search" id="q" aria-label="${l}" placeholder="${l}" enterkeyhint="search" onkeydown="if(event.key==='Enter')this.blur()" oninput="search(this.value)">${ib('x','Clear search','clearSearch()','id="q-x" hidden')}</div><div id="gear"></div></header>`;
 }
 const VIEWS=[['dates','Dates'],['album','Album'],['map','Map']];
@@ -884,7 +896,7 @@ function gearHTML(){
 // or the tap would silently do nothing.
 function blurActive(){const a=document.activeElement;if(a&&a.blur)a.blur()}
 const WALL=90;                          // loose photos drawn at a time
-function leave(){blurActive();SEL=null;S.q='';S.wall=WALL}
+function leave(){blurActive();SEL=null;S.q='';S.wall=WALL;went=null;yearOn=''}
 function setTab(t){leave();if(t==='settings'&&S.tab!=='settings')S.from=S.tab;if(t==='ideas')S.year=S.mapYear='';S.tab=t;render();window.scrollTo(0,0);if(t==='settings')checkBuild()}
 function setView(v){leave();S.tab='journal';S.view=v;render();window.scrollTo(0,0)}
 function setYear(y){blurActive();S.year=y;went=null;render();window.scrollTo(0,0)}
@@ -1098,11 +1110,12 @@ function mkMap(elId){
 // their house marks (the name is still a tap away).
 function homeMarkers(m,{skip,to=m}={}){
   const homes=((S.settings&&S.settings.homes)||[]).map((h,ix)=>h&&h.lat!=null&&ix!==skip&&{k:'AB'[ix],at:[h.lat,h.lng],name:labelOf({...h,name:h.label||''})}).filter(Boolean);
-  homes.forEach(h=>L.marker(h.at,{icon:L.divIcon({className:'',html:`<div class="pin-home">${icon(h.k,19)}<b>${esc(h.name)}</b></div>`,iconSize:[0,0]}),zIndexOffset:m===bigMap?1000:-500}).addTo(to).bindPopup(`<span class="h">${esc(h.name)}</span>`));
+  homes.forEach((h,i)=>L.marker(h.at,{icon:L.divIcon({className:'',html:`<div class="pin-home">${icon(h.k,19)}${i===0&&homes[1]?`<i>${icon(homes[1].k,19)}</i>`:''}<b>${esc(h.name)}</b></div>`,iconSize:[0,0]}),zIndexOffset:m===bigMap?1000:-500}).addTo(to).bindPopup(()=>(m.getContainer().classList.contains('one')?homes:[h]).map(x=>`<span class="h">${esc(x.name)}</span>`).join('')));
   if(m._tidy)m.off('zoomend viewreset',m._tidy);
   if(homes.length>1){
     const w=homes.map(h=>22+h.name.length*4.2);           // about half a label's width, in px
-    m._tidy=()=>{const [a,b]=homes.map(h=>m.latLngToLayerPoint(h.at));m.getContainer().classList.toggle('tight',Math.abs(a.x-b.x)<w[0]+w[1]&&Math.abs(a.y-b.y)<28)};
+    // names that would collide shrink to houses, and houses that would collide become one, for both of you
+    m._tidy=()=>{const [a,b]=homes.map(h=>m.latLngToLayerPoint(h.at)),x=Math.abs(a.x-b.x),y=Math.abs(a.y-b.y),c=m.getContainer().classList;c.toggle('tight',x<w[0]+w[1]&&y<28);c.toggle('one',x<36&&y<28)};
     m.on('zoomend viewreset',m._tidy);if(m._loaded)m._tidy();
   }
   return homes.map(h=>h.at);
@@ -1191,7 +1204,7 @@ function noteBoxes(kind,id,notes,sealed,blind){
     const mine=k===S.me,v=(notes&&notes[k])||'',other=otherOf(k);
     const say=(body,c='')=>`<section class="card say ${c}"><h3>${who(k)}${esc(pname(k))}</h3>${body}</section>`;
     if(mine)return say(`<textarea id="nb-${kind}-${k}" aria-label="${kind==='idea'?'Your notes':'Your reflection'}" placeholder="${kind==='idea'?'Links, cravings, plans…':'What do you remember?'}" oninput="autoGrow(this,true)" onfocus="caretAfterKeyboard(this)" onblur="saveNote('${kind}','${id}','${k}')">${esc(v)}</textarea>
-      ${!gate?'':shared(sealed,k)
+      ${kind==='idea'?`<p class="note">${esc(pname(other))} can read this too</p>`:!gate?'':shared(sealed,k)
         ?`<p class="note">Shared. Later edits show up straight away.</p>`
         :`<button class="btn" onclick="shareRefl('${id}','${k}')">Share with ${esc(pname(other))}</button>
           <p class="note">${icon('lock',16)} Only you can see this. Once you’ve both shared, you’ll each see the other’s.</p>`}`);
@@ -1283,7 +1296,7 @@ const readable=(d,k)=>k===S.me||!d.blind||(shared(d.sealed,k)&&shared(d.sealed,S
 const memHay=d=>[d.title,(d.locs||[]).map(l=>`${labelOf(l)} ${l.addr||''}`).join(' '),
                  ...['A','B'].map(k=>d.refl&&readable(d,k)&&d.refl[k])];
 const SHOWN=60;                         // results drawn at a time: more than that and typing lags
-function search(v){S.q=v;paintHits()}
+function search(v){S.q=v;paintHits();lastPlace=placeNow()}
 function clearSearch(){const f=$('q');f.value='';search('');f.focus()}   // as the system clear does: ready to retype
 // Typing draws only the results, never the field, so the keyboard stays up.
 function paintHits(){
@@ -1316,8 +1329,8 @@ const dateLeaf=i=>`<span class="leaf date"><i>${dayBits(i.when).mon}</i><b>${day
 function ideaRow(i){
   const n=didOf(i).length,js=`openIdea('${i.id}')`,t=esc(i.title);
   if(n||!ahead(i))return row(catLeaf(i),`${t}<span class="sr">, ${esc(i.category||'Other')}</span>`,js,{end:n?timesTxt(n):whenShort(i)});
-  const e=ideaEnd(i),r=relDay(i),whole=!thisYear(e)||e>i.when&&!dayRun(i).includes('–');
-  return row(dateLeaf(i),t,js,{sub:[cap(r),whole&&dayRange(i),!r&&!whole&&i.loc&&esc(labelOf(i.loc))].filter(Boolean).join(', ')});
+  const e=ideaEnd(i),b=dayBits(e),sub=[cap(relDay(i)),e>i.when&&!dayRun(i).includes('–')&&`to ${b.mon} ${b.d}`,!thisYear(e)&&b.y].filter(Boolean);
+  return row(dateLeaf(i),t,js,{sub:sub.length?sub.join(', '):i.loc?esc(labelOf(i.loc)):''});
 }
 function heroHTML(i){
   const b=dayBits(i.when),run=dayRun(i),r=relDay(i);
@@ -1333,7 +1346,7 @@ function ideasHTML(){
   const some=someday(),c=catNow(),cats=CATS.filter(k=>some.some(i=>i.category===k));
   return (soon.length?`<h2>Coming up</h2>${heroHTML(soon[0])}`:'')
     +(soon.length>1?`<div class="card list">${soon.slice(1).map(ideaRow).join('')}</div>`:'')
-    +(some.length?`<section class="card"><header><h2>Someday</h2>${pickable().length>1?`<button class="txt" onclick="pickIdea()">Pick one for us</button>`:''}</header>
+    +(some.length?`<section class="card"><header><h2>Someday</h2>${pickable().length>1?`<button class="txt" onclick="pickIdea()">${c==='all'?'Pick one for us':'Pick one of these'}</button>`:''}</header>
       ${cats.length>1?`<div class="chips" role="group" aria-label="Show">${['all'].concat(cats).map(k=>chip(c===k,k==='all'?'All':esc(k),'setIdeaFilter(this)',{ic:k==='all'?'':k,at:`aria-pressed="${c===k}" data-f="${esc(k)}"`})).join('')}</div>`:''}
       <div class="list">${inCat().map(ideaRow).join('')}</div></section>`:'')
     +(done.length?`<section class="card"><header><h2>Done</h2></header><div class="list">${done.map(ideaRow).join('')}</div></section>`:'');
@@ -1352,7 +1365,7 @@ function pickNext(){const l=pickable().filter(i=>i.id!==pickId);if(l.length)pick
 function pickHTML(){
   const i=S.ideas.find(x=>x.id===pickId);if(!i)return'';
   return `<div class="pickone">${ib('x','Close','closeTop()')}<div>${string(85)}<section class="card">${catLeaf(i)}<h1${fitT(i.title)}>${esc(i.title)}</h1><p>${esc(i.category||'')}</p></section></div>
-    <div class="pair"><button class="btn ghost" onclick="pickNext();$('pick').innerHTML=pickHTML()">Another</button><button class="btn" onclick="closeTop();openIdea('${i.id}')">This one</button></div></div>`;
+    <div class="pair"><button class="btn ghost" onclick="pickNext();$('pick').innerHTML=pickHTML()">Another</button><button class="btn" onclick="closeTop();openIdea('${i.id}')">See this one</button></div></div>`;
 }
 
 function openIdea(id){
@@ -1578,7 +1591,7 @@ function paintJournal(){
   const live=liveDates(),y=yearNow(),onMap=S.view==='map';
   put($('views'),`<div class="seg" role="group" aria-label="Show">${VIEWS.map(([k,l])=>`<button aria-pressed="${S.view===k}" onclick="setView('${k}')">${l}</button>`).join('')}</div>`
     +(live.length&&S.view!=='album'?`<button class="txt" id="jump" onclick="openJump()"><span id="here"></span>${icon('down',18)}</button>`:''));
-  if(S.view==='dates')patch($('pages'),live.length?yearParts(y):[`<section class="card blank"><h2>No dates yet</h2><p>Tap Log a date to add your first. Past ones count too.</p></section>`]);
+  if(S.view==='dates'){yearOn=y;patch($('pages'),live.length?yearParts(y):[`<section class="card blank"><h2>No dates yet</h2><p>Tap Log a date to add your first. Past ones count too.</p></section>`])}
   else if(onMap){put($('mapkeys'),mapKeysHTML());setTimeout(drawBigMap,30)}
   else paintAlbum();
 }
@@ -1595,7 +1608,7 @@ function monthsOf(y){
 function yearParts(y){
   const older=yearsOf().find(o=>o<y);
   return [...monthsOf(y)].map(([k,l])=>`<section class="card month" data-m="${k}"><header><h2>${dayBits(k+'-01').month}</h2><small>${count(l.length,'date')}</small></header><div class="grid">${l.map(d=>dateCell(d)).join('')}</div></section>`)
-    .concat(older?`<button class="txt" onclick="setYear('${older}')">Go on to ${older}${icon('right',18)}</button>`:'<p class="end">That’s the beginning</p>');
+    .concat(older?`<button class="txt" onclick="setYear('${older}')">See ${older}${icon('right',18)}</button>`:'<p class="end">That’s the beginning</p>');
 }
 // The month button names the month you're looking at. Near the end of the page the line it reads
 // at slides down, or the last few months, too short to reach the top, would never be named. The
@@ -1648,10 +1661,10 @@ function openDateForm(id){
   F={locs:d?(d.locs||[]).map(canonLoc):[],max:8};
   openOverlay(`${formHead(d?'Edit date':'Log a date',`saveDate('${id||''}')`)}
    <div class="sheet-body pad form">
-     <label for="f-title">What was the date?<span class="count" id="f-count"></span></label><input id="f-title" maxlength="${TITLE_MAX}" oninput="titleCount()" value="${esc(d?d.title:'')}" placeholder="Sunset picnic + gelato walk">
+     <label for="f-title">What did you do?<span class="count" id="f-count"></span></label><input id="f-title" maxlength="${TITLE_MAX}" oninput="titleCount()" value="${esc(d?d.title:'')}" placeholder="Sunset picnic + gelato walk">
      <label for="f-day">Day</label><input type="date" id="f-day" value="${d?d.day:todayStr()}">
-     ${d?'':'<p class="note">Photos and thoughts come next</p>'}
      <label for="loc-q">Stops along the way</label>${locPickerHTML()}
+     ${d?'':'<p class="note">Photos and thoughts come next</p>'}
    </div>`,d?'Edit date':'Log a date');
   drawLocPicker();titleCount();
 }
@@ -1709,7 +1722,7 @@ function openDate(id){
     return pts.concat(line);
   });
 }
-const whereHTML=(locs,map,more='')=>`<section class="card"><header><h2>Where</h2></header><div id="${map}" class="map"></div><div>${locs.map((l,ix)=>`<div class="stop">${locs.length>1?`<span class="n">${ix+1}</span>`:''}${stopName(labelOf(l),l.addr)}</div>`).join('')}</div>${more}</section>`;
+const whereHTML=(locs,map,more='')=>`<section class="card"><header><h2>Where</h2></header><div id="${map}" class="map"></div><div>${locs.map((l,ix)=>`<div class="stop">${map==='ideamap'?`<span class="pin-idea">${icon('bulb',19)}</span>`:`<span class="n">${locs.length>1?ix+1:''}</span>`}${stopName(labelOf(l),l.addr)}</div>`).join('')}</div>${more}</section>`;
 const stopName=(name,addr)=>`<span class="w"><b>${esc(name)}</b>${addr&&addr!==name?`<span>${esc(addr)}</span>`:''}</span>`;
 // deleting is two-person: one of you moves it to the trash, the other confirms (or
 // either restores). Guards accidental taps by asking first.
@@ -1791,7 +1804,7 @@ function paintAlbum(){
   put($('colls'),`<header><h2>Collections</h2><button class="txt" onclick="openCollForm()">New collection</button></header>`
     +(n?`<div class="grid">${S.colls.slice(0,few?COLLS:n).map(collCardHTML).join('')}</div>${n>COLLS?`<button class="txt" onclick="S.allColls=${few};render()">${few?`All ${n} collections`:'Show fewer'}</button>`:''}`
       :'<p>Group photos under one title, like a set of drawings</p>'));
-  put($('wallbar'),selecting(ALBUM)?selBarHTML(ALBUM):`<header><h2>Loose photos</h2>${all.length?`<button class="txt" onclick="selStart(ALBUM)">Select</button>`:''}</header>`);
+  put($('wallbar'),selecting(ALBUM)?selBarHTML(ALBUM):`<header><div><h2>Loose photos</h2><p class="note">Not from a date or a collection</p></div>${all.length?`<button class="txt" onclick="selStart(ALBUM)">Select</button>`:''}</header>`);
   patch($('wall'),all.length?photoRows(ALBUM,all.slice(0,S.wall).map((p,ix)=>({p,ix})),2.4):['<p>Photos that aren’t from a date go here. Tap Add photos to add some.</p>']);
   watchMore();
 }
@@ -1877,10 +1890,10 @@ function selStart(owner){arrangeMode=false;SEL={owner,ids:new Set()};selRepaint(
 function toGrid(){const s=$('psec');if(s)s.scrollIntoView({block:'start'})}
 function selEnd(){SEL=null;selRepaint()}
 function selBarHTML(owner){
-  const n=SEL.ids.size,all=n&&n===photosOf(owner).length;
+  const n=selLive().length,all=n&&n===photosOf(owner).length;
   // a date's photo belongs to its day, so it can't be moved
   const b=(l,js,on=true)=>`<button class="txt" onclick="${js}" ${on?'':'disabled'}>${l}</button>`;
-  return `<div id="selbar" class="selbar"><b>${n} selected</b>${b('Cancel','selEnd()')}<span class="acts">${b(all?'None':'All','selAll()')}${canMove(owner)?b('Move','selMove()',n):''}${b('Delete','selDelete()',n)}</span></div>`;
+  return `<div id="selbar" class="selbar"><b>${n} selected</b>${b('Cancel','selEnd()')}<span class="acts">${b(all?'Select none':'Select all','selAll()')}${canMove(owner)?b('Move','selMove()',n):''}${b('Delete','selDelete()',n)}</span></div>`;
 }
 function paintSelBar(){const b=$('selbar');if(b&&SEL)b.outerHTML=selBarHTML(SEL.owner)}
 function selToggle(el){
@@ -1890,7 +1903,7 @@ function selToggle(el){
 }
 function selAll(){
   if(!SEL)return;const ph=photosOf(SEL.owner);
-  SEL.ids=SEL.ids.size===ph.length?new Set():new Set(ph.map(p=>p.id));selRepaint();
+  SEL.ids=selLive().length===ph.length?new Set():new Set(ph.map(p=>p.id));selRepaint();
 }
 // A photo and its full-size copy go together. A batch holds 500 writes; each photo is two.
 function dropPhotos(ph){
@@ -2426,10 +2439,12 @@ function mapKeysHTML(){
   // only offer categories that actually have a pin on the map
   const cats=CATS.filter(c=>mappedIdeas().some(i=>i.category===c));
   if(bigShow.cat!=='all'&&!cats.includes(bigShow.cat))bigShow.cat='all';
-  const box=(k,l)=>chip(bigShow[k],l,`bigSet({${k}:!bigShow.${k}})`,{at:`role="checkbox" aria-checked="${bigShow[k]}"`});
-  return `<div class="chips">${box('mems','Dates')}${box('ideas','Ideas')}</div>`
-    +(bigShow.ideas&&cats.length>1?`<select aria-label="Which ideas" onchange="bigSet({cat:this.value})">${['all'].concat(cats).map(c=>`<option value="${esc(c)}"${bigShow.cat===c?' selected':''}>${c==='all'?'Any category':esc(c)}</option>`).join('')}</select>`:'');
+  // one control for ideas: which kind, or none
+  const now=bigShow.ideas?bigShow.cat:'none',o=(v,l)=>`<option value="${esc(v)}"${v===now?' selected':''}>${esc(l)}</option>`;
+  return `<div class="chips">${chip(bigShow.mems,'Visited','bigSet({mems:!bigShow.mems})',{at:`role="checkbox" aria-checked="${bigShow.mems}"`})}</div>`
+    +(cats.length?`<select aria-label="Ideas on the map" onchange="bigIdeas(this.value)">${o('all','All ideas')}${cats.length>1?cats.map(c=>o(c,c)).join(''):''}${o('none','No ideas')}</select>`:'');
 }
+const bigIdeas=v=>bigSet(v==='none'?{ideas:false}:{ideas:true,cat:v});
 function bigSet(o){blurActive();Object.assign(bigShow,o);render()}
 // one entry per distinct place, however many times you've been, latest visit first
 function bigPlaces(){
@@ -2501,10 +2516,10 @@ function settingsView(){
   const st=S.settings,homes=st.homes||[],trash=S.dates.filter(d=>d.trash);
   const card=(t,b,h=t)=>`<section class="card set"><header><h2>${h}</h2></header>${b}</section>`;
   return `<header class="top"><button class="txt" style="padding-left:11px" onclick="closeSettings()">${icon('left',20)}Back</button></header><h1 style="padding:2px 4px 14px">Settings</h1>`
-   +card('Homes',`<p class="note">Both show on every map</p>${bothKeys().map(k=>{const ix=k==='A'?0:1,h=homes[ix],mine=k===S.me,set=h&&h.lat!=null;return `<div class="stop">${who(k)}<span class="w"><b>${esc(pname(k))}</b><span>${set?esc(h.addr||h.label):'Not set yet'}</span></span>${mine?`<button class="txt" onclick="pickHome(${ix})">${set?'Change':'Set'}</button>`:''}</div>`}).join('')}`)
+   +card('Homes',`<p class="note">Both show on every map. You each set your own.</p>${bothKeys().map(k=>{const ix=k==='A'?0:1,h=homes[ix],mine=k===S.me,set=h&&h.lat!=null;return `<div class="stop">${who(k)}<span class="w"><b>${esc(pname(k))}</b><span>${set?esc(h.addr||h.label):'Not set yet'}</span></span>${mine?`<button class="txt" onclick="pickHome(${ix})">${set?'Change':'Set'}</button>`:''}</div>`}).join('')}`)
    +(trash.length?card('Trash',trash.map(d=>{const mine=d.trash.by===S.me;return `<div class="bin"><b>${esc(d.title)}</b><p class="note">Dated ${dayShort(d.day)}, trashed by ${mine?`you. Deleted forever once ${esc(pname(otherOf(S.me)))} confirms.`:esc(pname(d.trash.by))}</p>
      <div class="acts" style="margin-top:10px"><button class="txt" onclick="restoreDate('${d.id}')">Restore</button>${mine?'':`<button class="txt" onclick="hardDeleteDate('${d.id}')">Delete forever</button>`}</div></div>`}).join(''),`Trash${toDecide()?` <i>${toDecide()}<span class="sr"> for you to decide</span></i>`:''}`):'')
-   +card('Backup',`<p>Everything, photos included, in one file</p><div id="backupbox">${backupHTML()}</div>`)
+   +card('Backup',`<p>Every photo, clip, and word, in one file</p><div id="backupbox">${backupHTML()}</div>`)
    +card('Account',`<p>Signed in as ${esc(S.user.email||'')}</p><button class="txt" onclick="signOut()">Sign out</button>`)
    +card('Version',`<div id="verline">${verHTML()}</div>`);
 }

@@ -1,23 +1,22 @@
 # ConsoliDated: how it looks, and why
 
-A private journal for two people on two iPhones. Their photos are the design; the app stays
-out of the way.
+A private journal for two people on two iPhones. It should feel like home: a kitchen wall with a
+calendar on it, and the prints you've stuck up. Warm, relaxed, and sincere, never businesslike.
 
 ## The four rules
 
-1. **Color comes only from the photos.** The app itself is black on white. A memory takes one
-   color from its cover photo, and in Days the header and bottom bar take the color of the
-   memory on screen.
-2. **A frame means something is waiting** for you to do or write: the next dated idea, your
-   reflection, a field, a page with no photos yet, today on the calendar.
-3. **Bold is where you are; an underline is something to tap.** The main action on a screen is
-   a solid block. Buttons that float over a photo are round.
-4. **Photos, then the name, then the facts.** Words under a picture read as its caption, so all
-   of a day's photos come before its name. No small labels above titles, and no headings built
-   as a count.
+1. **Three shapes say what a thing does.** A filled pill with an edge under it is a button. A row
+   with an arrow opens something. Anything else is only text or a picture, and does nothing.
+2. **The page never gets longer with the years.** Dates show one year at a time, in months, and one
+   button reaches any other month. Nothing scrolls sideways.
+3. **You find a day by when it was, what it looked like, and what you did.** So every date shows its
+   day, its photo, and its title together, everywhere it appears.
+4. **One strong color.** Cranberry marks the main action, where you are, and calendar bands. The
+   photos supply all the rest.
 
 Also fixed: no hearts or couples-app imagery, no emoji in the app's own words (yours are left
-alone), and the calendar mark says **JUL 19**.
+alone), no small labels above titles, no heading built as a count, no serifs or handwriting, and
+the calendar mark says **JUL 19**.
 
 ## Values
 
@@ -25,81 +24,89 @@ All of these are variables in `:root` at the top of `index.html`. Change them th
 
 | Color | Value | Used for |
 |---|---|---|
-| `--paper`, `--ink` | `#fff`, `#111` | the app itself |
-| `--g`, `--k` | paper and ink, unless a photo sets them | ground and text of whatever is being drawn |
-| `--quiet` | `.74` opacity | secondary text, on any ground |
-| `--rule` | `#0000002e` | hairline between rows on white |
+| `--wall` | `#f8e2a6` | the page behind everything |
+| `--paper` | `#fffaf0` | cards, forms, the bottom bar, and buttons on the wall |
+| `--ink`, `--soft` | `#43302a`, `#735a4c` | text, and secondary text |
+| `--red`, `--red-edge` | `#a3333d`, `#742029` | the main action and its edge, where you are, calendar bands |
+| `--fill`, `--edge` | `#fbe9bd`, `#dcb865` | a button on paper, and the edge under every button |
+| `--line` | `#ecdfc6` | the line between rows |
+| `--kraft` | `#c08f63` | the corners holding a page's first photo |
+
+`--btn` is a button's face: paper on the wall, `--fill` on paper. A container sets it, so the same
+button is right in both places.
 
 | Type | Size | Role |
 |---|---|---|
-| `--fs-pick` | 58px | the answer in "Pick one for us"; the only size that steps down for long names |
-| `--fs-page` | 40px | the name a page is about, the next idea, empty states |
-| `--fs-name` | 26px | a name in a list: ideas, memories, months, settings |
-| `--fs-say` | 22px | reflections, form headers |
-| `--fs-l` | 17px | tabs, notes, idea details, buttons |
-| `--fs-m` | 15px | facts, labels, links |
-| `--fs-s` | 13px | the smallest anything goes |
+| `--fs-hero` | 78px | the day of the next date |
+| `--fs-day` | 41px | the day on a date's page |
+| `--fs-xl` | 29px | a page's own name |
+| `--fs-l` | 21.5px | headings, day numbers under photos |
+| `--fs-m` | 17.5px | everything you read |
+| `--fs-s` | 14.5px | names under small prints, facts, counts |
 
-One family, `--font`: **Radio Canada Big** (Google Fonts), in 400, 500, and 700.
+One family, `--font`: **Fredoka** (Google Fonts), in 400 and 600. It is round and even, with no
+thin strokes or curled ends. Buttons are 16 to 17.5px.
 
 | Shape and rhythm | Value | |
 |---|---|---|
-| `--gutter` | 16px | page margin |
-| `--gap` | 2px | between photos |
-| `--edge` | 2px | frames |
-| `--tap` | 44px | smallest tap target |
-| `--bar` | 56px | bottom bar |
+| `--gutter` | 14px | page margin |
+| `--round` | 14px | corners of a card |
+| `--tap` | 44px | smallest tap target, and the height of a pill |
+| `--bar` | 66px | bottom bar |
 | `--wide` | 560px | widest the column gets |
 
-Corners are square, apart from round buttons over photos and the dots on maps.
+## Things from the wall
 
-## Color from a photo
-
-`readTone()` finds the photo's strongest hue and how bright it is; `toneFor()` turns that into
-a ground and a text color at one of three depths. It works in OKLCH, so every hue lands at a
-similar lightness, and text stays at 4.5:1 or better. A nearly grey photo gets a nearly grey
-page. Nothing is stored: it is worked out each time the app opens.
+| Thing | Means |
+|---|---|
+| Calendar page with a cranberry band | a month of dates, the next dated idea, or JUL 19 |
+| Nail and string | what hangs from it is the one thing to look at: the next date, or the idea just picked |
+| White print | a photo |
+| Print with kraft corners | the photo that leads a page |
+| Small pile of prints | a collection |
+| Kraft envelope | your partner has written; share yours to open it |
+| Soccer ball, chair | the two of you, by your notes and on your homes |
 
 ## Screens
 
 | Where | What it holds |
 |---|---|
-| **Ideas** | categories, the next dated idea in the frame, other dated ideas, Someday (with "Pick one for us"), Done |
-| **Journal: Days** | every memory, newest first, led by its photo |
-| **Journal: Year** | month calendars back to the first memory, photos on the days you went out; a day with no photos is a bold, underlined number |
-| **Journal: Photos** | collections, then every photo |
-| **Journal: Map** | your places as photos, ideas as rings, both homes |
-| **A memory, an idea, a collection** | full-screen pages with Edit and Close floating at the top |
-| **Settings** | home bases, trash, backup, account, version; opened from the header. A number on the gear, and beside Trash, is how many deletions wait for your yes |
+| **Ideas** | the next dated idea on its calendar page, other dated ones, Someday (with filters and "Pick one for us"), Done |
+| **Journal: Dates** | one year of months, newest first; the month button names where you are and goes anywhere else |
+| **Journal: Album** | photos that aren't from a date: collections, then loose photos |
+| **Journal: Map** | your places and ideas, and both homes |
+| **A date, an idea, a collection** | full-screen pages with Back and Edit at the top |
+| **Settings** | homes, trash, backup, account, version. A number on the gear is how many deletions wait for your yes |
 
-**+** adds whatever the screen holds: an idea, a date, or photos.
+Search is always at the top and covers every year. The middle button adds whatever the screen holds:
+an idea, a date, or photos.
 
-Photos are never cropped to fit a row (`rowsOf()`); each row is cut to the photos' own shapes.
-The exceptions are small squares: calendar days, search results, map pins, collection covers,
-and arrange mode.
+On a page, photos are never cropped (`rowsOf()`): each row is cut to the photos' own shapes. Small
+prints are square, as are map pins and arrange mode.
 
 ## On the map
 
 | Mark | Means |
 |---|---|
-| Photo, 46px, standing on its spot | a place you've been; a number means that many places close together |
-| Black ring | an idea |
-| Numbered black dot | a stop, in order |
-| Black label with a house | a home base; only the house when the two names would collide |
-| Dashed black line | the route between stops |
+| Small print, standing on its spot | a place you've been; a tag says how many dates, if more than one |
+| White circle with a bulb | an idea |
+| Numbered cranberry dot | a stop, in order; no number when there is only one |
+| Dark label with a ball or a chair | a home; a small house when the two names would collide, and one house for both when they're closer still |
+| Dashed cranberry line | the route between stops |
 
-Tiles are free OpenStreetMap ones, shown in grey. Styled tiles need a paid provider.
+Tiles are free OpenStreetMap ones, warmed by a filter. Styled tiles need a paid provider.
 
 ## Motion
 
-Pages rise 18px as they open, overlays fade, and color changes ease over 350ms. All of it is
-off when the phone asks for reduced motion.
+Pages rise 18px as they open, overlays fade, and a pressed button sinks 2px onto its edge. All of it
+is instant when the phone asks for reduced motion.
 
 ## Limits
 
 - Fields are at least 16px, or iOS zooms the page.
 - Fonts must be on Google Fonts, and nothing may need a paid service.
-- There is no dark mode: it would need its own rules for color from photos.
-- Design at 390×844; check 360 wide and sideways.
+- Text is 4.5:1 or better on every ground, and nothing but the map's credit is under 14px.
+- There is no dark mode.
+- Design at 390×844; check 360 wide, sideways, and a desktop window.
 - Always check the awkward cases: no photos, an 80-character name, 20 photos, a long
-  reflection, nothing found, a photo that won't load.
+  reflection, three years of dates, nothing found, a photo that won't load.

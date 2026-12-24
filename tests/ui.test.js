@@ -42,7 +42,7 @@ test('N5','journal search covers every year from any view, says which day, and o
  for(const v of['Dates','Album','Map']){await go(pg,v);await find(pg).fill('very first');const b=btn(pg,/The very first one/);yes(/Jun 8/.test(await b.innerText())&&/2024/.test(await b.innerText()),'day not shown: '+await b.innerText());await btn(pg,'Clear search').click();eq(await b.count(),0,v)}
  await find(pg).fill('very first');await btn(pg,/The very first one/).click();yes(await pg.getByRole('dialog',{name:'The very first one'}).isVisible(),'did not open')},{fx:years});
 test('N6','settings open from either tab and close back to where you were',async pg=>{
- await go(pg);await btn(pg,/^Go on to 2025/).click();await pg.getByRole('button',{name:/^Settings/}).click();yes(await pg.getByRole('heading',{name:'Settings'}).isVisible(),'no settings');
+ await go(pg);await btn(pg,/^See 2025/).click();await pg.getByRole('button',{name:/^Settings/}).click();yes(await pg.getByRole('heading',{name:'Settings'}).isVisible(),'no settings');
  for(const t of['Homes','Backup','Account','Version'])yes(await pg.getByRole('heading',{name:t}).isVisible(),t+' missing');
  await btn(pg,'Back').click();yes(await btn(pg,/^Day 0$|Day 0/).first().isVisible(),'not back on 2025')},{fx:years});
 test('N7','the map is where you left it after a search',async pg=>{
@@ -52,8 +52,8 @@ const mems=pg=>pg.evaluate(()=>[...document.querySelectorAll('#pages [data-mem]'
 test('D1','Dates shows one year, every live date in it, newest first, and never one in the trash',async pg=>{
  await go(pg);const s=await mems(pg);eq(s,await pg.evaluate(()=>liveDates().filter(d=>d.day.startsWith('2026')).map(d=>d.id)));yes(!s.includes('tr'),'trash shown');eq(s.slice(0,2),['m1','tw'])},{fx:years});
 test('D2','every year is reachable by going on from the one before, down to the first date',async pg=>{
- await go(pg);const got=[...await mems(pg)];for(const y of['2025','2024']){await btn(pg,new RegExp('^Go on to '+y)).click();eq(await pg.evaluate(()=>scrollY),0,y+' does not start at its top');got.push(...await mems(pg))}
- eq(got,await pg.evaluate(()=>liveDates().map(d=>d.id)));eq(await btn(pg,/^Go on to/).count(),0);yes(await pg.getByText('That’s the beginning').isVisible(),'no end')},{fx:years});
+ await go(pg);const got=[...await mems(pg)];for(const y of['2025','2024']){await btn(pg,new RegExp('^See '+y)).click();eq(await pg.evaluate(()=>scrollY),0,y+' does not start at its top');got.push(...await mems(pg))}
+ eq(got,await pg.evaluate(()=>liveDates().map(d=>d.id)));eq(await btn(pg,/^See/).count(),0);yes(await pg.getByText('That’s the beginning').isVisible(),'no end')},{fx:years});
 test('D3','each month is its own page with its name and how many dates it holds',async pg=>{
  await go(pg);const m=await pg.locator('#pages .month').evaluateAll(e=>e.map(x=>[x.querySelector('h2').textContent,x.querySelector('small').textContent,x.querySelectorAll('[data-mem]').length]));
  eq(m.slice(0,2),[['December','3 dates',3],['November','3 dates',3]]);eq(m.find(x=>x[0]==='August'),['August','1 date',1]);yes(!m.some(x=>!x[2]),'an empty month takes up a page')},{fx:rich});
@@ -139,12 +139,18 @@ test('I1','the soonest dated idea leads; past ones do not; done ones go last',as
 test('I2','a category narrows Someday, and only Someday, and can be undone',async pg=>{
  await btn(pg,'Outdoors').click();yes(await btn(pg,/Oakland/).isVisible(),'missing');eq(await btn(pg,/Movie nights/).count(),0);yes(await btn(pg,/Comedy show/).isVisible()&&await btn(pg,/Clay night/).isVisible(),'it reaches past Someday');eq(await btn(pg,'Outdoors').getAttribute('aria-pressed'),'true');await btn(pg,'All').click();yes(await btn(pg,/Movie nights/).isVisible(),'not back')});
 test('I3','Pick one for us draws only from undated, undone ideas in view, and Another is another',async pg=>{
- await btn(pg,'Adventure').click();await btn(pg,'Pick one for us').click();const t=()=>dlg(pg).getByRole('heading').textContent();const s=[];for(let i=0;i<6;i++){s.push(await t());await btn(pg,'Another').click()}
- yes(s.every((x,i)=>['Indoor skydiving','Roller skating'].includes(x)&&(!i||x!==s[i-1])),s.join('|'));const last=await t();await btn(pg,'This one').click();yes(await pg.getByRole('dialog',{name:last}).isVisible(),'did not open the pick')});
+ yes(await btn(pg,'Pick one for us').isVisible(),'no pick');await btn(pg,'Adventure').click();await btn(pg,'Pick one of these').click();const t=()=>dlg(pg).getByRole('heading').textContent();const s=[];for(let i=0;i<6;i++){s.push(await t());await btn(pg,'Another').click()}
+ yes(s.every((x,i)=>['Indoor skydiving','Roller skating'].includes(x)&&(!i||x!==s[i-1])),s.join('|'));const last=await t();await btn(pg,'See this one').click();yes(await pg.getByRole('dialog',{name:last}).isVisible(),'did not open the pick')});
 test('I4','ticking, doing again and taking one off',async pg=>{
- await btn(pg,/Movie nights/).click();await dlg(pg).getByRole('checkbox',{name:'The Wild Robot'}).click();yes(await pg.evaluate(()=>!!S.ideas.find(i=>i.id==='i3').done['The Wild Robot']),'not ticked');yes(await dlg(pg).getByText('Done (3)').isVisible(),'count');
+ await btn(pg,/Movie nights/).click();await dlg(pg).getByRole('checkbox',{name:'The Wild Robot'}).click();yes(await pg.evaluate(()=>!!S.ideas.find(i=>i.id==='i3').done['The Wild Robot']),'not ticked');yes(await dlg(pg).getByText('Ticked off (3)').isVisible(),'count');
  await btn(pg,'We did this').click();yes(await dlg(pg).getByText('Done once').isVisible(),'not counted');await btn(pg,'We did it again').click();yes(await dlg(pg).getByText('Done twice').isVisible(),'not twice');
  await btn(pg,'Undo last time').click();await dlg(pg).getByRole('button',{name:'Take one off'}).click();yes(await dlg(pg).getByText('Done once').isVisible(),'not taken off')});
+test('I7','an idea’s page says where it goes once done, and that your partner can read your notes',async pg=>{
+ await btn(pg,/Oakland/).click();yes(await dlg(pg).getByText('This idea moves to Done. You can do it again.').isVisible(),'done');yes(await dlg(pg).getByText('Ms. Chairgirl can read this too').isVisible(),'notes')});
+test('I8','a dated row adds only what its little calendar leaf leaves out',async pg=>{
+ eq(await btn(pg,/Getaway cabin/).locator('small').textContent(),'2027')},{fx:rich});
+test('G7','one place is marked beside its address as it is on the map',async pg=>{
+ await btn(pg,/Oakland/).click();yes(await dlg(pg).locator('.stop .pin-idea').isVisible(),'idea');await btn(pg,'Back').click();await go(pg);await btn(pg,/Garden Lights/).first().click();eq(await dlg(pg).locator('.stop .n').allTextContents(),[''])});
 test('I6','only categories with something in Someday are offered',async pg=>{
  eq(await pg.getByRole('group',{name:'Show'}).getByRole('button').allTextContents(),['All','Food & drink','Outdoors','Arts & culture','At home','Adventure'])});
 test('I5','an idea on the map offers both map apps',async pg=>{await btn(pg,/Oakland/).click();for(const n of['Apple Maps','Google Maps'])yes(await dlg(pg).getByRole('link',{name:n}).isVisible(),n)});
@@ -160,10 +166,17 @@ test('V1','a sideways swipe turns the page; a pinch-zoomed photo does not',async
  await sw(300,120);yes(await pg.getByText('2 of 4').isVisible(),'no next');await sw(120,300);yes(await pg.getByText('1 of 4').isVisible(),'no back');await pg.evaluate(()=>{vSetScale(2,{x:0,y:0});vApplyZoom()});await sw(300,120);yes(await pg.getByText('1 of 4').isVisible(),'turned while zoomed')});
 test('G5','both homes can be seen on the journal map as it opens',async pg=>{
  await go(pg,'Map');await pg.waitForTimeout(700);
- eq(await pg.evaluate(()=>[...document.querySelectorAll('#bigmap .pin-home')].map(e=>{const r=e.getBoundingClientRect(),at=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return !!at&&!!at.closest('.pin-home')})),[true,true])});
+ eq(await pg.evaluate(()=>[...document.querySelectorAll('#bigmap .pin-home svg')].filter(e=>e.getClientRects().length).map(e=>{const r=e.getBoundingClientRect(),at=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return !!at&&!!at.closest('.pin-home')})),[true,true])});
 test('G1','the map shows dates and ideas, and either can be hidden',async pg=>{
  await go(pg,'Map');await pg.waitForTimeout(400);const n=()=>pg.evaluate(()=>[document.querySelectorAll('.pin-mem').length,document.querySelectorAll('#bigmap .pin-idea').length]);const a=await n();yes(a[0]>0&&a[1]===5,'pins '+a);
- await pg.getByRole('checkbox',{name:'Ideas'}).click();await pg.waitForTimeout(200);eq((await n())[1],0);await pg.getByRole('checkbox',{name:'Dates'}).click();await pg.waitForTimeout(200);eq(await n(),[0,0])});
+ const l=pg.getByRole('combobox',{name:'Ideas on the map'}),v=pg.getByRole('checkbox',{name:'Visited'});const o=await l.locator('option').allTextContents();eq([o[0],o.at(-1)],['All ideas','No ideas']);
+ await l.selectOption('No ideas');await pg.waitForTimeout(200);eq(await n(),[a[0],0]);await v.click();await pg.waitForTimeout(200);eq(await n(),[0,0]);
+ await l.selectOption('Outdoors');await pg.waitForTimeout(200);const b=await n();yes(!b[0]&&b[1]>0&&b[1]<5,'one kind '+b);await l.selectOption('All ideas');await v.click();await pg.waitForTimeout(200);eq(await n(),a)});
+test('G8','homes too close to tell apart share one pin that names both',async pg=>{
+ await go(pg,'Map');await pg.waitForTimeout(700);const vis=()=>pg.evaluate(()=>[...document.querySelectorAll('#bigmap .pin-home')].filter(e=>e.getClientRects().length).map(e=>[...e.querySelectorAll('svg')].filter(x=>x.getClientRects().length).length));
+ await pg.evaluate(()=>{bigMap.setZoom(6,{animate:false})});await pg.waitForTimeout(200);eq(await vis(),[2]);
+ await pg.locator('#bigmap .pin-home:visible').click();for(const t of['Soccerboy HQ','Chair Palace'])yes((await pg.locator('.leaflet-popup').innerText()).includes(t),t);
+ await pg.evaluate(()=>{bigMap.setZoom(13,{animate:false})});await pg.waitForTimeout(200);eq(await vis(),[1,1])});
 test('G2','crowded places share one pin that opens up when tapped, and none is lost',async pg=>{
  await go(pg,'Map');await pg.waitForTimeout(500);const tot=()=>pg.evaluate(()=>[...document.querySelectorAll('.pin-mem')].reduce((n,e)=>n+(+e.dataset.n),0));const want=await pg.evaluate(()=>new Set(liveDates().flatMap(d=>d.locs.map(placeKey))).size);eq(await tot(),want);
  const c=pg.locator('.pin-mem:not([data-n="1"])');yes(await c.count()>0,'nothing grouped in this view');const z=await pg.evaluate(()=>bigMap.getZoom());await c.first().evaluate(e=>e.closest('.leaflet-marker-icon').click());await pg.waitForTimeout(900);yes(await pg.evaluate(()=>bigMap.getZoom())>z,'did not zoom in');eq(await tot(),want)});
@@ -270,6 +283,31 @@ test('R20','a search result opens, and the search is still there when you come b
 test('R21','a date logged on the other phone shows in the results you are looking at',async pg=>{
  await go(pg);await find(pg).fill('brand');yes(await pg.getByText('Nothing matches “brand”').isVisible(),'not searching');await hers(pg,"S.dates.unshift({id:'zz',title:'Brand new',day:'2026-12-24',locs:[],refl:{A:'',B:''},created:9e12,trash:null})");
  yes(await btn(pg,/Brand new/).isVisible(),'results are stale');yes(await find(pg).evaluate(e=>e===document.activeElement&&e.value==='brand'),'typing interrupted')});
+const more=(n,o)=>`for(let i=0;i<${n};i++)S.dates.unshift({id:'zz'+i,title:'New one '+i,day:'2026-12-24',locs:[],refl:{A:'',B:''},created:9e12+i,trash:null,...${JSON.stringify(o||{})}})`;
+test('R24','the search field keeps its focus after photos have been ticked',async pg=>{
+ await go(pg,'Album');await btn(pg,'Select').click();const c=pg.locator('#wall [role=checkbox]');await c.nth(0).click();await c.nth(1).click();await find(pg).fill('gar');await hers(pg,more(1));
+ yes(await find(pg).evaluate(e=>e===document.activeElement&&e.value==='gar'),'typing interrupted')});
+test('R25','results stay where they are when the other phone adds some',async pg=>{
+ for(const [tab,q,add]of[['Journal','day',more(6,{title:'Day trip'})],['Ideas','a',"S.ideas.unshift({id:'zi',title:'A new idea',category:'Adventure',desc:'',when:null,loc:null,notes:{A:'',B:''},created:9e12})"]]){
+  await bar(pg).getByRole('button',{name:tab}).click();await find(pg).fill(q);await pg.evaluate(()=>scrollTo(0,500));
+  const at=()=>pg.evaluate(id=>{const l=[...document.querySelectorAll('#hits .cell,#hits .li')],e=id?l.find(x=>x.getAttribute('onclick')===id):l.find(x=>x.getBoundingClientRect().top>80);return[e.getAttribute('onclick'),Math.round(e.getBoundingClientRect().top)]},was&&was[0]);
+  let was=null;was=await at();await hers(pg,add);eq(await at(),was,tab)}},{fx:years});
+test('R26','a year stays on screen while you read it, whatever the other phone does',async pg=>{
+ const says=()=>pg.locator('#here').textContent(),y=()=>pg.evaluate(()=>scrollY);
+ await go(pg);await pg.evaluate(()=>scrollTo(0,700));await pg.waitForTimeout(100);const was=[await says(),await y()];yes(was[1]>300,'too short to scroll');
+ await hers(pg,more(1,{day:'2027-01-01'}));eq([await says(),await y()],was,'a new year took over:');
+ await pg.getByRole('button',{name:'Ideas'}).first().click();await go(pg);eq(await says(),'Jan 2027','the new year is not there next time:')},{fx:years});
+test('R27','when a year loses its only date, the one beside it takes its place and keeps it',async pg=>{
+ await go(pg);await pg.evaluate(()=>setYear('2024'));eq((await mems(pg)).length,1);const t=v=>`S.dates.filter(d=>d.day.startsWith('2024')).forEach(d=>d.trash=${v})`;
+ await hers(pg,t("{by:'B',at:1}"));yes(/2025/.test(await pg.locator('#here').textContent()),'went to '+await pg.locator('#here').textContent());await hers(pg,t('null'));yes(/2025/.test(await pg.locator('#here').textContent()),'moved again');
+ await go(pg,'Map');await jump(pg).click();await dlg(pg).getByRole('button',{name:'2024'}).click();await hers(pg,t("{by:'B',at:1}"));eq(await pg.locator('#here').textContent(),'All years')},{fx:f=>{years(f);f.dates=f.dates.filter((d,i,l)=>!d.day.startsWith('2024')||l.findIndex(x=>x.day.startsWith('2024'))===i);return f}});
+test('R28','the month button names the month on screen when you come back to Dates',async pg=>{
+ for(const v of['Map','Album']){await go(pg,'Dates');await jump(pg).click();await dlg(pg).getByRole('button',{name:/^Jan/}).click();yes(/Jan/.test(await pg.locator('#here').textContent()),'did not go');await go(pg,v);await go(pg,'Dates');eq(await pg.locator('#here').textContent(),'Dec 2025',v)}},{fx:f=>{years(f);f.dates=f.dates.filter(d=>d.day.startsWith('2025'));return f}});
+test('R29','picking a year on the map brings its places into view, and a kind with no pins left lets go',async pg=>{
+ await go(pg,'Map');await pg.waitForTimeout(400);await pg.evaluate(()=>bigMap.setView([40,-100],8,{animate:false}));await jump(pg).click();await dlg(pg).getByRole('button',{name:'2025'}).click();await pg.waitForTimeout(400);yes(await pg.evaluate(()=>bigMap.getBounds().contains([33.95,-84.55])),'still elsewhere');
+ const l=pg.getByRole('combobox',{name:'Ideas on the map'});await l.selectOption('Outdoors');await l.evaluate(e=>e.blur());await hers(pg,"S.ideas=S.ideas.filter(i=>i.category!=='Outdoors')");await pg.waitForTimeout(200);eq(await l.inputValue(),'all');yes(await pg.locator('#bigmap .pin-idea').count()>0,'no ideas')},{fx:years});
+test('R30','the count of ticked photos drops one the other phone deleted',async pg=>{
+ await go(pg,'Album');await btn(pg,'Select').click();const c=pg.locator('#wall [role=checkbox]');await c.nth(0).click();await c.nth(1).click();await hers(pg,"{const id=document.querySelector('#wall [aria-checked=true]').dataset.id;S.photos=S.photos.filter(p=>p.id!==id)}");yes(await pg.getByText('1 selected').isVisible(),'still counts it')});
 test('S1','every screen at 390: targets 44px, contrast 4.5, everything named, nothing sideways',sweep(''),{fx:rich});
 test('S2','the same on a small phone (360 wide)',sweep('-360'),{fx:rich,vp:{width:360,height:640}});
 test('S3','the same held sideways',sweep('-land'),{fx:rich,vp:{width:844,height:390}});
