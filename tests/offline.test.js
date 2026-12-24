@@ -87,12 +87,12 @@ for(const n of ['offline','ack']){
   test(`saving ${n}: new idea → form closes, idea listed once`,async open=>{
     const p=await open({net:n});await p.evaluate(()=>openIdeaForm());await p.fill('#f-title','Bakery crawl');await click(p,'.save');
     await until(p,noSheet,'the form to close');
-    await until(p,()=>/Bakery crawl/.test(document.querySelector('#idea-list').textContent),'the idea in the list');
+    await until(p,()=>/Bakery crawl/.test(document.querySelector('#body').textContent),'the idea in the list');
     eq(await p.evaluate(()=>S.ideas.filter(i=>i.title==='Bakery crawl').length),1,'copies');
     eq(/when you’re online/.test(await toast(p)),n==='offline','toast mentions syncing later');
   });
   test(`saving ${n}: edit idea → page reopens with the new name, dropped tick pruned`,async open=>{
-    const p=await open({net:n});await p.evaluate(()=>openIdea('idea1'));await btn(p,'Edit','.float');
+    const p=await open({net:n});await p.evaluate(()=>openIdea('idea1'));await btn(p,'Edit','.ptop');
     await p.fill('#f-title','Clay night');await p.fill('#f-desc','- two');await click(p,'.save');
     await until(p,()=>!document.querySelector('.overlay .form')&&document.querySelectorAll('.overlay').length===1&&/Clay night/.test((document.querySelector('#phead')||{}).textContent),'the page to reopen as Clay night');
     await until(p,()=>!Object.keys(S.ideas.find(i=>i.id==='idea1').done).length,'the stale tick to go');
@@ -104,7 +104,7 @@ for(const n of ['offline','ack']){
     eq(d.slice(0,3),[{blind:true,day:d[3],locs:[],refl:{A:'',B:''},title:'Boat day'},true,'number'],'what is stored');
   });
   test(`saving ${n}: edit memory → page reopens with the new name`,async open=>{
-    const p=await open({net:n});await p.evaluate(()=>openDate('mem1'));await btn(p,'Edit','.float');
+    const p=await open({net:n});await p.evaluate(()=>openDate('mem1'));await btn(p,'Edit','.ptop');
     await p.fill('#f-title','Long picnic');await click(p,'.save');
     await until(p,()=>!document.querySelector('.overlay .form')&&document.querySelectorAll('.overlay').length===1&&/Long picnic/.test((document.querySelector('#phead')||{}).textContent),'the page to reopen as Long picnic');
   });
@@ -112,7 +112,7 @@ for(const n of ['offline','ack']){
     const p=await open({net:n});await p.evaluate(()=>openCollForm());await p.fill('#f-title','Postcards');await click(p,'.save');
     await until(p,()=>!document.querySelector('.overlay .form')&&/Postcards/.test((document.querySelector('#phead')||{}).textContent),'the page of Postcards');
     eq(await p.evaluate(()=>S.colls.filter(c=>c.title==='Postcards').length),1,'copies');
-    await btn(p,'Edit','.float');await p.fill('#f-title','Letters');await click(p,'.save');
+    await btn(p,'Edit','.ptop');await p.fill('#f-title','Letters');await click(p,'.save');
     await until(p,()=>!document.querySelector('.overlay .form')&&/Letters/.test((document.querySelector('#phead')||{}).textContent),'the page of Letters');
   });
   test(`saving ${n}: home base`,async open=>{
@@ -127,7 +127,7 @@ for(const n of ['offline','ack']){
     await until(p,()=>photosOf('col1').length===1&&document.querySelector('#plead img'),'the photo on the page');
   });
   test(`saving ${n}: move a photo, to an existing and to a new collection`,async open=>{
-    const p=await open({net:n});await p.evaluate(()=>{setView('photos');openViewer(ALBUM,0)});await btn(p,'Move','#viewer');await btn(p,'Drawings','.overlay');
+    const p=await open({net:n});await p.evaluate(()=>{setView('album');openViewer(ALBUM,0)});await btn(p,'Move','#viewer');await btn(p,'Drawings','.overlay');
     await until(p,()=>!document.querySelector('.overlay')&&photosOf('col1').length===1,'the sheet to close, photo moved');
     await p.evaluate(()=>openViewer(ALBUM,0));await btn(p,'Move','#viewer');await btn(p,'New collection','.overlay');
     await p.fill('.ask input','Sketches');await click(p,'[data-yes]');
@@ -150,7 +150,7 @@ for(const n of ['offline','ack']){
     await p.waitForFunction(()=>/Photo deleted/.test(document.querySelector('#toast').textContent));
   });
   test(`saving ${n}: delete selected photos`,async open=>{
-    const p=await open({net:n});await p.evaluate(()=>{setView('photos');selStart(ALL);selToggle(document.querySelector('[data-id=p5]'));selToggle(document.querySelector('[data-id=p6]'))});
+    const p=await open({net:n});await p.evaluate(()=>{setView('album');selStart(ALBUM);selToggle(document.querySelector('[data-id=p5]'));selToggle(document.querySelector('[data-id=p6]'))});
     await btn(p,'Delete','#selbar');await click(p,'[data-yes]');
     await until(p,()=>!document.querySelector('#selbar')&&S.photos.length===4,'the selection to end');
   });
@@ -261,8 +261,8 @@ test('saving offline: a clip cancelled while it waits closes nothing opened sinc
 });
 for(const [n,act] of [['delete',async p=>{await btn(p,'Delete','#selbar');await click(p,'[data-yes]')}],['move',async p=>{await btn(p,'Move','#selbar');await btn(p,'Drawings','.overlay');await p.evaluate(()=>closeAll())}]]){
   test(`saving offline: a slow ${n} leaves a selection made since alone`,async open=>{
-    const p=await open();await p.evaluate(()=>{setView('photos');selStart(ALL);selToggle(document.querySelector('[data-id=p6]'))});await act(p);await p.waitForTimeout(200);
-    await p.evaluate(()=>{selEnd();selStart(ALL);selToggle(document.querySelector('[data-id=p5]'))});await p.waitForTimeout(1900);
+    const p=await open();await p.evaluate(()=>{setView('album');selStart(ALBUM);selToggle(document.querySelector('[data-id=p6]'))});await act(p);await p.waitForTimeout(200);
+    await p.evaluate(()=>{selEnd();selStart(ALBUM);selToggle(document.querySelector('[data-id=p5]'))});await p.waitForTimeout(1900);
     eq(await p.evaluate(()=>SEL&&[...SEL.ids]),['p5'],'the new selection');
   });
 }
@@ -405,21 +405,21 @@ test('loading a slow start is still “Loading”, not an error',async open=>{
 });
 
 // ── keyboard: whatever covers the page lets go of the keyboard ──
-for(const [n,sel,q] of [['idea','#idea-list .li','pott'],['mem','#mem-list .hit','picn']]){
+for(const [n,sel,q] of [['idea','#hits .li','pott'],['date','#hits .cell','picn']]){
   test(`keyboard ${n} result: field lets go, page not pinned, changes behind are drawn, search kept`,async open=>{
-    const p=await open();if(n==='mem')await p.evaluate(()=>setView('days'));
-    await p.evaluate(()=>openFind());await p.type(`#${n}-q`,q);
+    const p=await open();if(n==='date')await p.evaluate(()=>setView('dates'));
+    await p.type('#q',q);
     await p.evaluate(s=>document.querySelector(s).click(),sel);             // like iOS: a tap moves no focus
     eq(await p.evaluate(()=>document.activeElement.tagName),'BODY','focus');
     await p.evaluate(()=>{db.doc('ideas/idea1').update({title:'Pottery class'});db.doc('dates/mem1').update({title:'Picnic two'})});
-    await until(p,([n,s])=>(n==='mem'?/Picnic two/:/Pottery class/).test(document.querySelector(s).textContent),'the list behind to redraw',[n,sel]);
-    await p.evaluate(()=>closeTop());eq(await p.inputValue(`#${n}-q`),q,'the search');
+    await until(p,([n,s])=>(n==='date'?/Picnic two/:/Pottery class/).test(document.querySelector(s).textContent),'the list behind to redraw',[n,sel]);
+    await p.evaluate(()=>closeTop());eq(await p.inputValue('#q'),q,'the search');
   });
 }
 test('keyboard typing in search is still not interrupted by the other phone',async open=>{
-  const p=await open();await p.evaluate(()=>openFind());await p.type('#idea-q','pott');
+  const p=await open();await p.type('#q','pott');
   await p.evaluate(()=>{db.doc('ideas/idea2').update({title:'Kayaks'})});await until(p,()=>S.ideas.some(i=>i.title==='Kayaks'),'snapshot');
-  await p.type('#idea-q','ery');eq(await p.evaluate(()=>[document.activeElement.id,document.activeElement.value]),['idea-q','pottery'],'field');
+  await p.type('#q','ery');eq(await p.evaluate(()=>[document.activeElement.id,document.activeElement.value]),['q','pottery'],'field');
 });
 test('keyboard a note being written is saved, not lost, when a photo or a form covers it',async open=>{
   for(const js of ["openViewer('mem1',0)","openDateForm('mem1')"]){
@@ -469,18 +469,6 @@ test('viewer down to one: no arrows; a caption from the other phone appears; a n
 test('viewer moved elsewhere: leaves this list, and is not called deleted',async open=>{
   const p=await open();await p.evaluate(()=>openViewer(ALBUM,0));await p.evaluate(()=>{db.doc('photos/p6').update({dateId:'col1'})});
   await until(p,()=>document.querySelector('#v-count').textContent==='1 of 1','1 of 1');if(!/moved/.test(await toast(p)))throw new Fail('toast: '+await toast(p));
-});
-test('viewer over all photos: a memory the other phone trashes takes its photos with it',async open=>{
-  const p=await open();await p.evaluate(()=>openViewer(ALL,0));eq(await p.innerText('#v-count'),'1 of 6','count');
-  await p.evaluate(()=>{const p6=photosOf(ALL).findIndex(x=>x.id==='p6');closeViewer();openViewer(ALL,p6);db.doc('dates/mem1').set({trash:{by:'B',at:1}},{merge:true})});
-  await until(p,()=>document.querySelector('#v-count').textContent==='1 of 2','1 of 2');eq(await p.evaluate(cur),'p6','photo');
-});
-test('viewer over all photos: a collection the other phone deletes keeps its photos, and your place',async open=>{
-  const p=await open();await p.evaluate(()=>{db.doc('photos/p6').update({dateId:'col1'})});await until(p,()=>S.photos.find(x=>x.id==='p6').dateId==='col1','set-up');
-  await p.evaluate(()=>{document.querySelector('#toast').textContent='';openViewer(ALL,photosOf(ALL).findIndex(x=>x.id==='p6'));
-    const b=db.batch();b.set(db.doc('photos/p6'),{dateId:ALBUM},{merge:true});b.delete(db.doc('collections/col1'));b.commit()});
-  await until(p,()=>!S.colls.length&&S.photos.find(x=>x.id==='p6').dateId===ALBUM,'the delete');await p.waitForTimeout(300);
-  eq(await p.evaluate(()=>[V.list[V.ix].id,document.querySelector('#v-count').textContent,document.querySelector('#toast').textContent]),['p6','5 of 6',''],'photo, count, toast');
 });
 test('viewer your own caption shows after the other phone changed something meanwhile',async open=>{
   const p=await open();await p.evaluate(()=>openViewer(ALBUM,0));await btn(p,'Add caption','#viewer');

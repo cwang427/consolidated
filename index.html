@@ -6,338 +6,358 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>ConsoliDated</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect x='4' y='4' width='92' height='92' fill='%23fff' stroke='%23111' stroke-width='7'/><text x='50' y='34' font-size='22' font-weight='700' fill='%23111' text-anchor='middle' font-family='Arial'>JUL</text><text x='50' y='84' font-size='54' font-weight='800' fill='%23111' text-anchor='middle' font-family='Arial'>19</text></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23fffaf0'/><path d='M0 36V20A20 20 0 0 1 20 0h60a20 20 0 0 1 20 20v16z' fill='%23a3333d'/><text x='50' y='28' font-size='23' font-weight='700' fill='%23fff' text-anchor='middle' font-family='Arial'>JUL</text><text x='50' y='87' font-size='52' font-weight='800' fill='%23a3333d' text-anchor='middle' font-family='Arial'>19</text></svg>">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="ConsoliDated">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#f8e2a6">
 <!-- Bump this on every deploy. Settings reads it, and compares it against the copy
      live on Pages, so you can tell whether your phone is showing the latest. -->
-<meta name="build" content="2026-12-24.4">
+<meta name="build" content="2026-12-24.5">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Radio+Canada+Big:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
 :root{
-  /* Colour comes from the photos. The app itself is black on white; a memory's page, the
-     header and the bar take --g (ground) and --k (ink) from its cover photo (toneFor). */
-  --paper:#fff; --ink:#111; --g:var(--paper); --k:var(--ink);
-  --quiet:.74;                       /* opacity of secondary text, on any ground */
-  --rule:#0000002e;                  /* hairline between rows, white pages only */
+  /* A wall, paper on it, and one strong color. Photos are the only other color (DESIGN.md). */
+  --wall:#f8e2a6; --paper:#fffaf0; --ink:#43302a; --soft:#735a4c; --line:#ecdfc6;
+  --red:#a3333d; --red-edge:#742029;   /* the main action, where you are, and calendar bands */
+  --fill:#fbe9bd; --edge:#dcb865;      /* a button on paper, and the edge under every button */
+  --kraft:#c08f63; --field:#fff;
+  --btn:var(--paper);                  /* a button's face: paper on the wall, --fill on paper */
+  --shade:0 1px 2px #6b4a1f2e,0 5px 14px #6b4a1f1f; --lift:0 1px 3px #4a2f1545;
 
-  /* Type. One family, three weights, one size per role: a name in a list (memory, idea, month,
-     settings heading) is --fs-name, the name a page is about is --fs-page. */
-  --font:"Radio Canada Big",-apple-system,system-ui,sans-serif;
-  --w-normal:400; --w-mid:500; --w-bold:700;
-  --fs-s:13px; --fs-m:15px; --fs-l:17px; --fs-say:22px; --fs-name:26px; --fs-page:40px; --fs-pick:58px;
+  /* One family, two weights, one size per role */
+  --font:"Fredoka",ui-rounded,-apple-system,system-ui,sans-serif;
+  --w-normal:400; --w-bold:600;
+  --fs-s:14.5px; --fs-m:17.5px; --fs-l:21.5px; --fs-xl:29px; --fs-day:41px; --fs-hero:78px;
 
-  /* Rhythm and shape. Corners are square everywhere except round buttons and map dots. */
-  --gutter:16px; --gap:2px; --edge:2px; --tap:44px; --bar:56px; --wide:560px;
+  --gutter:14px; --tap:44px; --bar:66px; --wide:560px; --round:14px;
 
-  --safe-b:env(safe-area-inset-bottom,0px); --safe-l:env(safe-area-inset-left,0px); --safe-r:env(safe-area-inset-right,0px);
+  --safe-b:env(safe-area-inset-bottom,0px);
 }
 *,::before,::after{box-sizing:border-box}
 *{min-width:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 html,body{margin:0;padding:0}
+html{background:var(--wall);-webkit-text-size-adjust:100%}
 html,.sheet-body{overflow-anchor:none}    /* holdPage() and holdSheet() do this, for Safari too */
-body{background:var(--paper);color:var(--ink);font:16px/1.45 var(--font);letter-spacing:-.01em;overscroll-behavior-y:none;-webkit-font-smoothing:antialiased}
-h1,h2,h3,p{margin:0;font-size:inherit;font-weight:inherit}
-h1,h2,.h{font-weight:var(--w-bold);line-height:1.04;letter-spacing:-.03em;text-wrap:balance;overflow-wrap:anywhere}
-.h{display:block}
-button{font:inherit;letter-spacing:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:inherit;touch-action:manipulation}
-button:active{opacity:.6}
-button:disabled{opacity:.35;cursor:default}
-:focus-visible{outline:3px solid currentColor;outline-offset:-3px}
+body{background:var(--wall);color:var(--ink);font:var(--w-normal) var(--fs-m)/1.36 var(--font);overscroll-behavior-y:none;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,ol{margin:0;font-size:inherit;font-weight:inherit}
+h1,h2,h3,b,strong{font-weight:var(--w-bold)}
+h1,.big{font-size:var(--fs-xl);line-height:1.12;text-wrap:balance;overflow-wrap:anywhere}
+h2{font-size:var(--fs-l);line-height:1.2;overflow-wrap:anywhere}
+small{font-size:var(--fs-s);color:var(--soft)}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:inherit;touch-action:manipulation}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 a{color:inherit}
-img{display:block;background:#8883}
+img{display:block}
 svg{display:block;flex:none}
-.q{opacity:var(--quiet)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-code{background:#eee;padding:1px 5px;font-size:var(--fs-m);overflow-wrap:anywhere}
+code{background:var(--fill);padding:1px 5px;border-radius:4px;font-size:var(--fs-s);overflow-wrap:anywhere}
 
-/* ---- frame: header, page, bar ---- */
-#app,#bar{max-width:var(--wide);margin-inline:auto}
-#app{padding-bottom:calc(var(--bar) + var(--safe-b))}
-.top{position:sticky;top:0;z-index:20;display:flex;justify-content:space-between;align-items:center;min-height:52px;padding:4px 6px 4px var(--gutter)}
-.top,#bar{background:var(--g);color:var(--k);transition:background .35s,color .35s}
-.top h1{font-size:var(--fs-say)}
-.tools,.views{display:flex}
-.tools button,.ib{width:var(--tap);height:var(--tap);display:grid;place-items:center;flex:none}
-.views{gap:8px;margin-left:-5px;font-size:var(--fs-l)}
-.views button{min-width:var(--tap);min-height:var(--tap);padding:0 5px;text-align:center;opacity:var(--quiet)}
-/* one rule everywhere: bold is where you are, an underline is something to tap */
-[aria-current],.cats [aria-pressed=true]{opacity:1!important;font-weight:var(--w-bold)}
-#bar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding-bottom:var(--safe-b);font-size:var(--fs-l)}
-#bar button{min-height:var(--bar);text-align:center;opacity:var(--quiet)}
-#bar .add{width:64px;display:grid;place-items:center;opacity:1}
-.wh{padding:0 var(--gutter) 30px}
-.find{display:flex;align-items:center;gap:4px;flex:1;margin-left:-6px}
-.find .fld{position:relative;flex:1}
-.find input{height:var(--tap);padding:0 46px 0 12px}
-.find .ib{position:absolute;right:0;top:0}
-.find .txt{padding:0 10px;text-decoration:none}
-
-/* ---- words that act ---- */
-.txt{min-width:var(--tap);min-height:var(--tap);display:inline-flex;align-items:center;gap:8px;font-size:var(--fs-m);font-weight:var(--w-bold);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
-.btn{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:54px;padding:8px 18px;background:var(--k);color:var(--g);font-size:var(--fs-l);font-weight:var(--w-bold);text-align:center;margin-top:12px}
-.btn.ghost{background:none;color:var(--k);box-shadow:inset 0 0 0 var(--edge) var(--k)}
+/* ---- three shapes carry meaning ----
+   a filled pill with an edge under it is a button; a row with an arrow opens something;
+   anything else is only text or a picture. */
+.btn,.txt,.ib,.chips button,.seg,.hero em,.mapkeys select{background:var(--btn);box-shadow:0 2px 0 var(--edge)}
+.btn,.txt{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:var(--tap);min-width:var(--tap);padding:0 17px;border-radius:22px;font-weight:var(--w-bold);line-height:1.15;text-align:center;text-decoration:none;color:var(--ink)}
+.btn{width:100%;min-height:50px;padding:8px 18px;border-radius:25px}
+.btn:not(.ghost),.txt.save,#bar .add{background:var(--red);color:#fff;box-shadow:0 2px 0 var(--red-edge)}
+.ib{width:var(--tap);height:var(--tap);display:grid;place-items:center;flex:none;border-radius:50%;position:relative}
+.btn:not(:disabled):active,.txt:not(:disabled):active,.ib:not(:disabled):active,.chips button:active,.tile:active,.hero:active em{transform:translateY(2px);box-shadow:none}
 .pair{display:flex;gap:12px}.pair .btn{flex:1}
-.acts{display:flex;flex-wrap:wrap;gap:0 22px}
-.lab{display:flex;justify-content:space-between;align-items:center;gap:14px;min-height:var(--tap);margin:20px 0 2px;font-size:var(--fs-m);font-weight:var(--w-bold)}
-.note{font-size:var(--fs-m);opacity:var(--quiet)}
+.acts{display:flex;flex-wrap:wrap;gap:12px 10px}
+.chips{display:flex;flex-wrap:wrap;gap:10px 8px;margin:2px 0 12px}
+.chips button{display:inline-flex;align-items:center;gap:6px;min-width:var(--tap);min-height:var(--tap);padding:0 14px 0 12px;border-radius:22px;font-weight:var(--w-bold);font-size:16px}
+.chips [aria-pressed=true],.chips [aria-checked=true],.seg [aria-pressed=true]{background:var(--red);color:#fff;box-shadow:none}
+.seg{display:flex;border-radius:22px}
+.seg button{min-height:var(--tap);min-width:var(--tap);padding:0 15px;border-radius:22px;text-align:center;font-weight:var(--w-bold)}
+
+.li{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:8px 0;border-top:1.5px solid var(--line);text-align:left}
+.li:first-child{border-top:0}
+.li .t{flex:1;overflow-wrap:anywhere;line-height:1.25}
+.li .t small{display:block;margin-top:1px}
+.li>small{flex:none;max-width:40%;text-align:right}
+.li>svg:last-child{color:var(--soft)}
+.leaf{flex:none;border-radius:7px;overflow:hidden;text-align:center;background:#fff;box-shadow:var(--lift);line-height:1;color:var(--red);width:44px;height:44px;display:grid;place-items:center}
+.leaf.date{width:60px;height:auto;display:block;place-items:normal;font-weight:var(--w-bold)}
+.leaf.date i{display:block;font-style:normal;background:var(--red);color:#fff;font-size:var(--fs-s);padding:4px 0}
+.leaf.date b{display:block;padding:7px 0 6px}
+
+/* ---- paper ---- */
+.card{display:block;width:100%;background:var(--paper);border-radius:var(--round);box-shadow:var(--shade);padding:14px;margin:0 0 18px;--btn:var(--fill)}
+.card>header,#wallbar>header{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;min-height:30px;margin-bottom:10px}
+.card header h2{flex:1}
+.card.list{padding-block:5px}
+.card>.list{margin-bottom:-6px}
+.card>.btn,.card>.txt,.card>.acts{margin-top:12px}
+.card.blank{text-align:center;padding:26px 20px 24px}
+.card.blank h2{margin-bottom:6px}
+.note{font-size:var(--fs-s);color:var(--soft)}
 .note svg{display:inline-block;vertical-align:-2px}
 
-/* The frame: something waiting to happen, or to be written. */
-.frame{display:flex;flex-direction:column;width:100%;border:var(--edge) solid var(--k);padding:14px}
-.next{aspect-ratio:3/2;margin:4px 0 14px}
-.next .h{font-size:var(--fs-page)}
-.next .foot{margin-top:auto;padding-top:14px;display:flex;justify-content:space-between;gap:14px}
-.next .foot span+span{text-align:right}
-.blank{min-height:280px;margin-top:4px}
-.blank .h{font-size:var(--fs-page);margin-bottom:10px}
-.blank .btn{margin-top:auto}
+/* ---- frame: search, page, bar ---- */
+#app,#bar{max-width:var(--wide);margin-inline:auto}
+#app{padding:0 var(--gutter) calc(var(--bar) + 14px + var(--safe-b))}
+.top{display:flex;align-items:center;gap:10px;padding:12px 0 10px}
+.find{flex:1;position:relative;color:var(--soft)}
+.find>svg{position:absolute;left:14px;top:12px;pointer-events:none}
+.find input{display:block;height:var(--tap);min-height:0;padding:0 12px 0 43px;background:var(--paper);border-radius:22px}
+.find input:not(:placeholder-shown){padding-right:46px}      /* room for the clear button */
+.find .ib{position:absolute;right:0;top:0;background:none;box-shadow:none}
+#gear .ib i,.set h2 i{min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--red);color:#fff;font-style:normal;font-size:var(--fs-s);font-weight:var(--w-bold);line-height:22px;text-align:center}
+#gear .ib i{position:absolute;right:-5px;top:-5px}
+.set h2 i{display:inline-block;vertical-align:2px;margin-left:4px}
+#views{position:sticky;top:0;z-index:10;display:flex;justify-content:space-between;gap:8px;margin:0 calc(-1*var(--gutter)) 6px;padding:8px var(--gutter) 10px;background:var(--wall)}
+#jump{padding:0 11px 0 15px;gap:5px;white-space:nowrap;font-variant-numeric:tabular-nums}
+#bar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;background:var(--paper);box-shadow:0 -1px 0 var(--edge);padding:9px 10px calc(9px + var(--safe-b))}
+#bar::before{content:'';position:absolute;inset:0 -50vw;background:var(--paper);box-shadow:0 -1px 0 var(--edge);z-index:-1}   /* the bar's paper runs the width of a wide screen */
+#bar button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:48px;border-radius:24px;position:relative}
+#bar .add{padding:0 18px 0 14px;font-weight:var(--w-bold)}
+#bar .add:active{transform:translateY(2px);box-shadow:none}
+#bar [aria-current]{color:var(--red);font-weight:var(--w-bold)}
+#bar [aria-current]::after{content:'';position:absolute;bottom:1px;left:50%;width:44px;margin-left:-22px;height:4px;border-radius:2px;background:var(--red)}
 
-/* ---- ideas ---- */
-.cats{display:flex;margin:0 calc(-1*var(--gutter));padding:0 3px;overflow-x:auto;scrollbar-width:none;font-size:var(--fs-m)}
-.cats::-webkit-scrollbar,.strip::-webkit-scrollbar{display:none}
-.cats button{flex:none;padding:0 9px;text-align:center;min-width:var(--tap);min-height:var(--tap);opacity:var(--quiet)}
-.li{display:flex;width:100%;justify-content:space-between;align-items:baseline;gap:14px;min-height:46px;padding:7px 0}
-.li .h{font-size:var(--fs-name);line-height:1.1}
-.li .q{font-size:var(--fs-s);flex:none;max-width:40%;text-align:right}
-.li.done .h{text-decoration:line-through;text-decoration-thickness:2px;opacity:var(--quiet)}
-#pick{background:var(--ink);color:var(--paper);--g:var(--ink);--k:var(--paper);height:100%}
-#pick .sheet-body{display:flex;flex-direction:column;padding:14px var(--gutter) calc(18px + var(--safe-b))}
-#pick h1{font-size:calc(var(--fs-pick)*var(--fit,1));margin:10px 0 12px}
-#pick p{margin-bottom:auto;padding-bottom:20px}
-#pick .ib{margin:-6px -6px 0 auto}
-
-/* ---- days ---- */
-.day{display:block;width:100%;background:var(--g);color:var(--k);transition:background .35s,color .35s}
-.day:active{opacity:1}
-.day .t{display:block;padding:12px var(--gutter) 26px}   /* nearer its own photos than the next day's */
-.day .s{display:block;font-size:var(--fs-m)}
-.day .h{font-size:var(--fs-name);margin-bottom:5px}
-.day.bare{--g:var(--paper);--k:var(--ink);background:var(--g);color:var(--k)}
-.day.bare{padding:16px var(--gutter)}
-.day.bare .t{padding:12px 14px 14px;border:var(--edge) solid}
-.day.bare+.day.bare{padding-top:0}
-.ph{position:relative;display:block;overflow:hidden;width:100%}
-.ph img{width:100%;height:100%;object-fit:cover}
-.lead{max-height:min(460px,84dvh)}
-.jrow{display:flex;gap:var(--gap)}
-.jrow+.jrow,.jrow+.lab,.lead+.jrow{margin-top:var(--gap)}
-.tag{position:absolute;right:0;bottom:0;padding:3px 0 1px 8px;background:var(--g);color:var(--k);font-size:var(--fs-s);font-weight:var(--w-bold);line-height:1.4;pointer-events:none}   /* a notch in the photo, so it can't be taken for a button */
-.more{position:absolute;inset:0;display:grid;place-items:center;background:#0009;color:#fff;font-size:var(--fs-say);font-weight:var(--w-bold)}
+/* ---- photos: white prints ---- */
+.ph{position:relative;display:block;box-sizing:content-box;width:calc(100% - 10px);border:5px solid #fff;border-radius:4px;background:#f1e6d0;box-shadow:var(--lift);overflow:hidden}
+.ph img{width:100%;height:100%;object-fit:cover;border-radius:1px}
+.ph.none{display:grid;place-items:center;text-align:center;font-size:var(--fs-s);line-height:1.2;color:var(--soft);background:#f6eedd}
+.row{display:flex;gap:8px;margin-bottom:8px}
+.row .ph{width:auto}
+.tag{position:absolute;right:0;bottom:0;padding:4px 1px 0 7px;border-radius:7px 0 0 0;background:#fff;font-size:var(--fs-s);font-weight:var(--w-bold);line-height:1.1;pointer-events:none}
 #more{height:1px}
-.hit{display:flex;width:100%;align-items:center;gap:14px;padding:5px 0;min-height:82px}
-.hit .ph{width:72px;height:72px;flex:none}
-.hit .none{width:72px;height:72px;flex:none;border:var(--edge) solid var(--k)}
-.hit .h{font-size:20px;margin-bottom:3px}
-.hit .q{font-size:var(--fs-s);display:block}
+/* the photo that leads a page is held by kraft-paper corners */
+.mount{position:relative;width:min(100%,calc(62dvh*var(--r) + 10px));margin:4px auto 16px}
+.mount::after{content:'';position:absolute;inset:-5px;pointer-events:none;background:
+  linear-gradient(135deg,var(--kraft) 49.5%,#0000 50%) 0 0/44px 44px no-repeat,linear-gradient(225deg,var(--kraft) 49.5%,#0000 50%) 100% 0/44px 44px no-repeat,
+  linear-gradient(45deg,var(--kraft) 49.5%,#0000 50%) 0 100%/44px 44px no-repeat,linear-gradient(315deg,var(--kraft) 49.5%,#0000 50%) 100% 100%/44px 44px no-repeat}
+.mount .ph{border-width:7px;width:calc(100% - 14px);box-shadow:var(--shade)}
 
-/* ---- year ---- */
-.yr h2{font-size:var(--fs-name);margin:22px 0 8px}
-.yr h1{font-size:var(--fs-page);margin-top:34px}
-.gr{display:grid;grid-template-columns:repeat(7,1fr);gap:var(--gap)}
-.gr>*{aspect-ratio:1;position:relative;overflow:hidden;display:grid;place-items:center;font-size:var(--fs-s)}
-.gr>span{color:#6b6b6b}
-.gr img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.gr .now{color:var(--ink);font-weight:var(--w-bold);box-shadow:inset 0 0 0 var(--edge) var(--ink)}
-.gr .bare{font-weight:var(--w-bold);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
-.gr .tag{padding:2px 0 0 5px;line-height:1.2}
-.gr.dow{position:sticky;top:52px;z-index:2;background:var(--paper)}
-.gr.dow>*{aspect-ratio:auto;height:26px}
+/* ---- a month: a calendar page with only the days you went out ---- */
+.month{padding:0 12px 16px;overflow:hidden}
+.month>header{background:var(--red);color:#fff;margin:0 -12px 14px;padding:0 16px;height:44px}
+.month>header small{color:#fff}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 10px}
+.cell,.coll{display:flex;flex-direction:column;width:100%}
+.cell .ph,.coll .ph{aspect-ratio:1}
+.when{display:flex;align-items:baseline;gap:5px;margin-top:7px;font-size:var(--fs-s);line-height:1;color:var(--soft)}
+.when b{font-size:var(--fs-l);color:var(--red)}
+#hits .when b{font-size:var(--fs-m)}
+.cell strong,.coll strong{font-size:var(--fs-s);font-weight:var(--w-normal);line-height:1.22;margin-top:4px;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.coll strong{margin-top:9px}
+.end{text-align:center;color:var(--soft);padding:4px 0 10px}
+#pages>.txt{display:flex;margin:4px auto 10px}
+/* a collection is a small pile of prints */
+.pile{position:relative;display:block;margin:3px 4px 0}
+.pile::before,.pile::after{content:'';position:absolute;inset:0;background:#fff;border-radius:4px;box-shadow:var(--lift);transform:rotate(3.5deg)}
+.pile::after{transform:rotate(-2.5deg)}
+.pile .ph{z-index:1}
+#colls .grid+.txt{margin-top:14px}
 
-/* ---- photos ---- */
-.strip{display:flex;gap:10px;margin:0 calc(-1*var(--gutter));padding:0 var(--gutter);overflow-x:auto;scrollbar-width:none}
-.coll{flex:none;width:148px}
-.coll .ph,.coll .none{width:148px;height:148px}
-.coll .none{border:var(--edge) solid var(--k);display:grid;place-items:center}
-.coll .h{font-size:var(--fs-l);line-height:1.15;margin:8px 0 2px;letter-spacing:-.02em;text-wrap:wrap;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
-.coll .q{font-size:var(--fs-s)}
-.pick::after{content:"";position:absolute;top:8px;right:8px;width:26px;height:26px;border:var(--edge) solid #fff;background:#0006}
-.pick[aria-checked=true] img{opacity:.55}
-.pick[aria-checked=true]::after{background:#111 var(--tick) center/20px no-repeat}
-.selbar{position:sticky;top:0;z-index:8;display:flex;align-items:center;gap:0 18px;min-height:52px;padding:0 var(--gutter);background:var(--k);color:var(--g);font-size:var(--fs-m);font-weight:var(--w-bold)}
-#app .selbar{top:52px}
-#wallbar{display:contents}               /* or the bar could only stick inside its own height */
-.selbar b{flex:1}
-.selbar button{min-height:var(--tap);min-width:var(--tap);text-align:center}
-.sq{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:var(--gap)}
-.sq .ph{aspect-ratio:1}
-.arr{display:flex;background:var(--k);color:var(--g)}
-.arr button{flex:1;height:var(--tap);display:grid;place-items:center}
-.arr [aria-pressed=true] svg{fill:currentColor}
+/* the way to any month */
+.months{gap:12px 10px}
+.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--fill);box-shadow:0 2px 0 var(--edge);border-radius:12px;overflow:hidden;padding-bottom:7px;line-height:1.2;min-height:100px}
+.tile img{width:100%;aspect-ratio:16/9;object-fit:cover;margin-bottom:5px}
+.tile.off{background:none;box-shadow:inset 0 0 0 1.5px var(--line);padding:0;color:var(--soft)}
+
+/* ---- the next date hangs on the wall ---- */
+#body>h2{padding:4px 4px 6px;font-size:var(--fs-xl);line-height:1.12}
+.string{display:block;width:100%;height:36px;margin-bottom:-4px;fill:none;stroke:#8a5f2b;stroke-width:2}
+.string circle{fill:var(--red);stroke:none}
+.string+*{position:relative}            /* the string goes behind what hangs from it */
+.hero{display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 16px 16px;overflow:hidden}
+.hero i{align-self:stretch;margin:0 -16px 12px;background:var(--red);color:#fff;font-style:normal;font-weight:var(--w-bold);font-size:var(--fs-l);line-height:44px}
+.hero b{font-size:var(--fs-hero);line-height:.92;color:var(--red);margin-bottom:6px;white-space:nowrap}
+.hero b.run{font-size:58px}
+.hero small{font-size:inherit}
+.hero .big{font-weight:var(--w-bold);margin:10px 0 3px}
+.hero em{display:inline-flex;align-items:center;gap:4px;min-height:var(--tap);padding:0 13px 0 20px;margin-top:13px;border-radius:22px;font-style:normal;font-weight:var(--w-bold)}
 
 /* ---- sheets: every page above the two tabs ---- */
-.overlay{position:fixed;inset:0;z-index:500;display:flex;background:#0009;overscroll-behavior:contain;touch-action:none;animation:fade .16s;--g:var(--paper);--k:var(--ink)}
-.sheet{position:relative;width:100%;max-width:var(--wide);height:100%;margin:0 auto;display:flex;flex-direction:column;background:var(--g);color:var(--k);transition:background .35s,color .35s;animation:up .2s ease-out}
+.overlay{position:fixed;inset:0;z-index:500;display:flex;background:#43302a99;overscroll-behavior:contain;touch-action:none;animation:fade .16s}
+.sheet{position:relative;width:100%;max-width:var(--wide);height:100%;margin:0 auto;display:flex;flex-direction:column;background:var(--paper);--btn:var(--fill);animation:up .2s ease-out}
+.overlay:has(>.sheet>.page),.sheet:has(>.page){background:var(--wall);--btn:var(--paper)}   /* a page, not a panel over one */
 .overlay.low{align-items:flex-end}
-.overlay:has(>.sheet>.page){background:var(--paper)}   /* a page, not a panel over one */
-.low .sheet{height:auto;max-height:min(94dvh,100%)}
+.low .sheet{height:auto;max-height:min(94dvh,100%);border-radius:20px 20px 0 0;overflow:hidden}
 .overlay.over{z-index:750}
 @keyframes up{from{transform:translateY(18px);opacity:.4}to{transform:none;opacity:1}}
 @keyframes fade{from{opacity:0}to{opacity:1}}
-.sheet-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;padding-bottom:calc(28px + var(--safe-b))}
+.sheet-body{flex:1;overflow:hidden auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;padding-bottom:calc(28px + var(--safe-b))}
 .sheet-body[inert]{opacity:.5;transition:opacity .15s .15s}     /* saving */
-.sheet-body.pad{padding-inline:var(--gutter)}
-.sheet-head{display:flex;align-items:center;gap:10px;min-height:56px;padding:6px 6px 6px var(--gutter)}
-.sheet-head h2{flex:1;text-align:center;font-size:var(--fs-say);padding:6px 0;line-height:1.15}
-.sheet-head .txt{text-decoration:none;font-size:var(--fs-l)}
+.sheet-body.pad,.page{padding-inline:var(--gutter)}
+.sheet-head{display:flex;align-items:center;gap:10px;min-height:62px;padding:8px var(--gutter)}
+.sheet-head h2{flex:1;text-align:center;padding:4px 0}
 .low .sheet-head h2{text-align:left}
-.sheet-head .save{background:var(--k);color:var(--g);padding:0 18px;margin-right:10px}
-.float{position:sticky;top:0;z-index:9;height:0;display:flex;justify-content:flex-end;gap:6px;padding-right:10px}
-.float button{height:var(--tap);min-width:var(--tap);margin-top:10px;display:grid;place-items:center;background:#111c;color:#fff;border-radius:22px;font-size:var(--fs-m);font-weight:var(--w-bold)}
-.float .word{padding:0 17px}
-.float b{display:none;flex:1;align-self:flex-start;line-height:var(--tap);position:relative;margin:10px 0 0 var(--gutter);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--fs-l)}
-/* off the photo, the buttons sit on a strip of the page's own colour, so words pass under it */
-.solid .float::before{content:'';position:absolute;inset:0 0 auto;height:60px;background:var(--g);transition:background .35s}
-.solid .float button{position:relative;background:none;color:var(--k)}
-.solid .float .word{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
-.named .float b{display:block}
-.busy .float{display:none}               /* selecting and arranging bring their own bar */
-.page .t{padding:18px var(--gutter) 14px}
-.page .t.high{padding-top:66px}
-.page h1{font-size:var(--fs-page);margin:0 0 10px}
-.in{padding:0 var(--gutter)}
-.places{margin-top:2px;display:flex;flex-wrap:wrap;gap:4px 10px}
-.places i{font-style:normal;opacity:var(--quiet)}
+.ptop{position:sticky;top:0;z-index:9;display:flex;align-items:center;gap:10px;margin:0 calc(-1*var(--gutter));padding:8px var(--gutter) 10px;background:var(--wall)}
+.ptop b{flex:1;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;visibility:hidden}
+.named .ptop b{visibility:visible}
+.ptop .txt:first-child{padding-left:11px}
+.busy .ptop{display:none}                /* selecting and arranging bring their own bar */
+#phead{padding:2px 4px 16px}
+#phead p{margin-top:4px}
+.cap{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:start}
+.cap .when{flex-direction:column;align-items:center;gap:4px;margin:0;color:var(--ink);font-size:var(--fs-m)}
+.cap .when b{font-size:var(--fs-day);line-height:.9;color:var(--red)}
+#idea-did>.btn{margin-bottom:18px}
+#psec{margin-bottom:20px}
+#psec .acts{margin-top:12px}
+.facts{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.facts svg{color:var(--red)}
+
+/* ---- selecting and arranging ---- */
+.pick::after{content:"";position:absolute;top:6px;right:6px;width:28px;height:28px;border-radius:50%;border:2.5px solid #fff;background:#43302a66;box-shadow:0 0 0 1px #43302a55}
+.pick[aria-checked=true] img{opacity:.5}
+.pick[aria-checked=true]::after{background:var(--red) var(--tick) center/19px no-repeat}
+.selbar{position:sticky;top:0;z-index:12;display:flex;flex-wrap:wrap;align-items:center;gap:10px 8px;padding:9px var(--gutter) 11px;margin:0 calc(-1*var(--gutter)) 12px;background:var(--ink);color:#fff}
+.selbar b{flex:1 0 auto}
+.selbar .acts{gap:8px}
+.selbar .txt{padding:0 14px}
+#wallbar .selbar{margin-top:-14px;border-radius:var(--round) var(--round) 0 0}
+#wallbar{display:contents}               /* or the bar could only stick inside its own height */
+#loose>.row:first-child{margin-top:0}
+.sq{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px 12px}
+.sq .ph{aspect-ratio:1!important}
+.arr{display:flex;justify-content:space-between;margin-top:8px}
+.arr [aria-pressed=true]{background:var(--red);color:#fff;box-shadow:0 2px 0 var(--red-edge)}
+.arr [aria-pressed=true] svg{fill:currentColor}
 
 /* ---- reflections and notes ---- */
-.say{padding:16px var(--gutter) 10px}
-.say h3{display:flex;justify-content:space-between;gap:12px;font-size:var(--fs-m);font-weight:var(--w-bold);margin-bottom:7px}
-.say h3 span{font-weight:var(--w-normal);opacity:var(--quiet)}
-.say .ro,.say textarea{font-size:var(--fs-say);line-height:1.32;letter-spacing:-.015em;overflow-wrap:anywhere}
-.say textarea{border-color:var(--k);background:none;color:var(--k);padding:12px}
-.say textarea::placeholder{color:var(--k);opacity:var(--quiet)}
-.say .note{margin-top:8px}
-.small .ro,.small textarea{font-size:var(--fs-l);line-height:1.42;letter-spacing:-.01em}
+.say h3{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.who{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--fill);color:var(--red)}
+.say .ro{overflow-wrap:anywhere}
+.say .btn,.say .note{margin-top:12px}
+.q{color:var(--soft)}
+.seal{background:linear-gradient(152deg,#efcfa6 50%,#0000 50.3%) 0 0/50% 74px no-repeat,linear-gradient(-152deg,#efcfa6 50%,#0000 50.3%) 100% 0/50% 74px no-repeat,#e3b98a;text-align:center;padding:36px 16px 18px}
+.seal h3{flex-direction:column;gap:6px;margin-bottom:2px}
+.seal .who{width:52px;height:52px;background:var(--paper);box-shadow:var(--shade)}
 
 /* ---- lists in user text ---- */
-.body{margin-top:14px;font-size:var(--fs-l);overflow-wrap:anywhere}
+.body{overflow-wrap:anywhere}
 .rt-p{white-space:pre-wrap}
 .rt-p+.md-list,.md-list+.rt-p{margin-top:8px}
 .md-list{list-style:none;margin:2px 0;padding:0}
 .md-list li{position:relative;padding-left:18px;margin:4px 0}
-.md-list li::before{content:'–';position:absolute;left:0}
-.md-list.chk li{display:flex;align-items:center;min-height:var(--tap);margin:0;padding:6px 0 6px 36px;cursor:pointer}
-.md-list.chk li::before,.box::before{content:'';position:absolute;left:0;top:10px;width:24px;height:24px;border:var(--edge) solid var(--k)}
-.md-list.chk [aria-checked=true]::before,.box[aria-checked=true]::before{background:var(--ink) var(--tick) center/18px no-repeat}
-.md-list.chk .done>span:first-child{text-decoration:line-through;opacity:var(--quiet)}
-.donewhen{margin-left:auto;padding-left:12px;font-size:var(--fs-s);opacity:var(--quiet);flex:none}
-.donebox summary{display:flex;align-items:center;gap:8px;min-height:var(--tap);font-size:var(--fs-m);font-weight:var(--w-bold);cursor:pointer;list-style:none}
+.md-list li::before{content:'';position:absolute;left:3px;top:.55em;width:6px;height:6px;border-radius:50%;background:var(--red)}
+.md-list.chk li{display:flex;align-items:center;min-height:var(--tap);margin:0;padding:6px 0 6px 38px;cursor:pointer}
+.md-list.chk li::before{left:0;top:9px;width:26px;height:26px;border-radius:7px;border:2px solid var(--edge);background:#fff}
+.md-list.chk [aria-checked=true]::before{background:var(--red) var(--tick) center/18px no-repeat;border-color:var(--red)}
+.md-list.chk .done>span:first-child{text-decoration:line-through;color:var(--soft)}
+.donewhen{margin-left:auto;padding-left:12px;font-size:var(--fs-s);color:var(--soft);flex:none}
+.donebox{margin-top:10px}
+.donebox summary{display:inline-flex;align-items:center;gap:8px;min-height:var(--tap);padding:0 17px;border-radius:22px;background:var(--btn);box-shadow:0 2px 0 var(--edge);font-weight:var(--w-bold);cursor:pointer;list-style:none}
 .donebox summary::-webkit-details-marker{display:none}
-.donebox summary::after{content:'';width:8px;height:8px;border:solid;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-2px)}
-.donebox[open] summary::after{transform:rotate(225deg) translate(-2px,-2px)}
+.donebox summary::after{content:'';width:8px;height:8px;border:solid;border-width:0 2.4px 2.4px 0;border-radius:1px;transform:translateY(-2px) rotate(45deg)}
+.donebox[open] summary::after{transform:translateY(2px) rotate(225deg)}
+.donebox .md-list{margin-top:8px}
 
 /* ---- forms ---- */
-input,textarea,select{font:inherit;letter-spacing:inherit;color:var(--k);background:var(--g);border:var(--edge) solid var(--k);border-radius:0;padding:11px 12px;width:100%;min-height:48px;outline-offset:0;-webkit-appearance:none;appearance:none}
-input::placeholder,textarea::placeholder{color:#6b6b6b;opacity:1}
-input:focus,textarea:focus,select:focus{outline:2px solid var(--k);outline-offset:0}
+input,textarea,select{font:inherit;color:var(--ink);background:var(--field);border:1.5px solid var(--edge);border-radius:12px;padding:10px 13px;width:100%;min-height:48px;outline-offset:0;-webkit-appearance:none;appearance:none}
+input::placeholder,textarea::placeholder{color:var(--soft);opacity:1}
+input:focus,textarea:focus,select:focus{outline:2.5px solid var(--ink);outline-offset:-1px}
 textarea{display:block;resize:none;overflow:hidden;min-height:96px}
-select{padding-right:38px;background-image:var(--caret);background-repeat:no-repeat;background-position:right 12px center}
+select{padding-right:38px;background-image:var(--caret);background-repeat:no-repeat;background-position:right 14px center}
 input[type=date]{display:block}
 input[type=search]::-webkit-search-cancel-button{display:none}
-input[type=range]{padding:0;border:0;background:none;accent-color:var(--k);-webkit-appearance:auto;appearance:auto}
-label,.lb{display:flex;justify-content:space-between;align-items:flex-end;min-height:30px;margin:14px 0 6px;font-size:var(--fs-m);font-weight:var(--w-bold)}
+input[type=range]{padding:0;border:0;background:none;accent-color:var(--red);-webkit-appearance:auto;appearance:auto}
+label,.lb{display:flex;justify-content:space-between;align-items:center;min-height:30px;margin:16px 0 6px;font-weight:var(--w-bold)}
+.form>label:first-child{margin-top:4px}
+.lb{gap:8px}
 .lb label{margin:0;min-height:0}
-.lb .txt{margin:-10px 0 -12px;justify-content:flex-end}
-.count{font-weight:var(--w-normal);opacity:var(--quiet)}
-.count.low{opacity:1;font-weight:var(--w-bold)}
+.lb .txt{padding:0 14px}
+.count{font-weight:var(--w-normal);font-size:var(--fs-s);color:var(--soft)}
+.count.low{color:var(--red);font-weight:var(--w-bold)}
 .row2{display:flex;gap:12px}.row2>*{flex:1}
 .form .note{margin-top:8px}
-.stop{display:flex;align-items:center;min-height:52px;border-bottom:1px solid var(--rule)}
-.stop .n,.pin-n{width:26px;height:26px;border-radius:50%;background:var(--k);color:var(--g);font-size:var(--fs-s);font-weight:var(--w-bold);display:grid;place-items:center;flex:none}
-.stop .n{margin-right:12px}
-.stop .w{flex:1;padding:7px 0;overflow-wrap:anywhere}
-.stop .w b{display:block;font-weight:var(--w-mid)}
-.stop .w span{display:block;font-size:var(--fs-s);opacity:var(--quiet)}
-.page .stop{border-color:currentColor}
-.stop.free{border:0}
-.t+.in>.lab:first-child{margin-top:0}
-.searchrow{display:flex}
-.searchrow input{border-right:0}
-.searchrow button{padding:0 18px;background:var(--k);color:var(--g);font-weight:var(--w-bold);flex:none}
-.results button{display:block;width:100%;min-height:48px;padding:9px 0;border-bottom:1px solid var(--rule)}
-.results b{font-weight:var(--w-bold)}
-.results button span{display:block;font-size:var(--fs-s);opacity:var(--quiet)}
-.move-row{display:flex;align-items:center;width:100%;min-height:58px;font-size:20px;font-weight:var(--w-bold);line-height:1.15;border-bottom:1px solid var(--rule);overflow-wrap:anywhere}
-#clip-v{width:100%;background:#000;display:block}
+.stop{display:flex;align-items:center;gap:6px;min-height:56px;padding:6px 0;border-bottom:1.5px solid var(--line)}
+.stop:last-child{border-bottom:0}
+.stop .n,.pin-n{width:28px;height:28px;border-radius:50%;background:var(--red);color:#fff;font-size:16px;font-weight:var(--w-bold);display:grid;place-items:center;flex:none}
+.stop .n{margin-right:6px}
+.stop .who{margin-right:6px}
+.stop .w{flex:1;overflow-wrap:anywhere;line-height:1.25}
+.stop .w b{display:block;font-weight:var(--w-normal)}
+.stop .w span{display:block;font-size:var(--fs-s);color:var(--soft)}
+.searchrow{display:flex;gap:8px}
+.stop+.searchrow,.note+.searchrow,#locwrap:not(:empty)+.searchrow{margin-top:10px}
+.bin+.bin{margin-top:16px;padding-top:14px;border-top:1.5px solid var(--line)}
+#backupbox{margin-top:12px}
+#clip-v{width:100%;background:#000;display:block;border-radius:10px}
 .ask .sheet{padding:22px var(--gutter) calc(18px + var(--safe-b))}
-.ask h2{font-size:var(--fs-name);margin-bottom:8px}
+.ask h2{margin-bottom:8px}
 .ask input{margin-top:10px}
-.ask .pair{margin-top:12px}
+.ask .pair{margin-top:18px}
 
-/* ---- maps: the tiles go grey so that colour still only comes from photos ---- */
-.map{height:240px;z-index:1;isolation:isolate}
-.map .leaflet-tile-pane{filter:grayscale(1) contrast(.86) brightness(1.1)}
-.leaflet-container{font:inherit;background:#e9e9e9}
-#bigmap{height:calc(100dvh - 152px - var(--safe-b));min-height:240px}
-.mapkeys{display:flex;align-items:center;gap:16px;height:var(--tap);padding:0 var(--gutter);font-size:var(--fs-m);font-weight:var(--w-bold)}
-.box{position:relative;height:var(--tap);padding-left:31px;white-space:nowrap}
-.box .pin-idea{display:inline-block;width:16px;height:16px;border-width:5px;transform:none;margin-left:2px;vertical-align:-2px}
-.mapkeys select{width:auto;field-sizing:content;font-size:16px;margin-left:-4px;min-height:var(--tap);border:0;padding:0 24px 0 6px;background-position:right 2px center;max-width:46%;text-overflow:ellipsis}
-.pin-home{width:max-content;display:flex;align-items:center;gap:5px;background:#111;color:#fff;padding:3px 8px 3px 5px;font-size:var(--fs-s);font-weight:var(--w-bold);line-height:1.4;white-space:nowrap;box-shadow:0 0 0 1.5px #fff;transform:translate(-50%,-50%)}
-.tight .pin-home b{display:none}.tight .pin-home{padding:3px 5px}
-.pin-home b{font-weight:inherit}
-.pin-n{background:#111;color:#fff;box-shadow:0 0 0 2px #fff;transform:translate(-50%,-50%)}
-.pin-idea{width:20px;height:20px;border-radius:50%;background:#fff;border:6px solid #111;box-shadow:0 0 0 2px #fff;transform:translate(-50%,-50%)}
-.pin-mem{position:relative;width:46px;height:46px;border:2px solid #fff;background:#111;box-shadow:0 1px 5px #0007;transform:translate(-50%,calc(-100% - 7px))}
+/* ---- maps ---- */
+.map{height:240px;z-index:1;isolation:isolate;border-radius:10px;overflow:hidden}
+.map .leaflet-tile-pane{filter:sepia(.45) saturate(.85) brightness(1.03)}
+.leaflet-container{font:inherit;background:#f3e6c8}
+.card .map+*{margin-top:6px}
+[data-v=map] #views{margin-bottom:0}
+#bigmap{height:calc(100dvh - 184px - var(--bar) - var(--safe-b));min-height:260px;margin:0 calc(-1*var(--gutter)) calc(-14px);border-radius:0}
+.mapkeys{display:flex;align-items:center;gap:8px;padding:0 0 10px}
+.mapkeys .chips{margin:0;flex-wrap:nowrap;flex:none}
+.mapkeys select{width:auto;field-sizing:content;font-size:16px;font-weight:var(--w-bold);min-height:var(--tap);border:0;border-radius:22px;padding:0 30px 0 14px;background:var(--caret) right 12px center no-repeat var(--btn);text-overflow:ellipsis}
+.pin-home{width:max-content;display:flex;align-items:center;gap:5px;background:var(--ink);color:#fff;border-radius:15px;padding:4px 11px 4px 7px;font-size:var(--fs-s);line-height:1.4;white-space:nowrap;box-shadow:0 0 0 1.5px #fff;transform:translate(-50%,-50%)}
+/* with no room for the names, a home is a little house, outlined so two close ones stay two */
+.tight .leaflet-marker-icon:has(.pin-home){filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff)}
+.tight .pin-home b{display:none}
+.tight .pin-home{width:42px;height:44px;justify-content:center;padding:12px 0 0;border-radius:0;box-shadow:none;clip-path:polygon(50% 0,100% 40%,100% 100%,0 100%,0 40%)}
+.pin-n{box-shadow:0 0 0 2px #fff;transform:translate(-50%,-50%)}
+.pin-idea{width:32px;height:32px;border-radius:50%;background:var(--paper);color:var(--red);display:grid;place-items:center;box-shadow:0 0 0 2px var(--red),0 2px 5px #0005;transform:translate(-50%,-50%)}
+.pin-mem{position:relative;width:56px;height:56px;border:4px solid #fff;border-radius:4px;background:#f6eedd;box-shadow:0 2px 6px #0006;transform:translate(-50%,calc(-100% - 7px))}
 /* it stands on its spot, so a home at the same spot stays in view under it */
-.pin-mem::after{content:'';position:absolute;left:50%;top:100%;margin:1px 0 0 -7px;border:7px solid transparent;border-top-color:#fff;border-bottom:0}
+.pin-mem::after{content:'';position:absolute;left:50%;top:100%;margin:3px 0 0 -7px;border:7px solid transparent;border-top-color:#fff;border-bottom:0}
 .leaflet-container .pin-mem img{position:absolute;inset:0;width:100%!important;height:100%!important;object-fit:cover}
+.pin-mem i{position:absolute;left:50%;top:-15px;transform:translateX(-50%);height:23px;padding:0 8px;border-radius:12px;background:var(--red);color:#fff;font-style:normal;font-size:var(--fs-s);font-weight:var(--w-bold);line-height:23px;white-space:nowrap}
 .leaflet-container .leaflet-control-attribution{font-size:12px;color:#444}
-.pin-mem i{right:-9px;top:-9px}
-.tools .ib{position:relative}
-.tools i{right:0;top:0;color:var(--g)!important;background:var(--k)!important}
-.pin-mem i,.tools i{position:absolute}
-.set h2 i{display:inline-block;vertical-align:3px;margin-left:2px;letter-spacing:0}
-.pin-mem i,.tools i,.set h2 i{min-width:22px;height:22px;padding:0 5px;border-radius:11px;background:#111;color:#fff;font-style:normal;font-size:var(--fs-s);font-weight:var(--w-bold);line-height:22px;text-align:center}
-.leaflet-popup-content-wrapper{border-radius:0;border:var(--edge) solid #111;box-shadow:none;color:#111}
-.leaflet-popup-tip-container{display:none}
-.leaflet-popup-content-wrapper::after{content:'';position:absolute;left:50%;top:100%;margin-left:-8px;border:8px solid transparent;border-top-color:#111;border-bottom:0}
-.leaflet-popup{margin-bottom:26px}
-.leaflet-popup-content{margin:12px 14px 6px;min-width:190px;font-size:var(--fs-m);line-height:1.4}
-.leaflet-container a.leaflet-popup-close-button{width:44px;height:44px;font:24px/44px var(--font);color:#111}
-.leaflet-popup .go span:first-child{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
-.leaflet-popup-content .h{font-size:var(--fs-l);padding-right:30px;letter-spacing:-.02em}
-.leaflet-container .txt{color:#111}
-.go{display:flex;align-items:center;width:100%;min-height:var(--tap);font-weight:var(--w-bold);line-height:1.2}
-.go .q{font-weight:var(--w-normal);margin-left:auto;padding-left:12px;flex:none}
+.leaflet-popup-content-wrapper{border-radius:var(--round);background:var(--paper);box-shadow:var(--shade);color:var(--ink);--btn:var(--fill)}
+.leaflet-popup-tip{background:var(--paper)}
+.leaflet-popup-content{margin:14px 16px 16px;min-width:200px;font-size:var(--fs-s);line-height:1.4}
+.leaflet-popup-content .acts{margin-top:12px}
+.leaflet-container a.leaflet-popup-close-button{width:44px;height:44px;font:26px/44px var(--font);color:var(--ink)}
+.leaflet-popup-content .h{display:block;font-size:var(--fs-m);font-weight:var(--w-bold);line-height:1.2;padding-right:30px;margin-bottom:2px}
+.leaflet-container a.txt{color:var(--ink)}
+.txt,.leaflet-container .txt{font-size:16.5px}
 
 /* ---- photo viewer ---- */
-#viewer{position:fixed;inset:0;z-index:700;display:flex;flex-direction:column;background:#111;color:#fff;--g:#111;--k:#fff}
-.v-top{display:flex;align-items:center;justify-content:space-between;min-height:52px;padding:4px 6px 4px var(--gutter);font-weight:var(--w-bold)}
+#viewer{position:fixed;inset:0;z-index:700;display:flex;flex-direction:column;background:#1f1613;color:#fff;--btn:#4a3a33;--edge:#0000}
+#viewer .txt,#viewer .ib{color:#fff}
+.v-top{display:flex;align-items:center;justify-content:space-between;min-height:60px;padding:8px var(--gutter);font-weight:var(--w-bold)}
 #viewer .v-img{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;touch-action:none;overflow:hidden;position:relative}
-#viewer .v-img img,#viewer .v-img video{max-width:100%;max-height:100%;object-fit:contain;will-change:transform;background:none}
+#viewer .v-img img,#viewer .v-img video{max-width:100%;max-height:100%;object-fit:contain;will-change:transform}
 .v-busy,.v-fail{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3}
 .v-busy{pointer-events:none;width:30px;height:30px;border:3px solid #fff5;border-top-color:#fff;border-radius:50%;animation:vspin .8s linear infinite}
 @keyframes vspin{to{transform:translate(-50%,-50%) rotate(360deg)}}
-.v-fail{background:#000;padding:12px 16px;text-align:center;width:max-content;max-width:80%}
-.v-cap{padding:12px var(--gutter) 0;max-height:28vh;overflow-y:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:var(--fs-l)}
-.v-low{padding:4px var(--gutter) calc(8px + var(--safe-b));display:flex;flex-wrap:wrap;align-items:center;gap:0 20px}
-.v-low .go{width:100%}
-.v-low .turn{margin-left:auto;display:flex;margin-right:-10px}
+.v-fail{background:var(--ink);border-radius:var(--round);padding:12px 16px;text-align:center;width:max-content;max-width:80%}
+.v-cap{padding:12px var(--gutter) 0;max-height:28vh;overflow-y:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+.v-low{padding:10px var(--gutter) calc(12px + var(--safe-b));display:flex;flex-wrap:wrap;align-items:center;gap:10px 6px}
+#viewer .v-low .txt{padding:0 11px;font-size:15.5px}
+.v-low .turn{margin-left:auto;display:flex;gap:8px}
 
-/* ---- sign in, first run, settings ---- */
-.hello{min-height:100dvh;margin-bottom:calc(-1*(var(--bar) + var(--safe-b)));padding:max(28px,7dvh) var(--gutter) 28px;display:flex;flex-direction:column}
-.hello h1{font-size:46px;margin:22px 0 6px}
-.hello .btn{margin-top:18px}
-.jul{width:112px;height:112px;border:var(--edge) solid var(--ink);padding:9px 10px 0;font-weight:var(--w-bold);font-size:var(--fs-l);line-height:1;letter-spacing:0}
-.jul b{display:block;font-size:74px;line-height:.98;letter-spacing:-.06em;margin-left:-4px}
-.steps p{margin:14px 0}
-.set{padding-top:26px}
-.set h2{font-size:var(--fs-name);margin-bottom:6px}
-.set .stop{min-height:60px}
+/* ---- sign in, first run, settings, pick one ---- */
+.hello{min-height:100dvh;margin-bottom:calc(-14px - var(--bar) - var(--safe-b));padding:max(20px,5dvh) 0 28px}
+.hello h1{text-align:center;margin:16px 0 4px;font-size:34px}
+.hello>p{text-align:center;margin-bottom:18px}
+.hello .btn+.btn{margin-top:14px}
+.hello .card .btn{margin-top:18px}
+.jul{width:128px;margin:0 auto;padding-bottom:10px;text-align:center;overflow:hidden;line-height:1;font-weight:var(--w-bold);font-size:var(--fs-l)}
+.jul span{display:block;background:var(--red);color:#fff;margin:0 -14px;padding:9px 0 8px}
+.jul b{display:block;font-size:var(--fs-hero);line-height:.95;color:var(--red);padding-top:8px}
+.jul.card{padding-top:0;margin-bottom:0}
+.steps p{margin:10px 0}
+.pickone{display:flex;flex-direction:column;justify-content:center;min-height:100%;padding-block:16px calc(24px + var(--safe-b))}
+.pickone .ib{position:absolute;right:var(--gutter);top:12px}
+.pickone .card{text-align:center;padding:30px 20px 26px;margin-bottom:22px}
+.pickone h1{font-size:calc(40px*var(--fit,1))}
+.pickone .leaf{margin:0 auto 16px;width:64px;height:64px}
+.pickone .card p{margin-top:8px;color:var(--soft)}
 
-/* ---- toast ---- */
-#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + var(--safe-b));z-index:800;max-width:88vw;width:max-content;padding:11px 18px;background:#111;color:#fff;box-shadow:0 0 0 2px #fff;font-weight:var(--w-bold);text-align:center;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + var(--safe-b));z-index:800;max-width:88vw;width:max-content;padding:11px 19px;border-radius:22px;background:var(--ink);color:#fff;box-shadow:0 0 0 1.5px #fff;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s}
 #toast.show{opacity:1}
 
-:root{--tick:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.4' stroke-linecap='square'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E");
-  --caret:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' fill='none' stroke='%23111' stroke-width='2.4'%3E%3Cpath d='m1.5 1.5 5.5 5.5 5.5-5.5'/%3E%3C/svg%3E")}
-@media(orientation:landscape) and (max-height:500px){.top,.sheet-head{min-height:48px}.next{aspect-ratio:auto;min-height:190px}}
+:root{--tick:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E");
+  --caret:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' fill='none' stroke='%2343302a' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m1.5 1.5 5.5 5.5 5.5-5.5'/%3E%3C/svg%3E")}
+@media(max-width:374px){.seg button{padding:0 11px}.chips button{padding:0 12px 0 10px}.mapkeys select{padding-left:10px}}
 @media(prefers-reduced-motion:reduce){*,::before,::after{animation-duration:0s!important;transition-duration:0s!important}}
 </style>
 </head>
@@ -374,7 +394,7 @@ const PARTNERS={A:{name:'Mr. Soccerboy',emailHash:'9ed83fa4276eb047b246d4ad094cf
 let db=null;
 const S={ready:false,cfgOk:false,authKnown:false,user:null,settings:null,lost:null,places:{},ideas:[],dates:[],photos:[],colls:[],
   me:localStorage.getItem('dj_me')||null,
-  tab:'ideas',view:'days',finding:false,feed:10,wall:90,ideaFilter:'all',ver:null,backup:null};
+  tab:'ideas',view:'dates',q:'',year:'',mapYear:'',wall:90,allColls:false,ideaFilter:'all',ver:null,backup:null};
 const TITLE_MAX=80;                 // ~3 wrapped lines in a sheet head at 390px
 // maxlength stops typing without saying why, so the field says how much room is left.
 // Titles saved before the cap can exceed it, so the over case has to read sensibly too.
@@ -468,7 +488,8 @@ function relDay(i){
 // the year only where it isn't this one
 const thisYear=ds=>ds.slice(0,4)===todayStr().slice(0,4);
 const dayRange=i=>{const e=ideaEnd(i);return e>i.when?(thisYear(e)?fmtRange(i.when,e).replace(/, \d{4}$/,''):fmtRange(i.when,e)):dayShort(i.when)};
-const whenLine=i=>{const r=relDay(i);return ideaEnd(i)<todayStr()?'Was '+dayRange(i):r?`${r[0].toUpperCase()+r.slice(1)}, ${dayRange(i)}`:dayRange(i)};
+const cap=t=>t&&t[0].toUpperCase()+t.slice(1);
+const whenLine=i=>{const r=relDay(i);return ideaEnd(i)<todayStr()?'Was '+dayRange(i):r?`${cap(r)}, ${dayRange(i)}`:dayRange(i)};
 const whenShort=i=>!i.when?'':ideaEnd(i)<todayStr()?'was '+dayRange(i):relDay(i)||dayRange(i);
 // "We did this" is a tally on the idea, not a link to a memory: a real date usually spans
 // several activities, and memories are logged from the Journal. `did` holds one timestamp
@@ -480,8 +501,8 @@ const timesTxt=n=>n===1?'once':n===2?'twice':`${n} times`;
 function didHTML(i){
   const d=didOf(i);
   if(!d.length)return `<button class="btn" onclick="markDid('${i.id}')">We did this</button>`;
-  return `<p class="lab">Done ${timesTxt(d.length)}</p><button class="btn" onclick="markDid('${i.id}')">We did it again</button>
-    <button class="txt" onclick="undoDid('${i.id}')">Undo last time</button>`;
+  return `<section class="card"><header><h2>Done ${timesTxt(d.length)}</h2></header><button class="btn" onclick="markDid('${i.id}')">We did it again</button>
+    <button class="txt" onclick="undoDid('${i.id}')">Undo last time</button></section>`;
 }
 function paintDid(i){const el=$('idea-did');if(el)el.innerHTML=didHTML(i)}
 function markDid(id){
@@ -506,11 +527,27 @@ const IC={plus:'<path d="M12 5v14M5 12h14"/>',search:'<circle cx="11" cy="11" r=
   x:'<path d="m6 6 12 12M18 6 6 18"/>',lock:'<rect x="5" y="11" width="14" height="9"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
   left:'<path d="m14.5 5-7 7 7 7"/>',right:'<path d="m9.5 5 7 7-7 7"/>',up:'<path d="m5 14.5 7-7 7 7"/>',down:'<path d="m5 9.5 7 7 7-7"/>',
   pen:'<path d="M5 19l1-4.5L16.5 4 20 7.5 9.5 18z"/>',star:'<path d="m12 4 2.5 5.2 5.7.8-4.1 4 1 5.7L12 17l-5.1 2.7 1-5.7-4.1-4 5.7-.8z"/>',
-  home:'<path d="M4 11.5 12 5l8 6.5M6.5 10v9h11v-9"/>'};
-const icon=(n,s=24)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
+  tick:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  bulb:'<path d="M9 17.5h6M10 21h4M12 3a6.5 6.5 0 0 0-3.8 11.8c.5.4.8 1 .8 1.7v1h6v-1c0-.7.3-1.3.8-1.7A6.5 6.5 0 0 0 12 3z"/>',
+  cal:'<path d="M5 5.5h14a1.5 1.5 0 0 1 1.5 1.5v11.5a1.5 1.5 0 0 1-1.5 1.5H5a1.5 1.5 0 0 1-1.5-1.5V7A1.5 1.5 0 0 1 5 5.5zM3.5 10h17M8 3v4M16 3v4"/>',
+  // the two of you
+  A:'<path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 8.3l3.6 2.6-1.4 4.2H9.8l-1.4-4.2zM12 3.2v5.1M15.6 10.9l4.9-1.7M14.2 15.1l3 4.1M9.8 15.1l-3 4.1M8.4 10.9 3.5 9.2"/>',
+  B:'<path d="M7 3h10v9H7zM12 3v9M5 12h14v3.5H5zM7 15.5V21M17 15.5V21"/>',
+  'Food & drink':'<path d="M3 11h18a9 9 0 0 1-6 8.5V21H9v-1.5A9 9 0 0 1 3 11zM9 3c-1.5 2 1.5 3 0 5M14 3c-1.5 2 1.5 3 0 5"/>',
+  'Outdoors':'<path d="M2 20 9 7l4.5 8L16 11l6 9zM17.5 4.5a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6z"/>',
+  'Arts & culture':'<path d="M4 4h16v8a8 8 0 0 1-16 0zM8 9h.01M16 9h.01M8.5 13.5c2 2 5 2 7 0"/>',
+  'At home':'<path d="M5 11V7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v4M3 11a2 2 0 0 1 4 0v3h10v-3a2 2 0 0 1 4 0v7H3zM6 18v2M18 18v2"/>',
+  'Adventure':'<path d="M13 2 5 14h6l-1 8 9-13h-6z"/>',
+  'Day trip':'<path d="M3 16.5v-4l2.3-5A2.2 2.2 0 0 1 7.3 6h9.4a2.2 2.2 0 0 1 2 1.5l2.3 5v4zM3.5 12.5h17M6.5 16.5V19M17.5 16.5V19"/>',
+  'Other':'<path d="M12 3c1 5 3 7 8 9-5 2-7 4-8 9-1-5-3-7-8-9 5-2 7-4 8-9z"/>'};
+const icon=(n,s=24)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]||IC.Other}</svg>`;
 const ib=(n,label,js,more='')=>`<button class="ib" aria-label="${esc(label)}" onclick="${js}" ${more}>${icon(n)}</button>`;
 // for "Pick one for us", which has to fit one screen: long names step down in size
-const fitT=t=>{const n=[...(t||'')].length;return n>24?` style="--fit:${n>44?.6:.78}"`:''};
+const fitT=t=>{const n=[...(t||'')].length;return n>24?` style="--fit:${n>44?.66:.82}"`:''};
+const who=k=>`<span class="who">${icon(k)}</span>`;
+// a row that opens something: always the same shape, ending in an arrow
+const row=(lead,title,js,{sub='',end=''}={})=>`<button class="li" onclick="${js}">${lead}<span class="t">${title}${sub?`<small>${sub}</small>`:''}</span>${end?`<small>${end}</small>`:''}${icon('right',18)}</button>`;
+const chip=(on,label,js,{ic='',at=`aria-pressed="${on}"`}={})=>`<button ${at} onclick="${js}">${on?icon('tick',18):ic?icon(ic,18):''}${label}</button>`;
 
 // Drawing goes through put()/patch(), which leave the page alone when nothing in it has
 // changed. Firestore re-sends whole collections whenever either phone touches anything, and
@@ -519,9 +556,7 @@ const fitT=t=>{const n=[...(t||'')].length;return n>24?` style="--fit:${n>44?.6:
 // state would look like "nothing changed" and be skipped.
 function put(el,html){
   if(!el||el._h===html)return false;
-  const side=[...el.querySelectorAll('.cats,.strip')].map(e=>[e.classList[0],e.scrollLeft]);   // keep rows where they were swiped to
   el._h=html;el.innerHTML=html;wake(el);
-  side.forEach(([c,x])=>{const e=x&&el.querySelector('.'+c);if(e)e.scrollLeft=x});
   return true;
 }
 function patch(el,parts){
@@ -536,12 +571,12 @@ function patch(el,parts){
 }
 function stale(el){for(;el;el=el.parentElement)el._h=null}
 // What you're reading stays where it is when something arrives above it. Chrome does this by
-// itself and Safari doesn't, so the app does it for both (style.css turns Chrome's off). The page is
-// held by whichever memory, idea or photo is on screen, found again by id after the redraw.
-const HELD='.day,.li,.frame,.hit,#wall .ph',heldId=e=>e.dataset.id||e.getAttribute('onclick');
+// itself and Safari doesn't, so the app does it for both (the CSS turns Chrome's off). The page is
+// held by whichever date, idea or photo is on screen, found again by id after the redraw.
+const HELD='.cell,.li,.hero,.coll,#wall .ph',heldId=e=>e.dataset.id||e.getAttribute('onclick');
 function holdPage(draw){
   if(!(scrollLocks?lockedY:window.scrollY))return draw();      // at the top, new things should show
-  const list=[...document.querySelectorAll(HELD)],at=list.findIndex(e=>e.getBoundingClientRect().bottom>60);
+  const list=[...document.querySelectorAll(HELD)],at=list.findIndex(e=>e.getBoundingClientRect().bottom>70);
   const seen=at<0?[]:list.slice(at,at+8).map(e=>[heldId(e),e.getBoundingClientRect().top]);
   draw();
   const now=new Map([...document.querySelectorAll(HELD)].map(e=>[heldId(e),e])),s=seen.find(([id])=>now.has(id));
@@ -553,16 +588,15 @@ function holdPage(draw){
 // Not at its very top: a page opens there, and its cover is drawn a moment after its words.
 function holdSheet(box,draw){
   const f=document.activeElement,y=box.getBoundingClientRect().top+60;
-  const a=box.contains(f)&&/^(TEXTAREA|INPUT)$/.test(f.tagName)?f:box.scrollTop?[...box.children].find(e=>!e.matches('.float')&&e.getBoundingClientRect().bottom>y):null;
+  const a=box.contains(f)&&/^(TEXTAREA|INPUT)$/.test(f.tagName)?f:box.scrollTop?[...box.children].find(e=>!e.matches('.ptop')&&e.getBoundingClientRect().bottom>y):null;
   const was=a&&a.getBoundingClientRect().top;
   draw();
   if(a&&a.isConnected)box.scrollTop+=a.getBoundingClientRect().top-was;
 }
-// Fresh markup names its photos by id; this supplies the thumbnails, colours and sharp copies.
+// Fresh markup names its photos by id; this supplies the thumbnails and sharp copies.
 function wake(root){
   const all=s=>[...(root.matches(s)?[root]:[]),...root.querySelectorAll(s)],imgs=all('img[data-t]');
   if(imgs.length){const by=new Map(S.photos.map(p=>[p.id,p]));imgs.forEach(i=>{const p=by.get(i.dataset.t);if(p)i.src=p.thumb})}
-  all('[data-tone]').forEach(tint);
   if(sharpIO)all('[data-sharp]').forEach(b=>sharpIO.observe(b));
 }
 
@@ -592,76 +626,8 @@ function rowsOf(list,per){
   return out;
 }
 
-// ══════════ colour from a photo ══════════
-// A memory's page is its cover photo's strongest hue at one of three depths, by how bright
-// the photo is. Worked out in OKLCH so every hue comes out equally readable, then handed to
-// CSS as plain hex. Nothing is stored: it is read off the thumbnail each time the app opens.
-const toLin=v=>(v/=255)<=.04045?v/12.92:((v+.055)/1.055)**2.4;
-function toOklab(r,g,b){
-  r=toLin(r);g=toLin(g);b=toLin(b);
-  const l=Math.cbrt(.4122214708*r+.5363325363*g+.0514459929*b),m=Math.cbrt(.2119034982*r+.6806995451*g+.1073969566*b),s=Math.cbrt(.0883024619*r+.2817188376*g+.6299787005*b);
-  return [.2104542553*l+.793617785*m-.0040720468*s,1.9779984951*l-2.428592205*m+.4505937099*s,.0259040371*l+.7827717662*m-.808675766*s];
-}
-function oklchHex(L,C,h){
-  const a=Math.cos(h*Math.PI/180),b=Math.sin(h*Math.PI/180);let rgb;
-  for(;;C-=.004){                               // a colour the screen can't show loses strength, not hue
-    const c=Math.max(0,C),l=(L+(.3963377774*a+.2158037573*b)*c)**3,m=(L-(.1055613458*a+.0638541728*b)*c)**3,s=(L-(.0894841775*a+1.291485548*b)*c)**3;
-    rgb=[4.0767416621*l-3.3077115913*m+.2309699292*s,-1.2684380046*l+2.6097574011*m-.3413193965*s,-.0041960863*l-.7034186147*m+1.707614701*s];
-    if(c===0||rgb.every(v=>v>=-.0005&&v<=1.0005))break;
-  }
-  return '#'+rgb.map(v=>{v=Math.min(1,Math.max(0,v));v=v<=.0031308?v*12.92:1.055*v**(1/2.4)-.055;return Math.round(v*255).toString(16).padStart(2,'0')}).join('');
-}
-// hue, strength of colour, brightness → [ground, ink]
-function toneFor(h,c,l){
-  const k=Math.min(1,Math.max(0,(c-.02)/.04));  // a nearly grey photo gets a nearly grey page
-  const [g,i]=l<.42?[[.24,.07],[.95,.035]]:l<.52?[[.39,.1],[.98,.02]]:[[.83,.115],[.2,.06]];
-  return [oklchHex(g[0],g[1]*k,h),oklchHex(i[0],i[1]*k,h)];
-}
-function readTone(img){
-  const n=36,c=document.createElement('canvas');c.width=c.height=n;
-  const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0,n,n);
-  const d=x.getImageData(0,0,n,n).data,bins=new Float64Array(36),px=[];let sumL=0;
-  for(let i=0;i<d.length;i+=4){
-    const [L,a,b]=toOklab(d[i],d[i+1],d[i+2]),C=Math.hypot(a,b);sumL+=L;
-    if(C<.03)continue;
-    const h=(Math.atan2(b,a)*180/Math.PI+360)%360;px.push([h,C,a,b]);bins[Math.floor(h/10)%36]+=C;
-  }
-  const lum=sumL/(n*n);if(!px.length)return [0,0,lum];
-  let best=0,top=-1;for(let i=0;i<36;i++){const v=bins[i]+.6*(bins[(i+1)%36]+bins[(i+35)%36]);if(v>top){top=v;best=i}}
-  let a=0,b=0,sc=0,cnt=0;
-  px.forEach(([h,C,pa,pb])=>{const off=Math.abs((h-(best*10+5)+540)%360-180);if(off<=15){a+=pa;b+=pb;sc+=C;cnt++}});
-  return [(Math.atan2(b,a)*180/Math.PI+360)%360,cnt<n*n*.02?0:sc/cnt,lum];
-}
-const tones=new Map(),toneWait=new Set();
-function tint(el){
-  const t=tones.get(el.dataset.tone);
-  if(t){el.style.setProperty('--g',t[0]);el.style.setProperty('--k',t[1]);return}
-  el.style.removeProperty('--g');el.style.removeProperty('--k');
-  const p=S.photos.find(p=>p.id===el.dataset.tone);if(!p||toneWait.has(p.id))return;
-  toneWait.add(p.id);
-  const i=new Image();i.src=p.thumb;
-  i.decode().then(()=>tones.set(p.id,toneFor(...readTone(i))),()=>tones.set(p.id,['#111111','#ffffff'])).then(()=>{
-    toneWait.delete(p.id);
-    document.querySelectorAll(`[data-tone="${p.id}"]`).forEach(tint);paintTop();
-  });
-}
-// In Days the header, the bar and the browser's own edge take the colour of the memory you are on
-function paintTop(){
-  let t=null;
-  if(lastScreen==='main'&&S.tab==='journal'&&S.view==='days'&&!S.finding){
-    if(scrollLocks)return;                      // frozen under a sheet: every position reads wrong
-    const d=[...document.querySelectorAll('.day')].find(e=>e.getBoundingClientRect().bottom>120);
-    t=d&&tones.get(d.dataset.tone);
-  }
-  const st=document.documentElement.style;
-  if(t){st.setProperty('--g',t[0]);st.setProperty('--k',t[1])}else{st.removeProperty('--g');st.removeProperty('--k')}
-  document.querySelector('meta[name=theme-color]').content=t?t[0]:'#ffffff';
-}
-let topTick=0;
-addEventListener('scroll',()=>{if(!topTick)topTick=requestAnimationFrame(()=>{topTick=0;paintTop()})},{passive:true});
-
 // ══════════ sharp copies ══════════
-// Thumbnails are 400px, too soft for a photo the width of the phone, so those load the
+// Thumbnails are 400px, too soft for a photo the width of the phone, so on an open page those load the
 // full-size copy as they come near and drop it again once well past: a long scroll never
 // holds more than a few. Same reads as the viewer (loadFull: on-disk copy first), and a
 // photo that can't be read simply stays as its thumbnail.
@@ -691,8 +657,7 @@ async function swapPic(box,src){
 const secsTag=p=>p.kind==='clip'?`<span class="tag">${p.secs?p.secs+'s ':''}clip</span>`:'';
 const shape=(p,flex)=>`style="${flex?`flex:${ratioOf(p).toFixed(3)} 1 0;`:''}aspect-ratio:${ratioOf(p).toFixed(3)}"`;
 const pic=p=>`<img alt="" data-t="${p.id}">`;
-// a photo inside something else that is tapped as a whole
-const still=(p,{cls='',flex,sharp,over=''}={})=>`<span class="ph ${cls}" ${shape(p,flex)}${sharp?` data-sharp="${p.id}"`:''}>${pic(p)}${over||secsTag(p)}</span>`;
+const print=(p,none)=>p?`<span class="ph">${pic(p)}</span>`:`<span class="ph none">${none}</span>`;
 
 function toast(msg,ms=1800){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),ms)}
 function pname(k){return PARTNERS[k].name}
@@ -715,7 +680,7 @@ const said=(msg,ok)=>ok?toast(msg):toast(`${msg}. ${navigator.onLine?'Still sync
 // `photos` rows whose dateId is this sentinel (Firestore ids are 20 alphanumerics, so it
 // can't collide with a real memory), which keeps upload, clips, the viewer, deletion and
 // backup all working unchanged. A memory's photos read in the couple's chosen order; the
-// album reads newest first, like a camera roll.
+// Album reads newest first, like a camera roll.
 const ALBUM='_album';
 // A photo's dateId is really its owner: a memory, ALBUM, or an album collection. Collection
 // ids are Firestore auto-ids like memory ids, so photosOf/upload/clips/viewer/arrange/cover
@@ -723,18 +688,11 @@ const ALBUM='_album';
 const collOf=id=>S.colls.find(c=>c.id===id);
 const inAlbum=p=>!!p&&(p.dateId===ALBUM||!!collOf(p.dateId));
 const byOrder=(a,b)=>((a.order??a.created)||0)-((b.order??b.created)||0);
-// ALL is every photo there is, for the Photos view: a memory's photos sit at that memory's
-// day (in its own order), the rest at the day they were added. Not a real owner — nothing is
-// ever stored under it.
-const ALL='_all';
-function allPhotos(){
-  const at=new Map(liveDates().map(d=>[d.id,new Date(d.day+'T23:59').getTime()]));
-  const when=p=>at.get(p.dateId)??(p.created||0);
-  return S.photos.filter(p=>at.has(p.dateId)||inAlbum(p))
-    .sort((a,b)=>when(b)-when(a)||String(a.dateId).localeCompare(String(b.dateId))||byOrder(a,b));
-}
-const photosOf=id=>id===ALL?allPhotos():S.photos.filter(p=>p.dateId===id).sort(id===ALBUM?(a,b)=>(b.created||0)-(a.created||0):byOrder);
+const photosOf=id=>S.photos.filter(p=>p.dateId===id).sort(id===ALBUM?(a,b)=>(b.created||0)-(a.created||0):byOrder);
 const liveDates=()=>S.dates.filter(d=>!d.trash);
+// Dates come one year at a time, so the page stays the same length however long you keep at it
+const yearsOf=()=>[...new Set(liveDates().map(d=>(d.day||'').slice(0,4)).filter(Boolean))].sort().reverse();
+const yearNow=()=>{const y=yearsOf();return y.includes(S.year)?S.year:y[0]||''};
 const otherOf=k=>k==='A'?'B':'A';
 // A spot is identified by its rounded coordinates (~1m). Underscores, not dots, because
 // dots would read as nested field paths in Firestore. `meta/places` maps that key to the
@@ -788,7 +746,12 @@ const fmtStamp=ms=>{const d=new Date(ms),now=new Date();
 // the same day at three lengths; each adds the year only when it isn't this one
 const dayFmt=(w,m)=>ds=>{if(!ds)return'';const[y,mo,d]=ds.split('-').map(Number);
   return new Date(y,mo-1,d).toLocaleDateString(undefined,{...(w?{weekday:w}:{}),month:m,day:'numeric',...(thisYear(ds)?{}:{year:'numeric'})})};
-const dayShort=dayFmt('','short'),dayLine=dayFmt('short','short'),dayFull=dayFmt('long','long');
+const dayShort=dayFmt('','short');
+// the parts of a day, for calendar pages: {y, m, d, wd: 'Sat', month: 'December', mon: 'Dec'}
+function dayBits(ds){
+  const [y,m,d]=(ds||todayStr()).split('-').map(Number),at=new Date(y,m-1,d),f=o=>at.toLocaleDateString(undefined,o);
+  return {y,m,d,wd:f({weekday:'short'}),weekday:f({weekday:'long'}),month:f({month:'long'}),mon:f({month:'short'})};
+}
 function todayStr(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
 
 // ══════════ boot ══════════
@@ -852,8 +815,10 @@ function subscribe(){
 }
 
 // ══════════ main render ══════════
-const JUL='<div class="jul" role="img" aria-label="July 19">JUL<b>19</b></div>';
-const waiting=()=>`<div class="hello">${JUL}<h1>ConsoliDated</h1><p class="q">Loading…</p></div>`;
+// something hanging from a nail on the wall: the next dated idea, and JUL 19 when you sign in
+const string=w=>`<svg class="string" viewBox="0 0 354 36" aria-hidden="true"><path d="M${177-w} 36 177 7l${w} 29"/><circle cx="177" cy="7" r="5.5"/></svg>`;
+const JUL=`<div>${string(42)}<div class="jul card" role="img" aria-label="July 19"><span>JUL</span><b>19</b></div></div>`;
+const waiting=()=>`<div class="hello">${JUL}<h1>ConsoliDated</h1><p>Loading…</p></div>`;
 const lostScreen=()=>`<div class="hello">${JUL}<h1>ConsoliDated</h1><p>Couldn’t load your dates (${esc(S.lost||'offline')})</p>
  <button class="btn" onclick="location.reload()">Try again</button><button class="btn ghost" onclick="signOut()">Sign out</button></div>`;
 let lastScreen=null,lastPlace='';
@@ -863,7 +828,8 @@ function render(){
   const screen=!S.cfgOk?'cfg':!S.authKnown?'wait':!S.user?'login':lost?'lost':!S.ready?'load':!S.me?'who':'main';
   const fo=document.activeElement;
   // don't clobber typing during same-screen refreshes — but never block a screen change
-  if(screen===lastScreen&&fo&&app.contains(fo)&&/INPUT|TEXTAREA|SELECT/.test(fo.tagName))return;
+  // (the search field is safe: it is only ever drawn when the tab changes)
+  if(screen===lastScreen&&fo&&app.contains(fo)&&fo.id!=='q'&&/INPUT|TEXTAREA|SELECT/.test(fo.tagName))return;
   if(screen!==lastScreen&&fo&&fo.blur)fo.blur();
   lastScreen=screen;
   bar.hidden=screen!=='main'||S.tab==='settings';
@@ -875,27 +841,37 @@ function render(){
   else if(!S.me)put(app,whoAmI());
   else{
     put(bar,barHTML());
-    const draw=()=>S.tab==='ideas'?put(app,ideasView()):S.tab==='journal'?paintJournal():put(app,settingsView());
-    const place=[S.tab,S.view,S.finding,S.ideaFilter].join();
+    const draw=()=>S.tab==='settings'?put(app,settingsView()):paintMain();
+    const place=[S.tab,S.view,yearNow(),S.ideaFilter,!!S.q].join();
     if(place===lastPlace)holdPage(draw);else draw();
     lastPlace=place;
   }
-  paintTop();
+  here();
 }
-const onLine=on=>on?' aria-current="page"':'';
-const adds=()=>S.tab==='ideas'?'Add an idea':S.view==='photos'?'Add photos':'Log a date';
+const adds=()=>S.tab==='ideas'?'Add idea':S.view==='album'?'Add photos':'Log a date';
 function barHTML(){
-  return `<button${onLine(S.tab==='ideas')} onclick="setTab('ideas')">Ideas</button>
-   <button class="add" aria-label="${adds()}" onclick="addTap()">${icon('plus',28)}</button>
-   <button${onLine(S.tab==='journal')} onclick="setTab('journal')">Journal</button>`;
+  const tab=(t,ic,l)=>`<button${S.tab===t?' aria-current="page"':''} onclick="setTab('${t}')">${icon(ic,22)}${l}</button>`;
+  return `${tab('ideas','bulb','Ideas')}<button class="add" onclick="addTap()">${icon('plus',20)}${adds()}</button>${tab('journal','cal','Journal')}`;
 }
-function addTap(){S.tab==='ideas'?openIdeaForm():S.view==='photos'?pickPhotos(ALBUM):openDateForm()}
-const VIEWS=[['days','Days'],['year','Year'],['photos','Photos'],['map','Map']];
+function addTap(){S.tab==='ideas'?openIdeaForm():S.view==='album'?pickPhotos(ALBUM):openDateForm()}
+// Search is always at the top. What you were looking at waits, hidden, under the results.
 function topHTML(){
-  if(S.finding)return `<header class="top">${searchBox()}</header>`;
-  return `<header class="top">${S.tab==='ideas'?'<h1>Ideas</h1>'
-    :`<h1 class="sr">Journal</h1><div class="views">${VIEWS.map(([k,l])=>`<button${onLine(S.view===k)} onclick="setView('${k}')">${l}</button>`).join('')}</div>`}
-    <div class="tools">${ib('search','Search','openFind()')}${gearHTML()}</div></header>`;
+  const l=S.tab==='ideas'?'Search ideas':'Search dates, places, notes';
+  return `<h1 class="sr">${cap(S.tab)}</h1><header class="top"><div class="find">${icon('search',20)}<input type="search" id="q" aria-label="${l}" placeholder="${l}" enterkeyhint="search" onkeydown="if(event.key==='Enter')this.blur()" oninput="search(this.value)">${ib('x','Clear search','clearSearch()','id="q-x" hidden')}</div><div id="gear"></div></header>`;
+}
+const VIEWS=[['dates','Dates'],['album','Album'],['map','Map']];
+const SHELL={ideas:'',dates:'<div id="views"></div><div id="pages"></div>',
+  album:'<div id="views"></div><section id="colls" class="card"></section><section id="loose" class="card"><div id="wallbar"></div><div id="wall"></div><div id="more"></div></section>',
+  map:'<div id="views"></div><div id="mapkeys" class="mapkeys"></div><div id="bigmap" class="map"></div>'};
+// The outside is only drawn when you change tab or view, so nothing the other phone does can take
+// the search field away while you type.
+function paintMain(){
+  const v=S.tab==='ideas'?'ideas':S.view;
+  put($('app'),`${topHTML()}<div id="body" data-v="${v}">${SHELL[v]}</div><div id="hits"></div>`);
+  put($('gear'),gearHTML());
+  if($('q').value!==S.q)$('q').value=S.q;
+  if(v==='ideas')put($('body'),ideasHTML());else paintJournal();
+  paintHits();
 }
 // only one of you can finish a deletion, so say when it's you it is waiting for
 const toDecide=()=>S.dates.filter(d=>d.trash&&d.trash.by!==S.me).length;
@@ -903,17 +879,15 @@ function gearHTML(){
   const n=toDecide();
   return `<button class="ib" aria-label="Settings${n?`, ${n} in the trash for you to decide`:''}" onclick="setTab('settings')">${icon('gear')}${n?`<i>${n}</i>`:''}</button>`;
 }
-// The search field is the first input to live on the main screen, and render() skips
-// same-screen redraws while an input in #app has focus. Any user-initiated navigation
-// therefore has to drop focus first, or the tap would silently do nothing.
+// render() skips same-screen redraws while a field in #app has focus, and iOS leaves focus in a
+// field when you tap a button. Any user-initiated navigation therefore has to drop focus first,
+// or the tap would silently do nothing.
 function blurActive(){const a=document.activeElement;if(a&&a.blur)a.blur()}
-const FEED=10,WALL=90;                          // memories, photos drawn at a time
-function leave(){blurActive();SEL=null;S.finding=false;S.ideaQ=S.memQ='';S.feed=FEED;S.wall=WALL}
-function setTab(t){leave();if(t==='settings'&&S.tab!=='settings')S.from=S.tab;S.tab=t;render();window.scrollTo(0,0);if(t==='settings')checkBuild()}
+const WALL=90;                          // loose photos drawn at a time
+function leave(){blurActive();SEL=null;S.q='';S.wall=WALL}
+function setTab(t){leave();if(t==='settings'&&S.tab!=='settings')S.from=S.tab;if(t==='ideas')S.year=S.mapYear='';S.tab=t;render();window.scrollTo(0,0);if(t==='settings')checkBuild()}
 function setView(v){leave();S.tab='journal';S.view=v;render();window.scrollTo(0,0)}
-function openFind(){leave();S.finding=true;render();window.scrollTo(0,0);const f=$(findOf()+'-q');if(f)f.focus()}
-function closeFind(){leave();render();window.scrollTo(0,0)}
-const findOf=()=>S.tab==='ideas'?'idea':'mem';
+function setYear(y){blurActive();S.year=y;went=null;render();window.scrollTo(0,0)}
 
 // ══════════ which build am I looking at? ══════════
 // An installed PWA keeps serving whatever HTML iOS last cached, so "did my change land?"
@@ -935,11 +909,11 @@ function paintVer(){const el=$('verline');if(el)el.innerHTML=verHTML()}
 
 function verHTML(){
   const v=S.ver,me=`<b>${esc(BUILD)}</b>`;
-  if(v==='…')return `<span class="note">${me} · checking…</span>`;
-  if(!v)return `<span class="note">${me}</span><br><button class="txt" onclick="checkBuild()">Check for updates</button>`;
-  if(v==='?')return `<span class="note">${me} · couldn’t check for updates</span><br><button class="txt" onclick="checkBuild()">Try again</button>`;
-  if(v===BUILD)return `<span class="note">${me} · up to date</span><br><button class="txt" onclick="checkBuild()">Check again</button>`;
-  return `<span class="note">${me} · </span><b>${esc(v)} is live</b>
+  if(v==='…')return `<p class="note">${me} · checking…</p>`;
+  if(!v)return `<p class="note">${me}</p><button class="txt" onclick="checkBuild()">Check for updates</button>`;
+  if(v==='?')return `<p class="note">${me} · couldn’t check for updates</p><button class="txt" onclick="checkBuild()">Try again</button>`;
+  if(v===BUILD)return `<p class="note">${me} · up to date</p><button class="txt" onclick="checkBuild()">Check again</button>`;
+  return `<p>${me} · <b>${esc(v)} is live</b></p>
    <button class="btn" onclick="location.reload()">Reload to update</button>`;
 }
 // ══════════ overlays ══════════
@@ -962,7 +936,7 @@ function unlockScroll(){
   document.body.style.position='';document.body.style.top='';
   document.body.style.left='';document.body.style.right='';
   window.scrollTo(0,lockedY);
-  paintTop();                                   // it holds still while the page is covered
+  here();                                       // it holds still while the page is covered
 }
 // `kind`: '' is a full page, 'low' a short sheet at the bottom of the screen
 function openOverlay(inner,label,kind=''){
@@ -1123,11 +1097,11 @@ function mkMap(elId){
 // Pins that carry a name give way when names would collide: at that zoom the homes are just
 // their house marks (the name is still a tap away).
 function homeMarkers(m,{skip,to=m}={}){
-  const homes=((S.settings&&S.settings.homes)||[]).filter((h,ix)=>h&&h.lat!=null&&ix!==skip).map(h=>({at:[h.lat,h.lng],name:labelOf({...h,name:h.label||''})}));
-  homes.forEach(h=>L.marker(h.at,{icon:L.divIcon({className:'',html:`<div class="pin-home">${icon('home',17)}<b>${esc(h.name)}</b></div>`,iconSize:[0,0]}),zIndexOffset:m===bigMap?1000:-500}).addTo(to).bindPopup(`<span class="h">${esc(h.name)}</span>`));
+  const homes=((S.settings&&S.settings.homes)||[]).map((h,ix)=>h&&h.lat!=null&&ix!==skip&&{k:'AB'[ix],at:[h.lat,h.lng],name:labelOf({...h,name:h.label||''})}).filter(Boolean);
+  homes.forEach(h=>L.marker(h.at,{icon:L.divIcon({className:'',html:`<div class="pin-home">${icon(h.k,19)}<b>${esc(h.name)}</b></div>`,iconSize:[0,0]}),zIndexOffset:m===bigMap?1000:-500}).addTo(to).bindPopup(`<span class="h">${esc(h.name)}</span>`));
   if(m._tidy)m.off('zoomend viewreset',m._tidy);
   if(homes.length>1){
-    const w=homes.map(h=>18+h.name.length*4.2);           // about half a label's width, in px
+    const w=homes.map(h=>22+h.name.length*4.2);           // about half a label's width, in px
     m._tidy=()=>{const [a,b]=homes.map(h=>m.latLngToLayerPoint(h.at));m.getContainer().classList.toggle('tight',Math.abs(a.x-b.x)<w[0]+w[1]&&Math.abs(a.y-b.y)<28)};
     m.on('zoomend viewreset',m._tidy);if(m._loaded)m._tidy();
   }
@@ -1146,19 +1120,20 @@ function laterMap(elId,draw){
     const m=mkMap(elId);fit(m,draw(m));
   },30);
 }
-function addNumPin(m,l,ix,total,idea){
-  L.marker([l.lat,l.lng],{icon:L.divIcon({className:'',html:`<div class="${idea?'pin-idea':'pin-n'}" role="img" aria-label="${esc(labelOf(l))}">${(!total||total<=1)?'':ix+1}</div>`,iconSize:[0,0]})}).addTo(m)
+// ic: the icon for a place that stands alone; without one, stops are numbered
+function addNumPin(m,l,ix,total,ic){
+  L.marker([l.lat,l.lng],{icon:L.divIcon({className:'',html:`<div class="${ic?'pin-idea':'pin-n'}" role="img" aria-label="${esc(labelOf(l))}">${ic?icon(ic,19):total>1?ix+1:''}</div>`,iconSize:[0,0]})}).addTo(m)
     .bindPopup(`<span class="h">${esc(labelOf(l))}</span>${l.addr&&l.addr!==labelOf(l)?esc(l.addr):''}`);
 }
 // "Open in Apple/Google Maps" for a single spot, pinned and zoomed. Ideas only: those are
 // the ones you route to. A logged memory's story is the in-app map with its home bases
 // and route line, which no external map URL can reproduce anyway.
 const ll=l=>`${l.lat},${l.lng}`;
-function extMapLinks(l){
+function extMapLinks(l,first=''){
   if(!l)return'';
   const a=`https://maps.apple.com/?ll=${ll(l)}&q=${encodeURIComponent(l.name||'Pin')}`;
   const g=`https://www.google.com/maps/search/?api=1&query=${ll(l)}`;
-  return `<div class="acts"><a class="txt" href="${a}" target="_blank" rel="noopener">Apple Maps</a><a class="txt" href="${g}" target="_blank" rel="noopener">Google Maps</a></div>`;
+  return `<div class="acts">${first}<a class="txt" href="${a}" target="_blank" rel="noopener">Apple Maps</a><a class="txt" href="${g}" target="_blank" rel="noopener">Google Maps</a></div>`;
 }
 
 // ══════════ notes (shared by ideas & memories) ══════════
@@ -1214,7 +1189,7 @@ function noteBoxes(kind,id,notes,sealed,blind){
   const gate=kind==='date'&&!!blind;
   return bothKeys().map(k=>{
     const mine=k===S.me,v=(notes&&notes[k])||'',other=otherOf(k);
-    const say=body=>`<section class="say"><h3>${esc(pname(k))}</h3>${body}</section>`;
+    const say=(body,c='')=>`<section class="card say ${c}"><h3>${who(k)}${esc(pname(k))}</h3>${body}</section>`;
     if(mine)return say(`<textarea id="nb-${kind}-${k}" aria-label="${kind==='idea'?'Your notes':'Your reflection'}" placeholder="${kind==='idea'?'Links, cravings, plans…':'What do you remember?'}" oninput="autoGrow(this,true)" onfocus="caretAfterKeyboard(this)" onblur="saveNote('${kind}','${id}','${k}')">${esc(v)}</textarea>
       ${!gate?'':shared(sealed,k)
         ?`<p class="note">Shared. Later edits show up straight away.</p>`
@@ -1222,7 +1197,7 @@ function noteBoxes(kind,id,notes,sealed,blind){
           <p class="note">${icon('lock',16)} Only you can see this. Once you’ve both shared, you’ll each see the other’s.</p>`}`);
     // the partner's words must not reach the page at all while sealed
     if(gate&&!(shared(sealed,k)&&shared(sealed,S.me)))
-      return say(shared(sealed,k)?`<p class="ro">Written and waiting. Share yours to open it.</p>`:`<p class="ro q">Nothing shared yet</p>`);
+      return shared(sealed,k)?say('<p class="ro">Already written. Share yours to read it.</p>','seal'):say('<p class="ro q">Nothing shared yet</p>');
     return say(`<div class="ro${v?'':' q'}">${v?richText(v):'Nothing written yet'}</div>`);
   }).join('');
 }
@@ -1230,7 +1205,7 @@ function saveNote(kind,id,k){
   const el=$(`nb-${kind}-${k}`);if(!el)return;
   const coll=kind==='idea'?'ideas':'dates',field=kind==='idea'?'notes':'refl';
   // gone from the other phone: saving would bring back a blank with nothing but this note in it
-  if(!S[coll].some(x=>x.id===id))return el.value.trim()&&toast(`Not saved: this ${kind==='idea'?'idea':'memory'} has been deleted`,4000);
+  if(!S[coll].some(x=>x.id===id))return el.value.trim()&&toast(`Not saved: this ${kind==='idea'?'idea':'date'} has been deleted`,4000);
   const data={[field]:{[k]:el.value.trim()}};
   let armed=false;
   if(kind==='date'){
@@ -1307,78 +1282,77 @@ const ideaHay=i=>[i.title,i.desc,i.category,i.loc&&labelOf(i.loc),i.loc&&i.loc.a
 const readable=(d,k)=>k===S.me||!d.blind||(shared(d.sealed,k)&&shared(d.sealed,S.me));
 const memHay=d=>[d.title,(d.locs||[]).map(l=>`${labelOf(l)} ${l.addr||''}`).join(' '),
                  ...['A','B'].map(k=>d.refl&&readable(d,k)&&d.refl[k])];
-// typing re-renders only the list: render() deliberately skips redraws while an input in
-// #app has focus, which would otherwise freeze the results mid-search
-function showClear(which,v){const b=$(which+'-x');if(b)b.hidden=!v}
-function ideaSearch(v){S.ideaQ=v;showClear('idea',v);const el=$('idea-list');if(el){el.innerHTML=ideaListHTML();stale(el)}}
-function memSearch(v){S.memQ=v;showClear('mem',v);paintHits()}
-function clearSearch(which){
-  const inp=$(which+'-q');if(inp)inp.value='';
-  (which==='idea'?ideaSearch:memSearch)('');
-  if(inp)inp.focus();   // as the system clear does — ready to retype
+const SHOWN=60;                         // results drawn at a time: more than that and typing lags
+function search(v){S.q=v;paintHits()}
+function clearSearch(){const f=$('q');f.value='';search('');f.focus()}   // as the system clear does: ready to retype
+// Typing draws only the results, never the field, so the keyboard stays up.
+function paintHits(){
+  const q=S.q.trim().toLowerCase(),body=$('body'),was=body.hidden;
+  $('q-x').hidden=!S.q;body.hidden=!!q;
+  if(was&&!q&&bigMap)bigMap.invalidateSize();     // it had no size while it was hidden
+  put($('hits'),!q?'':(S.tab==='ideas'?ideaHits(q):dateHits(q))||`<section class="card"><p>Nothing matches “${esc(S.q.trim())}”</p></section>`);
 }
-function searchBox(){
-  const which=findOf(),v=which==='idea'?S.ideaQ:S.memQ;
-  return `<div class="find"><div class="fld">
-    <input type="search" id="${which}-q" aria-label="Search ${which==='idea'?'ideas':'memories'}" placeholder="${which==='idea'?'Title, note, or place':'Title, place, or thoughts'}" value="${esc(v||'')}" enterkeyhint="search" onkeydown="if(event.key==='Enter')this.blur()" oninput="${which}Search(this.value)">
-    ${ib('x','Clear search',`clearSearch('${which}')`,`id="${which}-x" ${v?'':'hidden'}`)}</div>
-    <button class="txt" onclick="closeFind()">Cancel</button></div>`;
+function ideaHits(q){
+  const l=S.ideas.filter(i=>hits(ideaHay(i),q));
+  return l.length&&`<section class="card"><header><h2>${count(l.length,'idea')}</h2></header><div class="list">${l.map(ideaRow).join('')}</div></section>`;
+}
+// every year at once, so each result says which day; then any collection that matches
+function dateHits(q){
+  const l=liveDates().filter(d=>hits(memHay(d),q)),c=S.colls.filter(c=>hits([c.title,c.desc,...photosOf(c.id).map(p=>p.caption)],q));
+  return (l.length?`<section class="card"><header><h2>${count(l.length,'date')}</h2></header><div class="grid">${l.slice(0,SHOWN).map(d=>dateCell(d,true)).join('')}</div>${l.length>SHOWN?`<p class="note" style="margin-top:14px">These are the newest ${SHOWN}. Another word narrows it down.</p>`:''}</section>`:'')
+    +(c.length?`<section class="card"><header><h2>${count(c.length,'collection')}</h2></header><div class="grid">${c.map(collCardHTML).join('')}</div></section>`:'');
 }
 const count=(n,one,many)=>`${n} ${n===1?one:many||one+'s'}`;
-const inCat=()=>S.ideas.filter(i=>S.ideaFilter==='all'||i.category===S.ideaFilter);
-// `right` is the one fact worth having beside the name
-function ideaRow(i,right){
-  const n=didOf(i).length;
-  return `<button class="li${n?' done':''}" onclick="openIdea('${i.id}')"><span class="h">${esc(i.title)}</span><span class="q">${esc(right??(n?timesTxt(n):whenShort(i)||(S.ideaFilter==='all'?i.category:i.loc&&labelOf(i.loc))||''))}</span></button>`;
+// Someday: everything not dated ahead and not done. Chips narrow it, and only it.
+const ahead=i=>i.when&&ideaEnd(i)>=todayStr();
+const someday=()=>S.ideas.filter(i=>!didOf(i).length&&!ahead(i));
+const catNow=()=>someday().some(i=>i.category===S.ideaFilter)?S.ideaFilter:'all';
+const inCat=()=>{const c=catNow();return someday().filter(i=>c==='all'||i.category===c)};
+const catLeaf=i=>`<span class="leaf">${icon(i.category)}</span>`;
+// a run inside one month reads "16–18"; one that crosses into the next shows its first day
+const dayRun=i=>{const a=dayBits(i.when),e=ideaEnd(i),b=dayBits(e);return e>i.when&&a.m===b.m&&a.y===b.y?`${a.d}–${b.d}`:`${a.d}`};
+const dateLeaf=i=>`<span class="leaf date"><i>${dayBits(i.when).mon}</i><b>${dayRun(i)}</b></span>`;
+// a dated idea adds what its little calendar leaf can't say: how soon, which year, or where
+function ideaRow(i){
+  const n=didOf(i).length,js=`openIdea('${i.id}')`,t=esc(i.title);
+  if(n||!ahead(i))return row(catLeaf(i),`${t}<span class="sr">, ${esc(i.category||'Other')}</span>`,js,{end:n?timesTxt(n):whenShort(i)});
+  const e=ideaEnd(i),r=relDay(i),whole=!thisYear(e)||e>i.when&&!dayRun(i).includes('–');
+  return row(dateLeaf(i),t,js,{sub:[cap(r),whole&&dayRange(i),!r&&!whole&&i.loc&&esc(labelOf(i.loc))].filter(Boolean).join(', ')});
 }
-function ideaListHTML(){
-  const q=(S.ideaQ||'').trim().toLowerCase(),list=inCat();
-  // searching flattens the list — a match is a match, whenever it happens
-  if(q){
-    const found=list.filter(i=>hits(ideaHay(i),q));
-    return found.length?`<p class="lab">${count(found.length,'match','matches')}</p>`+found.map(i=>ideaRow(i)).join('')
-      :`<p class="lab">Nothing matches “${esc(S.ideaQ.trim())}”</p>`;
-  }
-  if(!S.ideas.length)return `<div class="frame blank"><p class="h">No ideas yet</p><p>Tap + to add the first one</p><button class="btn" onclick="importSeed()">Import our list of ${SEED.length}</button></div>`;
-  // dated ideas that haven't passed float to the top, soonest first, and the very next one
-  // gets the frame; everything else keeps its place below, so a time-bound idea can't
-  // quietly scroll out of mind. Done ideas go last, most recent first.
-  const today=todayStr();
-  const done=list.filter(i=>didOf(i).length).sort((a,b)=>lastDid(b)-lastDid(a));
-  const open=list.filter(i=>!done.includes(i));
-  const soon=open.filter(i=>i.when&&ideaEnd(i)>=today).sort((a,b)=>a.when.localeCompare(b.when));
-  const rest=open.filter(i=>!soon.includes(i)),n=soon[0];
-  if(!list.length)return `<p class="lab">Nothing in ${esc(S.ideaFilter)} yet</p>`;
-  return (n?`<button class="frame next" onclick="openIdea('${n.id}')"><span class="h">${esc(n.title)}</span>
-      <span class="foot"><span>${whenLine(n)}</span><span>${n.loc?esc(labelOf(n.loc)):''}</span></span></button>`:'')
-    +soon.slice(1).map(i=>ideaRow(i)).join('')
-    +(rest.length?`<div class="lab"><span>Someday</span>${pickable().length>1?`<button class="txt" onclick="pickIdea()">Pick one for us</button>`:''}</div>`+rest.map(i=>ideaRow(i)).join(''):'')
-    +(done.length?`<p class="lab">Done</p>`+done.map(i=>ideaRow(i)).join(''):'');
+function heroHTML(i){
+  const b=dayBits(i.when),run=dayRun(i),r=relDay(i);
+  return `${string(85)}<button class="card hero" onclick="openIdea('${i.id}')"><i>${b.month}${thisYear(i.when)?'':' '+b.y}</i><b${run.includes('–')?' class="run"':''}>${run}</b>
+    <small>${ideaEnd(i)>i.when?whenLine(i):`${b.weekday}${r?', '+r:''}`}</small><span class="big">${esc(i.title)}</span>${i.loc?`<small>${esc(labelOf(i.loc))}</small>`:''}<em>Open${icon('right',18)}</em></button>`;
 }
-function ideasView(){
-  const f=S.ideaFilter;
-  return `${topHTML()}<div class="wh">
-  <div class="cats">${['all'].concat(CATS).map(k=>`<button aria-pressed="${f===k}" onclick="setIdeaFilter(this)" data-f="${esc(k)}">${k==='all'?'All':esc(k)}</button>`).join('')}</div>
-  <div id="idea-list">${ideaListHTML()}</div></div>`;
+function ideasHTML(){
+  if(!S.ideas.length)return `<section class="card blank"><h2>No ideas yet</h2><p>Tap Add idea to write down the first one</p><button class="btn" onclick="importSeed()">Import our list of ${SEED.length}</button></section>`;
+  // dated ideas that haven't passed come first, soonest first, and the very next one hangs on
+  // the wall, so a time-bound idea can't quietly scroll out of mind. Done ideas go last.
+  const done=S.ideas.filter(i=>didOf(i).length).sort((a,b)=>lastDid(b)-lastDid(a));
+  const soon=S.ideas.filter(i=>!didOf(i).length&&ahead(i)).sort((a,b)=>a.when.localeCompare(b.when));
+  const some=someday(),c=catNow(),cats=CATS.filter(k=>some.some(i=>i.category===k));
+  return (soon.length?`<h2>Coming up</h2>${heroHTML(soon[0])}`:'')
+    +(soon.length>1?`<div class="card list">${soon.slice(1).map(ideaRow).join('')}</div>`:'')
+    +(some.length?`<section class="card"><header><h2>Someday</h2>${pickable().length>1?`<button class="txt" onclick="pickIdea()">Pick one for us</button>`:''}</header>
+      ${cats.length>1?`<div class="chips" role="group" aria-label="Show">${['all'].concat(cats).map(k=>chip(c===k,k==='all'?'All':esc(k),'setIdeaFilter(this)',{ic:k==='all'?'':k,at:`aria-pressed="${c===k}" data-f="${esc(k)}"`})).join('')}</div>`:''}
+      <div class="list">${inCat().map(ideaRow).join('')}</div></section>`:'')
+    +(done.length?`<section class="card"><header><h2>Done</h2></header><div class="list">${done.map(ideaRow).join('')}</div></section>`:'');
 }
-function setIdeaFilter(btn){
-  blurActive();S.ideaFilter=btn.dataset.f;
-  render();
-}
+function setIdeaFilter(btn){blurActive();S.ideaFilter=btn.dataset.f;render()}
 
 // "Pick one for us": chance settles it. Only from ideas you could do any day — nothing dated,
 // nothing already done — within whatever category is on screen.
-const pickable=()=>inCat().filter(i=>!i.when&&!didOf(i).length);
+const pickable=()=>inCat().filter(i=>!i.when);
 let pickId=null;
 function pickIdea(){
   pickId=null;pickNext();
-  const el=openOverlay(pickHTML(),'Pick one for us');el.querySelector('.sheet').id='pick';
+  openOverlay(`<div class="sheet-body page" id="pick">${pickHTML()}</div>`,'Pick one for us');
 }
 function pickNext(){const l=pickable().filter(i=>i.id!==pickId);if(l.length)pickId=l[Math.floor(Math.random()*l.length)].id}
 function pickHTML(){
   const i=S.ideas.find(x=>x.id===pickId);if(!i)return'';
-  return `<div class="sheet-body">${ib('x','Close','closeTop()')}<h1${fitT(i.title)}>${esc(i.title)}</h1><p>${esc(i.category||'')}</p>
-    <div class="pair"><button class="btn" onclick="closeTop();openIdea('${i.id}')">This one</button><button class="btn ghost" onclick="pickNext();$('pick').innerHTML=pickHTML()">Another</button></div></div>`;
+  return `<div class="pickone">${ib('x','Close','closeTop()')}<div>${string(85)}<section class="card">${catLeaf(i)}<h1${fitT(i.title)}>${esc(i.title)}</h1><p>${esc(i.category||'')}</p></section></div>
+    <div class="pair"><button class="btn ghost" onclick="pickNext();$('pick').innerHTML=pickHTML()">Another</button><button class="btn" onclick="closeTop();openIdea('${i.id}')">This one</button></div></div>`;
 }
 
 function openIdea(id){
@@ -1387,18 +1361,18 @@ function openIdea(id){
   openOverlay(`
    <div class="sheet-body page">
      ${pageHead(i.title,`openIdeaForm('${id}')`)}
-     <div class="t high" id="phead"><h1>${esc(i.title)}</h1><p>${facts}</p>
-       <div id="idea-body" class="body">${ideaBody(i)}</div></div>
-     ${i.loc?`<div class="in"><h3 class="lab">${esc(labelOf(i.loc))}</h3>${i.loc.addr&&i.loc.addr!==labelOf(i.loc)?`<p class="note" style="margin:-8px 0 8px">${esc(i.loc.addr)}</p>`:''}<div id="ideamap" class="map"></div>${extMapLinks(i.loc)}</div>`:''}
-     <div class="small">${noteBoxes('idea',id,i.notes)}</div>
-     <div class="in"><div id="idea-did">${didHTML(i)}</div>
-     <button class="txt" onclick="delIdea('${id}')">Delete idea</button></div>
+     <div id="phead"><h1>${esc(i.title)}</h1><p class="facts">${icon(i.category,20)}${facts}</p></div>
+     ${i.desc?`<section class="card"><div id="idea-body" class="body">${ideaBody(i)}</div></section>`:''}
+     <div id="idea-did">${didHTML(i)}</div>
+     ${i.loc?whereHTML([i.loc],'ideamap',extMapLinks(i.loc)):''}
+     ${noteBoxes('idea',id,i.notes)}
+     <button class="txt" onclick="delIdea('${id}')">Delete idea</button>
    </div>`,i.title);
   pageStrip();
-  if(i.loc)laterMap('ideamap',m=>{const pts=homeMarkers(m);addNumPin(m,i.loc,0,1,true);return pts.concat([[i.loc.lat,i.loc.lng]])});
+  if(i.loc)laterMap('ideamap',m=>{const pts=homeMarkers(m);addNumPin(m,i.loc,0,1,'bulb');return pts.concat([[i.loc.lat,i.loc.lng]])});
 }
 async function delIdea(id){
-  if(!await ask('Delete this idea?','Delete',{text:'Logged memories are kept.'}))return;
+  if(!await ask('Delete this idea?','Delete',{text:'Dates you’ve logged are kept.'}))return;
   closeAll();
   sent(db.collection('ideas').doc(id).delete()).then(ok=>said('Deleted',ok));
 }
@@ -1454,7 +1428,7 @@ function pruneDone(id,desc){
 let pickMap=null;
 function locPickerHTML(){return `<div id="locwrap"></div>
  ${F&&F.showAddr?'<p id="loc-addr" class="note" hidden></p>':''}
- <div class="searchrow"><input id="loc-q" placeholder="Name or address" enterkeyhint="search" oninput="locSuggest()" onkeydown="if(event.key==='Enter'){event.preventDefault();locSearch()}"><button type="button" onclick="locSearch()">Search</button></div>
+ <div class="searchrow"><input id="loc-q" placeholder="Name or address" enterkeyhint="search" oninput="locSuggest()" onkeydown="if(event.key==='Enter'){event.preventDefault();locSearch()}"><button type="button" class="txt" onclick="locSearch()">Search</button></div>
  <div id="loc-results" class="results"></div>
  <p class="note">Or tap the map to drop a pin</p>
  <div id="pickmap" class="map" style="height:200px;margin-top:8px"></div>`}
@@ -1477,7 +1451,7 @@ function drawLocPicker(){
     pickMap=mkMap('pickmap');
     const pts=homeMarkers(pickMap,{skip:F.homeIx});         // the home being set shows as the pin
 
-    F.locs.forEach((l,ix)=>{addNumPin(pickMap,l,ix,F.locs.length>1?F.locs.length:1,F.max===1);pts.push([l.lat,l.lng])});
+    F.locs.forEach((l,ix)=>{addNumPin(pickMap,l,ix,F.locs.length>1?F.locs.length:1,F.max>1?'':F.homeIx==null?'bulb':'AB'[F.homeIx]);pts.push([l.lat,l.lng])});
     fit(pickMap,pts);
     pickMap.on('click',async e=>{
       const at={lat:+e.latlng.lat.toFixed(6),lng:+e.latlng.lng.toFixed(6)};
@@ -1525,14 +1499,14 @@ function mvLoc(ix,n){const t=F.locs.splice(ix,1)[0];F.locs.splice(ix+n,0,t);draw
 async function renameLoc(ix){
   const l=F.locs[ix];if(!l)return;
   const k=placeKey(l);
-  if(homeLabel(k))return toast('Home bases are renamed in Settings → Home base',3000);
+  if(homeLabel(k))return toast('Homes are renamed in Settings → Homes',3000);
   const v=await ask('Call this stop','Rename',{value:labelOf(l)});
   if(v===null)return;                       // cancelled — keep what was there
   const name=v.trim();
   if(!name)return toast('A stop needs a name');
   const prev=S.places[k];
   if(prev&&prev!==name&&
-     !await ask(`Rename “${prev}” everywhere?`,'Rename',{text:`Every idea and memory at this spot will say “${name}”.`}))return;
+     !await ask(`Rename “${prev}” everywhere?`,'Rename',{text:`Every idea and date at this spot will say “${name}”.`}))return;
   l.name=name;drawLocPicker();
   if(!prev&&knownPlaces().some(p=>placeKey(p)===k))
     toast('Saving names this spot everywhere you\'ve logged it',2600);
@@ -1577,7 +1551,7 @@ function placeBtn(p,tag){
   const l={name:p.name,lat:p.lat,lng:p.lng,addr:p.addr||null};
   const payload=esc(JSON.stringify(l));
   const sub=[p.addr&&p.addr!==p.name?p.addr:'',tag||''].filter(Boolean).join(' · ');
-  return `<button type="button" onclick='addLoc(JSON.parse(this.dataset.l))' data-l="${payload}"><b>${esc(p.name)}</b>${sub?`<span>${esc(sub)}</span>`:''}</button>`;
+  return `<button type="button" class="li" onclick='addLoc(JSON.parse(this.dataset.l))' data-l="${payload}"><span class="t">${esc(p.name)}${sub?`<small>${esc(sub)}</small>`:''}</span>${icon('plus',20)}</button>`;
 }
 // typing alone surfaces spots you've already used — by label or by address — so a place
 // you've been can be re-entered without going near the network
@@ -1599,100 +1573,86 @@ async function locSearch(){
   }catch(e){$('loc-results').innerHTML=head+'<p class="note">Search failed. Check your connection.</p>'}
 }
 // ══════════ journal ══════════
-// Four ways through the same memories: Days (everything, photo first), Year (a calendar),
-// Photos and Map.
+// Dates are calendar pages, one year at a time; Album is what doesn't belong to a date; Map is where.
 function paintJournal(){
-  const app=$('app');
-  if(S.finding){put(app,`${topHTML()}<div id="mem-list" class="wh"></div>`);return paintHits()}
-  const live=liveDates(),none=`<div class="wh"><div class="frame blank"><p class="h">No memories yet</p><p>Tap + to log your first date. Past ones count too.</p></div></div>`;
-  if(S.view==='days'){
-    put(app,topHTML()+(live.length?'<div id="feed"></div><div id="more"></div>':none));
-    if(live.length)patch($('feed'),live.slice(0,S.feed).map(dayHTML));
-  }else if(S.view==='year'){
-    put(app,topHTML()+(live.length?'<div id="year" class="wh yr"></div>':none));
-    if(live.length)patch($('year'),yearParts());
-  }else if(S.view==='photos')paintPhotos();
-  else{put(app,`${topHTML()}<div id="mapkeys" class="mapkeys"></div><div id="bigmap" class="map"></div>`);put($('mapkeys'),mapKeysHTML());setTimeout(drawBigMap,30)}
-  watchMore();
+  const live=liveDates(),y=yearNow(),onMap=S.view==='map';
+  put($('views'),`<div class="seg" role="group" aria-label="Show">${VIEWS.map(([k,l])=>`<button aria-pressed="${S.view===k}" onclick="setView('${k}')">${l}</button>`).join('')}</div>`
+    +(live.length&&S.view!=='album'?`<button class="txt" id="jump" onclick="openJump()"><span id="here"></span>${icon('down',18)}</button>`:''));
+  if(S.view==='dates')patch($('pages'),live.length?yearParts(y):[`<section class="card blank"><h2>No dates yet</h2><p>Tap Log a date to add your first. Past ones count too.</p></section>`]);
+  else if(onMap){put($('mapkeys'),mapKeysHTML());setTimeout(drawBigMap,30)}
+  else paintAlbum();
 }
-// Days and Photos draw a screenful or two at a time and add more as the end comes near
+// a date as a small print with its day under it; in a search or on the map it needs the month and year too
+function dateCell(d,far,js=''){
+  const b=dayBits(d.day);
+  return `<button class="cell" data-mem="${d.id}" onclick="${js}openDate('${d.id}')">${print(coverOf(d),'No photos yet')}<span class="when">${far?`<b>${b.mon} ${b.d}</b> ${b.y}`:`<b>${b.d}</b> ${b.wd}`}</span><strong>${esc(d.title)}</strong></button>`;
+}
+function monthsOf(y){
+  const by=new Map();
+  liveDates().forEach(d=>{const k=(d.day||'').slice(0,7);if(k.slice(0,4)===y)by.set(k,(by.get(k)||[]).concat(d))});
+  return by;
+}
+function yearParts(y){
+  const older=yearsOf().find(o=>o<y);
+  return [...monthsOf(y)].map(([k,l])=>`<section class="card month" data-m="${k}"><header><h2>${dayBits(k+'-01').month}</h2><small>${count(l.length,'date')}</small></header><div class="grid">${l.map(d=>dateCell(d)).join('')}</div></section>`)
+    .concat(older?`<button class="txt" onclick="setYear('${older}')">Go on to ${older}${icon('right',18)}</button>`:'<p class="end">That’s the beginning</p>');
+}
+// The month button names the month you're looking at. Near the end of the page the line it reads
+// at slides down, or the last few months, too short to reach the top, would never be named. The
+// month you asked for keeps its name until you scroll on.
+let went=null,hereTick=0;
+function here(){
+  const el=$('here');if(!el||scrollLocks)return;
+  let t=S.mapYear||'All years';
+  if(S.view==='dates'){
+    const l=[...document.querySelectorAll('#pages .month')];if(!l.length||$('body').hidden)return;
+    const left=document.documentElement.scrollHeight-innerHeight-scrollY,line=240+Math.max(0,innerHeight-300)*Math.max(0,1-left/innerHeight)*(scrollY>0);
+    const m=l.find(e=>e.dataset.m===went)||l.filter(e=>e.getBoundingClientRect().top<=line).pop()||l[0],b=dayBits(m.dataset.m+'-01');
+    t=`${b.mon} ${b.y}`;
+  }
+  el.textContent=t;$('jump').setAttribute('aria-label',`Go to another ${S.view==='map'?'year':'month or year'}, showing ${t}`);
+}
+addEventListener('scroll',()=>{if(!hereTick)hereTick=requestAnimationFrame(()=>{hereTick=0;here()})},{passive:true});
+['wheel','touchmove','keydown'].forEach(e=>addEventListener(e,()=>{went=null},{passive:true}));
+let jumpY='';
+function openJump(){
+  jumpY=S.view==='map'?S.mapYear:yearNow();
+  const t=S.view==='map'?'Show dates from':'Go to';
+  openOverlay(`${lowHead(t)}<div class="sheet-body pad" id="jumpbox">${jumpHTML()}</div>`,t,'low');
+}
+function jumpHTML(){
+  const map=S.view==='map',by=monthsOf(jumpY);
+  return `<div class="chips" role="group" aria-label="Year">${(map?['']:[]).concat(yearsOf()).map(y=>chip(y===jumpY,y||'All years',`jumpYear('${y}')`)).join('')}</div>`
+    +(map?'':`<div class="grid months">${Array.from({length:12},(_,i)=>{
+      const k=`${jumpY}-${String(i+1).padStart(2,'0')}`,l=by.get(k),mon=dayBits(k+'-01').mon,cov=l&&l.map(coverOf).find(Boolean);
+      return l?`<button class="tile" onclick="goMonth('${k}')">${cov?pic(cov):''}<b>${mon}</b><small>${count(l.length,'date')}</small></button>`:`<span class="tile off"><b>${mon}</b><small>No dates</small></span>`}).join('')}</div>`);
+}
+function jumpYear(y){
+  if(S.view!=='map'){jumpY=y;return put($('jumpbox'),jumpHTML())}
+  S.mapYear=y;bigFit=true;closeTop();render();
+}
+function goMonth(k){
+  closeTop();S.year=k.slice(0,4);went=k;render();
+  const e=[...document.querySelectorAll('#pages .month')].find(e=>e.dataset.m===k);
+  if(e)window.scrollTo(0,e.getBoundingClientRect().top+scrollY-$('views').offsetHeight-6);
+  here();
+}
+// Loose photos draw a screenful or two at a time, and more as the end comes near
 const moreIO=window.IntersectionObserver?new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting))drawMore()},{rootMargin:'150% 0px'}):null;
 function watchMore(){if(moreIO){moreIO.disconnect();const m=$('more');if(m)moreIO.observe(m)}}
-function drawMore(){
-  if(S.view==='days'&&S.feed<liveDates().length)S.feed+=FEED;
-  else if(S.view==='photos'&&S.wall<photosOf(ALL).length)S.wall+=WALL;
-  else return;
-  paintJournal();
-}
-// All of a day's photos come before its name: words under a picture read as its caption, so a
-// strip placed below the name looked as if it belonged to the next day.
-const whereOf=d=>(d.locs||[]).map(l=>esc(labelOf(l))).join(' → ');
-function dayHTML(d){
-  const cov=coverOf(d),rest=photosOf(d.id).filter(p=>p!==cov),where=whereOf(d);
-  return `<button class="day${cov?'':' bare'}" data-mem="${d.id}"${cov?` data-tone="${cov.id}"`:''} onclick="openDate('${d.id}')">${cov?still(cov,{cls:'lead',sharp:true}):''}${stripHTML(rest)}
-    <span class="t"><span class="h">${esc(d.title)}</span><span class="s">${dayLine(d.day)}${where?' · '+where:''}${cov?'':' · No photos yet'}</span></span></button>`;
-}
-// one row of what else is in there; past about four photos the last one says how many more
-function stripHTML(list){
-  if(!list.length)return'';
-  let sum=0,n=0;while(n<list.length&&sum<3.4){sum+=ratioOf(list[n]);n++}
-  const left=list.length-n;
-  return `<span class="jrow">${list.slice(0,n).map((p,i)=>still(p,{flex:true,over:left&&i===n-1?`<span class="more">+${left+1}</span>`:''})).join('')}</span>`;
-}
-function hitHTML(d){
-  const cov=coverOf(d),where=whereOf(d);
-  return `<button class="hit" onclick="openDate('${d.id}')">${cov?`<span class="ph">${pic(cov)}</span>`:'<span class="none"></span>'}
-    <span><span class="h">${esc(d.title)}</span><span class="q">${dayLine(d.day)}${where?' · '+where:''}</span></span></button>`;
-}
-// a search spans the whole history; with nothing typed yet it is simply the index
-function paintHits(){
-  const el=$('mem-list');if(!el)return;
-  const q=(S.memQ||'').trim().toLowerCase(),found=liveDates().filter(d=>!q||hits(memHay(d),q));
-  patch(el,[`<p class="lab">${!found.length?`Nothing matches “${esc(S.memQ.trim())}”`:q?count(found.length,'match','matches'):'All memories'}</p>`].concat(found.map(hitHTML)));
-}
-
-// Every month from now (or a memory logged ahead) back to the oldest one. Empty months
-// stay: the gaps are part of the story.
-function yearParts(){
-  const days=liveDates().map(d=>d.day).filter(Boolean).sort(),now=todayStr();
-  let [y,m]=(days[days.length-1]>now?days[days.length-1]:now).split('-').map(Number);
-  const lo=days[0].slice(0,7),by={},out=[`<div class="gr dow" aria-hidden="true">${[...'SMTWTFS'].map(x=>`<span>${x}</span>`).join('')}</div>`];
-  liveDates().forEach(d=>{(by[d.day]=by[d.day]||[]).push(d)});
-  for(let shown=+now.slice(0,4);`${y}-${String(m).padStart(2,'0')}`>=lo;){
-    if(y!==shown){out.push(`<h1>${y}</h1>`);shown=y}
-    out.push(monthHTML(y,m,by,now));
-    if(!--m){m=12;y--}
-  }
-  return out;
-}
-function monthHTML(y,m,by,now){
-  const name=new Date(y,m-1,1).toLocaleDateString(undefined,{month:'long'}),n=new Date(y,m,0).getDate();
-  let c='<i></i>'.repeat(new Date(y,m-1,1).getDay());
-  for(let d=1;d<=n;d++){
-    const ds=`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`,es=by[ds],cov=es&&es.map(coverOf).find(Boolean);
-    c+=es?`<button${cov?'':' class="bare"'} aria-label="${esc(es.map(e=>e.title).join(', '))}, ${name} ${d}" onclick="dayTap('${ds}')">${cov?`${pic(cov)}<b class="tag">${d}</b>`:d}</button>`
-      :`<span${ds===now?' class="now"':''}>${d}</span>`;
-  }
-  return `<section><h2>${name}</h2><div class="gr">${c}</div></section>`;
-}
-const memRow=d=>`<button class="go" onclick="closeTop();openDate('${d.id}')"><span>${esc(d.title)}</span><span class="q">${dayShort(d.day)}</span></button>`;
-function dayTap(ds){
-  const es=liveDates().filter(d=>d.day===ds);
-  if(es.length===1)return openDate(es[0].id);
-  openOverlay(`${lowHead(dayFull(ds))}<div class="sheet-body pad">${es.map(memRow).join('')}</div>`,dayFull(ds),'low');
-}
+function drawMore(){if(S.view==='album'&&S.wall<photosOf(ALBUM).length){S.wall+=WALL;paintAlbum()}}
 
 // ══════════ log / edit a date ══════════
 function openDateForm(id){
   const d=id?S.dates.find(x=>x.id===id):null;
   F={locs:d?(d.locs||[]).map(canonLoc):[],max:8};
-  openOverlay(`${formHead(d?'Edit memory':'Log a date',`saveDate('${id||''}')`)}
+  openOverlay(`${formHead(d?'Edit date':'Log a date',`saveDate('${id||''}')`)}
    <div class="sheet-body pad form">
      <label for="f-title">What was the date?<span class="count" id="f-count"></span></label><input id="f-title" maxlength="${TITLE_MAX}" oninput="titleCount()" value="${esc(d?d.title:'')}" placeholder="Sunset picnic + gelato walk">
      <label for="f-day">Day</label><input type="date" id="f-day" value="${d?d.day:todayStr()}">
      ${d?'':'<p class="note">Photos and thoughts come next</p>'}
      <label for="loc-q">Stops along the way</label>${locPickerHTML()}
-   </div>`,d?'Edit memory':'Log a date');
+   </div>`,d?'Edit date':'Log a date');
   drawLocPicker();titleCount();
 }
 function saveDate(id){
@@ -1710,26 +1670,25 @@ function saveDate(id){
 
 // ══════════ memory detail ══════════
 let curDateId=null;
-// Edit and Close float over the cover; once the page's words reach them they get a strip of
-// their own, and the page's name joins them when its big one has gone by.
-const pageHead=(title,edit,close='closeTop()')=>`<div class="float"><b aria-hidden="true">${esc(title)}</b><button class="word" onclick="${edit}">Edit</button><button aria-label="Close" onclick="${close}">${icon('x')}</button></div>`;
+// Back and Edit stay at the top of a page; its name joins them when the big one has gone by.
+const pageHead=(title,edit,close='closeTop()')=>`<div class="ptop"><button class="txt" onclick="${close}">${icon('left',20)}Back</button><b aria-hidden="true">${esc(title)}</b><button class="txt edit" onclick="${edit}">Edit</button></div>`;
 function pageStrip(){
   const h=$('phead'),b=h&&h.parentElement;if(!h)return;
-  const set=()=>{if(!h.isConnected)return;const r=h.getBoundingClientRect(),y=b.getBoundingClientRect().top+60;b.classList.toggle('solid',r.top<y);b.classList.toggle('named',r.bottom<y+8)};
+  const set=()=>{if(h.isConnected)b.classList.toggle('named',h.getBoundingClientRect().bottom<b.getBoundingClientRect().top+68)};
   if(!b.onscroll)b.onscroll=set;
   set();
 }
-// A memory and a collection are the same page: the cover, the name, the photos, then whatever
-// belongs to that kind. The parts that depend on photos are painted by paintPhotos… below, so
+// A date and a collection are the same page: the cover, the name, the photos, then whatever
+// belongs to that kind. The parts that depend on photos are painted by refreshPhotoGrid(), so
 // a new photo, a new cover or a tick can redraw them without touching what you're typing.
-function photoPage(id,{title,over='',under='',rest='',edit}){
+function photoPage(id,{title,head,rest='',edit}){
   curDateId=id;arrangeMode=false;
   if(SEL){SEL=null;render()}                    // or the wall behind keeps its dead controls
   openOverlay(`
    <div class="sheet-body page">
      ${pageHead(title,edit,'curDateId=null;closeTop()')}
      <div id="plead"></div>
-     <div class="t" id="phead"><h1>${esc(title)}</h1>${over?`<p>${over}</p>`:''}${under}</div>
+     <div id="phead">${head}</div>
      <div id="psec"></div>
      ${rest}
    </div>`,title);
@@ -1737,25 +1696,25 @@ function photoPage(id,{title,over='',under='',rest='',edit}){
 }
 function openDate(id){
   const d=S.dates.find(x=>x.id===id);if(!d)return;
-  const locs=d.locs||[],known=locs.some(l=>l.addr&&l.addr!==labelOf(l));
-  photoPage(id,{title:d.title,over:dayFull(d.day),edit:`openDateForm('${id}')`,
-    under:locs.length?`<p class="places">${locs.map(l=>`<span>${esc(labelOf(l))}</span>`).join('<i>then</i>')}</p>`:'',
+  const locs=d.locs||[],b=dayBits(d.day);
+  photoPage(id,{title:d.title,edit:`openDateForm('${id}')`,
+    head:`<div class="cap"><span class="when"><b>${b.d}</b>${b.wd}</span><div><h1>${esc(d.title)}</h1><p>${b.month} ${b.y}${locs.length>1?`, ${locs.length} stops`:locs.length?`, ${esc(labelOf(locs[0]))}`:''}</p></div></div>`,
     rest:`<div id="reflbox" data-mem="${id}">${noteBoxes('date',id,d.refl,d.sealed,d.blind)}</div>
-     <div class="in">${locs.length?`<h3 class="lab">${locs.length>1?'The route':'The place'}</h3><div id="datemap" class="map"></div>
-       ${locs.length>1||known?locs.map((l,ix)=>`<div class="stop">${locs.length>1?`<span class="n">${ix+1}</span>`:''}${stopName(labelOf(l),l.addr)}</div>`).join(''):''}`:''}
-     <button class="txt" style="margin-top:14px" onclick="delDate('${id}')">Move to trash</button></div>`});
+     ${locs.length?whereHTML(locs,'datemap'):''}
+     <button class="txt" onclick="delDate('${id}')">Move to trash</button>`});
   if(locs.length)laterMap('datemap',m=>{
     const pts=homeMarkers(m),line=locs.map(l=>[l.lat,l.lng]);
-    if(line.length>1){L.polyline(line,{color:'#fff',weight:7}).addTo(m);L.polyline(line,{color:'#111',weight:3,dashArray:'6 7'}).addTo(m)}
+    if(line.length>1){L.polyline(line,{color:'#fff',weight:7}).addTo(m);L.polyline(line,{color:'#a3333d',weight:3,dashArray:'6 7'}).addTo(m)}
     locs.forEach((l,ix)=>addNumPin(m,l,ix,locs.length));
     return pts.concat(line);
   });
 }
+const whereHTML=(locs,map,more='')=>`<section class="card"><header><h2>Where</h2></header><div id="${map}" class="map"></div><div>${locs.map((l,ix)=>`<div class="stop">${locs.length>1?`<span class="n">${ix+1}</span>`:''}${stopName(labelOf(l),l.addr)}</div>`).join('')}</div>${more}</section>`;
 const stopName=(name,addr)=>`<span class="w"><b>${esc(name)}</b>${addr&&addr!==name?`<span>${esc(addr)}</span>`:''}</span>`;
 // deleting is two-person: one of you moves it to the trash, the other confirms (or
 // either restores). Guards accidental taps by asking first.
 async function delDate(id){
-  if(!await ask('Move this memory to the trash?','Move to trash',{text:`Either of you can restore it from Settings. It’s only deleted forever once ${pname(otherOf(S.me))} confirms.`}))return;
+  if(!await ask('Move this date to the trash?','Move to trash',{text:`Either of you can restore it from Settings. It’s only deleted forever once ${pname(otherOf(S.me))} confirms.`}))return;
   const d=S.dates.find(x=>x.id===id);          // whoever trashed it first keeps that part
   if(!d||d.trash){curDateId=null;closeAll();return toast('Already in the trash')}
   curDateId=null;closeAll();
@@ -1770,7 +1729,7 @@ async function hardDeleteDate(id){
   if(!find())return;
   if(find().trash.by===S.me)return toast(`${pname(otherOf(S.me))} has to confirm this one`);
   if(!navigator.onLine)return toast('You’re offline. Delete it once you’re back online',3500);
-  if(!await ask('Delete forever?','Delete forever',{text:'This removes the memory and its photos for both of you.'}))return;
+  if(!await ask('Delete forever?','Delete forever',{text:'This removes the date and its photos for both of you.'}))return;
   if(!find())return toast('That one has already been restored');       // while the question was up
   toast('Deleting…',20000);
   // It can't be undone, and without a connection it would wait on the phone and go out later, even
@@ -1787,66 +1746,63 @@ let arrangeMode=false;
 function coverOf(d){const ph=photosOf(d.id);return ph.find(p=>p.id===d.coverId)||ph[0]}
 const nameOf=(p,ix)=>p.caption||`${p.kind==='clip'?'Clip':'Photo'} ${ix+1}`;
 // One photo you can tap, in either mode: normally it opens the viewer; while selecting it ticks.
-function cellHTML(owner,p,ix,n,{cls='',flex,sharp}={}){
+function cellHTML(owner,p,ix,{flex,sharp}={}){
   const at=`data-id="${p.id}" ${shape(p,flex)} aria-label="${esc(nameOf(p,ix))}"${sharp?` data-sharp="${p.id}"`:''}`;
   return selecting(owner)
-    ?`<button class="ph pick ${cls}" role="checkbox" aria-checked="${SEL.ids.has(p.id)}" ${at} onclick="selToggle(this)">${pic(p)}${secsTag(p)}</button>`
-    :`<button class="ph ${cls}" ${at} onclick="openViewer('${owner}',${ix})">${pic(p)}${secsTag(p)}</button>`;
+    ?`<button class="ph pick" role="checkbox" aria-checked="${SEL.ids.has(p.id)}" ${at} onclick="selToggle(this)">${pic(p)}${secsTag(p)}</button>`
+    :`<button class="ph" ${at} onclick="openViewer('${owner}',${ix})">${pic(p)}${secsTag(p)}</button>`;
 }
 // justified rows; a photo that ends up most of the screen wide also loads its sharp copy
 function photoRows(owner,list,per){
-  const n=photosOf(owner).length;
-  return rowsOf(list,per).map(row=>{
-    const sum=row.reduce((s,x)=>s+ratioOf(x.p),0);
-    return `<div class="jrow">${row.map(x=>cellHTML(owner,x.p,x.ix,n,{flex:true,cls:row.length===1?'lead':'',sharp:ratioOf(x.p)/sum>.6})).join('')}</div>`;
+  return rowsOf(list,per).map(r=>{
+    const sum=r.reduce((s,x)=>s+ratioOf(x.p),0),gap=per*.7-sum;      // a lone upright photo doesn't grow to fill the row
+    return `<div class="row">${r.map(x=>cellHTML(owner,x.p,x.ix,{flex:true,sharp:ratioOf(x.p)/Math.max(sum,per*.7)>.6})).join('')}${gap>0?`<i style="flex:${gap.toFixed(3)} 1 0"></i>`:''}</div>`;
   });
 }
 // a list of blocks, so patch() can leave the ones that haven't changed alone
 function photoSection(owner){
   const ph=photosOf(owner).map((p,ix)=>({p,ix})),coll=collOf(owner),cov=leadOf(owner);
-  const add=`onclick="pickPhotos('${owner}')">Add photos or a clip</button>`,fromAlbum=coll&&photosOf(ALBUM).length?`<button class="txt" onclick="openCollPick('${owner}')">Add from Photos</button>`:'';
-  if(!ph.length)return [`<div class="in"><div class="frame blank"><p class="h">No photos yet</p><p>${coll?'The first photo becomes the cover':'The first photo sets this page’s color'}</p><button class="btn" ${add}</div>${fromAlbum}</div>`];
+  const add=(l,c)=>`<button class="${c}" onclick="pickPhotos('${owner}')">${icon('plus',20)}${l}</button>`,fromAlbum=coll&&photosOf(ALBUM).length?`<button class="txt" onclick="openCollPick('${owner}')">Add from Album</button>`:'';
+  if(!ph.length)return [`<section class="card blank"><h2>No photos yet</h2><p>The first one becomes the cover</p>${add('Add photos','btn')}${fromAlbum}</section>`];
   if(selecting(owner))return [selBarHTML(owner),...photoRows(owner,ph,1.9)];
-  if(arrangeMode)return [`<div class="selbar"><b>The star marks the cover</b><button onclick="toggleArrange()">Done</button></div>`,`<div class="sq">${ph.map(({p,ix})=>`<div><span class="ph">${pic(p)}${secsTag(p)}</span>
-      <div class="arr"><button aria-label="Move photo ${ix+1} earlier" onclick="movePhoto('${owner}',${ix},-1)" ${ix===0?'disabled':''}>${icon('left')}</button><button aria-label="Make photo ${ix+1} the cover" aria-pressed="${p===cov}" onclick="setCover('${owner}','${p.id}')">${icon('star')}</button><button aria-label="Move photo ${ix+1} later" onclick="movePhoto('${owner}',${ix},1)" ${ix===ph.length-1?'disabled':''}>${icon('right')}</button></div></div>`).join('')}</div>`];
-  return [...photoRows(owner,ph.filter(x=>x.p!==cov),1.9),`<div class="in acts"><button class="txt" ${add}${fromAlbum}${ph.length>1?`<button class="txt" onclick="toggleArrange()">Arrange</button>`:''}<button class="txt" onclick="selStart('${owner}')">Select</button></div>`];
+  if(arrangeMode)return [`<div class="selbar"><b>The star marks the cover</b><button class="txt" onclick="toggleArrange()">Done</button></div>`,`<div class="sq">${ph.map(({p,ix})=>`<div><span class="ph">${pic(p)}${secsTag(p)}</span>
+      <div class="arr">${ib('left',`Move photo ${ix+1} earlier`,`movePhoto('${owner}',${ix},-1)`,ix===0?'disabled':'')}${ib('star',`Make photo ${ix+1} the cover`,`setCover('${owner}','${p.id}')`,`aria-pressed="${p===cov}"`)}${ib('right',`Move photo ${ix+1} later`,`movePhoto('${owner}',${ix},1)`,ix===ph.length-1?'disabled':'')}</div></div>`).join('')}</div>`];
+  return [...photoRows(owner,ph.filter(x=>x.p!==cov),1.9),`<div class="acts">${add('Add photos or a clip','txt')}${fromAlbum}${ph.length>1?`<button class="txt" onclick="toggleArrange()">Arrange</button>`:''}<button class="txt" onclick="selStart('${owner}')">Select</button></div>`];
 }
 const leadOf=owner=>coverOf(S.dates.find(x=>x.id===owner)||collOf(owner)||{id:owner});
-// Repaints whichever photo page is open: the cover, the colour that comes from it, the rest.
+// Repaints whichever photo page is open: the cover, then the rest.
 function refreshPhotoGrid(){
   const sec=curDateId&&$('psec');if(!sec)return;
   const owner=curDateId,cov=leadOf(owner),ph=photosOf(owner),sheet=sec.closest('.sheet');
   holdSheet(sheet.querySelector('.sheet-body'),()=>{
   // while selecting, the cover is in the grid below with the others, so it can be ticked
-  put($('plead'),cov&&!selecting(owner)?cellHTML(owner,cov,ph.indexOf(cov),ph.length,{cls:'lead',sharp:true}):'');
-  $('phead').classList.toggle('high',!cov);sheet.classList.toggle('busy',selecting(owner)||arrangeMode);
-  if(sheet.dataset.tone!==(cov?cov.id:'')){sheet.dataset.tone=cov?cov.id:'';tint(sheet)}
+  put($('plead'),cov&&!selecting(owner)?`<div class="mount" style="--r:${ratioOf(cov).toFixed(3)}">${cellHTML(owner,cov,ph.indexOf(cov),{sharp:true})}</div>`:'');
+  sheet.classList.toggle('busy',selecting(owner)||arrangeMode);
   patch(sec,photoSection(owner));
   });
   pageStrip();
 }
 
-// The Photos view: collections, then every photo there is, newest first
-function paintPhotos(){
-  const all=photosOf(ALL),sel=selecting(ALL);
-  put($('app'),`${topHTML()}${!all.length&&!S.colls.length?`<div class="wh"><div class="frame blank"><p class="h">No photos yet</p><p>Tap + to add some that don’t belong to one date</p><button class="btn ghost" onclick="openCollForm()">New collection</button></div></div>`
-    :`<div class="wh" style="padding-bottom:0"><div class="lab" style="margin-top:0"><span>Collections</span><button class="txt" onclick="openCollForm()">New collection</button></div>
-      <div id="colls"></div>
-      </div>
-      <div id="wallbar"></div><div id="wall"></div><div id="more"></div>`}`);
-  put($('colls'),S.colls.length?`<div class="strip">${S.colls.map(collCardHTML).join('')}</div>`:`<p class="note">Group related photos under one title</p>`);
-  put($('wallbar'),sel?selBarHTML(ALL):all.length?`<div class="lab in"><span>All photos</span><button class="txt" onclick="selStart(ALL)">Select</button></div>`:'');
-  const wall=$('wall');if(wall)patch(wall,photoRows(ALL,all.slice(0,S.wall).map((p,ix)=>({p,ix})),2.6));
+// Album: photos that don't belong to a date. Collections first, only as many as leave the loose
+// ones in reach, then the loose ones, newest first.
+const COLLS=6;
+function paintAlbum(){
+  const all=photosOf(ALBUM),n=S.colls.length,few=!S.allColls&&n>COLLS;
+  put($('colls'),`<header><h2>Collections</h2><button class="txt" onclick="openCollForm()">New collection</button></header>`
+    +(n?`<div class="grid">${S.colls.slice(0,few?COLLS:n).map(collCardHTML).join('')}</div>${n>COLLS?`<button class="txt" onclick="S.allColls=${few};render()">${few?`All ${n} collections`:'Show fewer'}</button>`:''}`
+      :'<p>Group photos under one title, like a set of drawings</p>'));
+  put($('wallbar'),selecting(ALBUM)?selBarHTML(ALBUM):`<header><h2>Loose photos</h2>${all.length?`<button class="txt" onclick="selStart(ALBUM)">Select</button>`:''}</header>`);
+  patch($('wall'),all.length?photoRows(ALBUM,all.slice(0,S.wall).map((p,ix)=>({p,ix})),2.4):['<p>Photos that aren’t from a date go here. Tap Add photos to add some.</p>']);
+  watchMore();
 }
 function collCardHTML(c){
-  const cov=coverOf(c),n=photosOf(c.id).length;
-  return `<button class="coll" onclick="openColl('${c.id}')">${cov?`<span class="ph">${pic(cov)}</span>`:`<span class="none">Empty</span>`}<span class="h">${esc(c.title)}</span><span class="q">${count(n,'photo')}</span></button>`;
+  return `<button class="coll" onclick="openColl('${c.id}')"><span class="pile">${print(coverOf(c),'No photos yet')}</span><strong>${esc(c.title)}</strong><small>${count(photosOf(c.id).length,'photo')}</small></button>`;
 }
 // ══════════ collections ══════════
 function openColl(id){
   const c=collOf(id);if(!c)return;
-  photoPage(id,{title:c.title,edit:`openCollForm('${id}')`,under:c.desc?`<div class="body">${richText(c.desc)}</div>`:'',
-    rest:`<div class="in"><button class="txt" style="margin-top:14px" onclick="delColl('${id}')">Delete collection</button></div>`});
+  photoPage(id,{title:c.title,edit:`openCollForm('${id}')`,head:`<h1>${esc(c.title)}</h1>${c.desc?`<div class="body" style="margin-top:8px">${richText(c.desc)}</div>`:''}`,
+    rest:`<button class="txt" onclick="delColl('${id}')">Delete collection</button>`});
 }
 function openCollForm(id){
   const c=id?collOf(id):null;
@@ -1874,7 +1830,7 @@ const madeColl=(row,ref)=>{if(ref&&!collOf(ref.id))S.colls.unshift({id:ref.id,..
 async function delColl(id){
   const c=collOf(id);if(!c)return;
   const had=photosOf(id).length;
-  if(!await ask(`Delete “${c.title}”?`,'Delete',{text:had?`Its ${count(had,'photo')} will stay in Photos.`:''}))return;
+  if(!await ask(`Delete “${c.title}”?`,'Delete',{text:had?`Its ${count(had,'photo')} will stay in Album.`:''}))return;
   const ph=photosOf(id);
   const all=[];                             // a batch holds 500 writes; the collection goes with the last
   do{const b=db.batch();ph.splice(0,400).forEach(p=>b.set(db.collection('photos').doc(p.id),{dateId:ALBUM,order:firebase.firestore.FieldValue.delete()},{merge:true}));all.push(b)}while(ph.length);
@@ -1889,8 +1845,8 @@ let pickSel=null;
 function openCollPick(id){
   pickSel=new Set();
   const l=photosOf(ALBUM);
-  openOverlay(`<div class="sheet-head"><button class="txt" onclick="closeTop()">Cancel</button><h2>Add from Photos</h2><button class="txt save" id="pick-go" onclick="collPickSave('${id}')">Add</button></div>
-   <div class="sheet-body">${rowsOf(l.map((p,ix)=>({p,ix})),2.6).map(row=>`<div class="jrow">${row.map(({p,ix})=>`<button class="ph pick" role="checkbox" aria-checked="false" data-id="${p.id}" ${shape(p,true)} aria-label="${esc(nameOf(p,ix))}" onclick="pickToggle(this)">${pic(p)}${secsTag(p)}</button>`).join('')}</div>`).join('')}</div>`,'Add from Photos');
+  openOverlay(`<div class="sheet-head"><button class="txt" onclick="closeTop()">Cancel</button><h2>Add from Album</h2><button class="txt save" id="pick-go" onclick="collPickSave('${id}')">Add</button></div>
+   <div class="sheet-body pad">${rowsOf(l.map((p,ix)=>({p,ix})),2.4).map(row=>`<div class="row">${row.map(({p,ix})=>`<button class="ph pick" role="checkbox" aria-checked="false" data-id="${p.id}" ${shape(p,true)} aria-label="${esc(nameOf(p,ix))}" onclick="pickToggle(this)">${pic(p)}${secsTag(p)}</button>`).join('')}</div>`).join('')}</div>`,'Add from Album');
 }
 function pickToggle(el){
   const id=el.dataset.id;pickSel.has(id)?pickSel.delete(id):pickSel.add(id);
@@ -1914,7 +1870,7 @@ function collPickSave(id){
 let SEL=null,moving=null;
 const selecting=owner=>!!SEL&&SEL.owner===owner;
 const selLive=()=>SEL?photosOf(SEL.owner).filter(p=>SEL.ids.has(p.id)):[];
-const canMove=owner=>owner===ALL||owner===ALBUM||!!collOf(owner);
+const canMove=owner=>owner===ALBUM||!!collOf(owner);
 function selRepaint(){refreshPhotoGrid();render()}
 function selStart(owner){arrangeMode=false;SEL={owner,ids:new Set()};selRepaint();toGrid()}
 // the cover leaves the top of the page while you select or arrange, so bring the grid to you
@@ -1922,9 +1878,9 @@ function toGrid(){const s=$('psec');if(s)s.scrollIntoView({block:'start'})}
 function selEnd(){SEL=null;selRepaint()}
 function selBarHTML(owner){
   const n=SEL.ids.size,all=n&&n===photosOf(owner).length;
-  // a memory's photo belongs to its day, so it can't be moved; the wall of all photos holds both
-  const move=canMove(owner)&&`<button onclick="selMove()" ${n&&selLive().every(inAlbum)?'':'disabled'}>Move</button>`;
-  return `<div id="selbar" class="selbar"><button onclick="selEnd()">Cancel</button><b>${n} selected</b>${owner===ALL?'':`<button onclick="selAll()">${all?'None':'All'}</button>`}${move||''}<button onclick="selDelete()" ${n?'':'disabled'}>Delete</button></div>`;
+  // a date's photo belongs to its day, so it can't be moved
+  const b=(l,js,on=true)=>`<button class="txt" onclick="${js}" ${on?'':'disabled'}>${l}</button>`;
+  return `<div id="selbar" class="selbar"><b>${n} selected</b>${b('Cancel','selEnd()')}<span class="acts">${b(all?'None':'All','selAll()')}${canMove(owner)?b('Move','selMove()',n):''}${b('Delete','selDelete()',n)}</span></div>`;
 }
 function paintSelBar(){const b=$('selbar');if(b&&SEL)b.outerHTML=selBarHTML(SEL.owner)}
 function selToggle(el){
@@ -1959,8 +1915,7 @@ async function selDelete(){
 function selMove(){const ph=selLive();if(ph.length){const own=new Set(ph.map(p=>p.dateId));openMoveSheet(ph.map(p=>p.id),own.size===1?ph[0].dateId:null)}}
 function openMoveSheet(ids,from){
   const opts=[{id:ALBUM,title:'No collection'}].concat(S.colls).filter(o=>o.id!==from),n=ids.length,t=`Move ${n>1?n+' photos':'photo'} to`;
-  const sheet=openOverlay(`${lowHead(t)}<div class="sheet-body pad">${opts.map(o=>`<button class="move-row" onclick="moveDo('${o.id}')">${esc(o.title)}</button>`).join('')}
-     <button class="move-row" onclick="moveToNew()">New collection…</button></div>`,t,'low');
+  const sheet=openOverlay(`${lowHead(t)}<div class="sheet-body pad">${opts.map(o=>row('',esc(o.title),`moveDo('${o.id}')`)).join('')}${row('','New collection…','moveToNew()')}</div>`,t,'low');
   moving={ids,sheet,sel:SEL};
 }
 async function moveToNew(){
@@ -2129,13 +2084,13 @@ function openClipEditor(file,dateId){
   return new Promise(resolve=>{
     const url=URL.createObjectURL(file);
     const sheet=openOverlay(`<div class="sheet-head"><button class="txt" onclick="clipCancel()">Cancel</button><h2>Trim your clip</h2><button class="txt save" onclick="clipSave('${dateId}')">Save</button></div>
-     <div class="sheet-body form">
-       <video id="clip-v" src="${url}" muted playsinline></video><div style="padding:0 var(--gutter)">
+     <div class="sheet-body pad form">
+       <video id="clip-v" src="${url}" muted playsinline></video>
        <label for="clip-start">Start</label>
        <input type="range" id="clip-start" min="0" max="0" step="0.1" value="0" oninput="clipAdjust('start')">
        <label for="clip-end">End</label>
        <input type="range" id="clip-end" min="0" max="0" step="0.1" value="0" oninput="clipAdjust('end')">
-       <p class="note" id="clip-info">Loading…</p></div>
+       <p class="note" id="clip-info">Loading…</p>
      </div>`,'Trim your clip');
     CLIP={sheet,resolve:()=>{URL.revokeObjectURL(url);resolve()},busy:false,made:false};
     const v=$('clip-v');
@@ -2434,20 +2389,15 @@ function vSync(){
 }
 function vNav(n){if(!V)return;V.ix=(V.ix+n+V.list.length)%V.list.length;vResetZoom();vShow().catch(()=>vBusy(false))}
 function closeViewer(){vGen++;clearTimeout(busyT);const el=$('viewer');if(el){el.remove();unlockScroll()}if(boomStop){boomStop();boomStop=null}V=null}
-// Captions belong to photos outside a memory (memories already have their reflections). From
-// the wall of all photos, a memory's photo names its day instead and leads there.
-const memOf=p=>p&&liveDates().find(d=>d.id===p.dateId);
+// Captions belong to Album photos (a date already has your reflections).
 function vShowCaption(p){
   const el=$('v-cap'),low=$('v-low');if(!p||!el||!low)return;
   $('v-count').textContent=`${V.ix+1} of ${V.list.length}`;
   el.textContent=p.caption||'';el.hidden=!p.caption;
-  const d=V.owner===ALL&&memOf(p);
-  put(low,(d?`<button class="go" onclick="vMemory()"><span>${esc(d.title)}</span><span class="q">${dayShort(d.day)}</span></button>`:'')
-    +(inAlbum(p)?`<button class="txt" onclick="vCaption()">${p.caption?'Edit caption':'Add caption'}</button><button class="txt" onclick="vMove()">Move</button>`:'')
+  put(low,(inAlbum(p)?`<button class="txt" onclick="vCaption()">${p.caption?'Edit caption':'Add caption'}</button><button class="txt" onclick="vMove()">Move</button>`:'')
     +`<button class="txt" onclick="vDelete()">Delete</button>`
     +(V.list.length>1?`<span class="turn">${ib('left','Previous photo','vNav(-1)')}${ib('right','Next photo','vNav(1)')}</span>`:''));
 }
-function vMemory(){const d=V&&memOf(V.list[V.ix]);if(d){closeViewer();openDate(d.id)}}
 async function vCaption(){
   const p=V&&V.list[V.ix];if(!p)return;
   const v=await ask('Caption','Save',{value:p.caption||''});if(v===null)return;
@@ -2468,23 +2418,23 @@ async function vDelete(){
 }
 
 // ══════════ big map ══════════
-// Ideas are plain black dots; a place you've been shows its photo. Places too close to tell
-// apart share one pin with a count, which opens up when tapped.
-let bigMap=null,bigPin=null,bigHome=null,bigHomes='',bigDrawn='',bigShow={ideas:true,mems:true,cat:'all'};
+// An idea is a bulb; a place you've been shows a photo, and how many dates it holds. Places too
+// close to tell apart share one pin, which opens up when tapped.
+let bigMap=null,bigPin=null,bigHome=null,bigHomes='',bigDrawn='',bigFit=false,bigShow={ideas:true,mems:true,cat:'all'};
 const mappedIdeas=()=>S.ideas.filter(i=>i.loc);
 function mapKeysHTML(){
   // only offer categories that actually have a pin on the map
   const cats=CATS.filter(c=>mappedIdeas().some(i=>i.category===c));
   if(bigShow.cat!=='all'&&!cats.includes(bigShow.cat))bigShow.cat='all';
-  const box=(k,l)=>`<button class="box" role="checkbox" aria-checked="${bigShow[k]}" onclick="bigSet({${k}:!bigShow.${k}})">${l}</button>`;
-  return box('mems','Memories')+box('ideas','Ideas <span class="pin-idea"></span>')
+  const box=(k,l)=>chip(bigShow[k],l,`bigSet({${k}:!bigShow.${k}})`,{at:`role="checkbox" aria-checked="${bigShow[k]}"`});
+  return `<div class="chips">${box('mems','Dates')}${box('ideas','Ideas')}</div>`
     +(bigShow.ideas&&cats.length>1?`<select aria-label="Which ideas" onchange="bigSet({cat:this.value})">${['all'].concat(cats).map(c=>`<option value="${esc(c)}"${bigShow.cat===c?' selected':''}>${c==='all'?'Any category':esc(c)}</option>`).join('')}</select>`:'');
 }
 function bigSet(o){blurActive();Object.assign(bigShow,o);render()}
 // one entry per distinct place, however many times you've been, latest visit first
 function bigPlaces(){
   const by=new Map();
-  if(bigShow.mems)liveDates().forEach(d=>(d.locs||[]).forEach(l=>{
+  if(bigShow.mems)liveDates().filter(d=>!S.mapYear||(d.day||'').startsWith(S.mapYear)).forEach(d=>(d.locs||[]).forEach(l=>{
     const k=placeKey(l);
     if(!by.has(k))by.set(k,{name:labelOf(l),addr:l.addr||'',lat:l.lat,lng:l.lng,ids:[]});
     const g=by.get(k);if(!g.ids.includes(d.id))g.ids.push(d.id);
@@ -2497,31 +2447,35 @@ function drawBigMap(){
   const el=$('bigmap');if(!el)return;
   if(bigMap&&bigMap.getContainer()!==el){try{bigMap.remove()}catch(e){}bigMap=null}
   const homes=JSON.stringify((S.settings||{}).homes||[]);
+  const at=x=>[x.lat,x.lng],all=()=>bigPlaces().map(at).concat(bigShow.ideas?mappedIdeas().map(i=>at(i.loc)):[]);
   if(!bigMap){
     bigMap=mkMap('bigmap');bigMap.scrollWheelZoom.enable();
     bigHome=L.layerGroup().addTo(bigMap);bigPin=L.layerGroup().addTo(bigMap);bigDrawn='';bigHomes=homes;
-    const at=x=>[x.lat,x.lng];
-    fit(bigMap,homeMarkers(bigMap,{to:bigHome}).concat(bigPlaces().map(at),bigShow.ideas?mappedIdeas().map(i=>at(i.loc)):[]));
+    fit(bigMap,homeMarkers(bigMap,{to:bigHome}).concat(all()));
     bigMap.fire('zoomend');
     bigMap.on('zoomend',bigPins);
   }else if(homes!==bigHomes){bigHomes=homes;bigHome.clearLayers();homeMarkers(bigMap,{to:bigHome})}
+  if(bigFit){                             // another year: its places may be nowhere near what's in view
+    bigFit=false;const p=bigPlaces().map(at),h=((S.settings||{}).homes||[]).filter(h=>h&&h.lat!=null).map(at);
+    if(p.length)fit(bigMap,p.concat(h));
+  }
   bigPins();
 }
 function bigPins(){
   const pins=[];                        // [where, what it looks like, what a tap does, on top of the others?]
   if(bigShow.ideas)mappedIdeas().filter(i=>bigShow.cat==='all'||i.category===bigShow.cat).forEach(i=>
-    pins.push([[i.loc.lat,i.loc.lng],`<div class="pin-idea" role="img" aria-label="${esc(i.title)}"></div>`,()=>ideaPopup(i.id)]));
+    pins.push([[i.loc.lat,i.loc.lng],`<div class="pin-idea" role="img" aria-label="${esc(i.title)}">${icon('bulb',19)}</div>`,()=>ideaPopup(i.id)]));
   const px=g=>bigMap.latLngToLayerPoint([g.lat,g.lng]),near=[];
   bigPlaces().forEach(g=>{
-    const p=px(g),c=near.find(c=>Math.hypot(c.p.x-p.x,c.p.y-p.y)<50);
+    const p=px(g),c=near.find(c=>Math.hypot(c.p.x-p.x,c.p.y-p.y)<58);
     if(c)c.all.push(g);else near.push({p,all:[g]});
   });
   near.forEach(({all})=>{
-    const g=all[0],cov=all.flatMap(g=>g.ids).map(id=>coverOf({...S.dates.find(d=>d.id===id)})).find(Boolean);
+    const g=all[0],ids=[...new Set(all.flatMap(g=>g.ids))],cov=ids.map(id=>coverOf({...S.dates.find(d=>d.id===id)})).find(Boolean);
     const box=L.latLngBounds(all.map(g=>[g.lat,g.lng]));
-    pins.push([[g.lat,g.lng],`<div class="pin-mem" role="img" aria-label="${esc(all.map(g=>g.name).join(', '))}" data-n="${all.length}">${cov?`<img alt="" data-t="${cov.id}">`:''}${all.length>1?`<i>${all.length}</i>`:''}</div>`,()=>{
+    pins.push([[g.lat,g.lng],`<div class="pin-mem" role="img" aria-label="${esc(all.map(g=>g.name).join(', '))}" data-n="${all.length}">${cov?`<img alt="" data-t="${cov.id}">`:''}${ids.length>1?`<i>${ids.length} dates</i>`:''}</div>`,()=>{
       if(all.length>1&&bigMap.getBoundsZoom(box,false,[90,90])>bigMap.getZoom())return bigMap.fitBounds(box,{padding:[60,60]});
-      popAt(g,-34,placePopup(all));
+      ids.length>1?openPlace(all.map(g=>g.name).join(', '),ids):openDate(ids[0]);
     },true]);
   });
   const now=JSON.stringify(pins)+JSON.stringify(near.map(n=>n.all.map(g=>g.ids)));
@@ -2534,34 +2488,25 @@ function bigPins(){
 const popAt=(l,up,html)=>L.popup({offset:[0,up]}).setLatLng([l.lat,l.lng]).setContent(html).openOn(bigMap);
 function ideaPopup(id){
   const i=S.ideas.find(x=>x.id===id);if(!i||!i.loc)return;
-  popAt(i.loc,0,`<span class="h">${esc(i.title)}</span>${esc(labelOf(i.loc))}<div><button class="txt" onclick="openIdea('${i.id}')">Open idea</button></div>${extMapLinks(i.loc)}`);
+  popAt(i.loc,0,`<span class="h">${esc(i.title)}</span>${esc(labelOf(i.loc))}${extMapLinks(i.loc,`<button class="txt" onclick="openIdea('${i.id}')">Open idea</button>`)}`);
 }
-function placePopup(all){
-  const ids=[...new Set(all.flatMap(g=>g.ids))],ds=ids.map(id=>S.dates.find(d=>d.id===id)).filter(Boolean).sort((a,b)=>(b.day||'').localeCompare(a.day||''));
-  const name=all.map(g=>g.name).join(', ');
-  bigList={name,ids:ds.map(d=>d.id)};
-  return `<span class="h">${esc(name)}</span>${all.length===1&&all[0].addr&&all[0].addr!==name?esc(all[0].addr):''}`
-    +ds.slice(0,ds.length>4?3:4).map(memRow).join('')+(ds.length>4?`<div><button class="txt" onclick="openPlace()">All ${ds.length}</button></div>`:'');
-}
-let bigList=null;
-function openPlace(){
-  if(!bigList)return;
-  openOverlay(`${lowHead(esc(bigList.name))}<div class="sheet-body pad">${bigList.ids.map(id=>S.dates.find(d=>d.id===id)).filter(Boolean).map(memRow).join('')}</div>`,bigList.name,'low');
+function openPlace(name,ids){
+  const l=ids.map(id=>S.dates.find(d=>d.id===id)).filter(Boolean).sort((a,b)=>(b.day||'').localeCompare(a.day||''));
+  openOverlay(`${lowHead(esc(name))}<div class="sheet-body pad"><div class="grid" style="padding-top:4px">${l.map(d=>dateCell(d,true,'closeTop();')).join('')}</div></div>`,name,'low');
 }
 
 // ══════════ settings ══════════
 function closeSettings(){setTab(S.from||'ideas')}
 function settingsView(){
   const st=S.settings,homes=st.homes||[],trash=S.dates.filter(d=>d.trash);
-  return `<header class="top"><h1>Settings</h1><div class="tools">${ib('x','Close','closeSettings()')}</div></header><div class="wh">
-   <section class="set"><h2>Home base</h2><p class="note">Both homes show on every map</p>
-     ${bothKeys().map(k=>{const ix=k==='A'?0:1,h=homes[ix],mine=k===S.me,set=h&&h.lat!=null;return `<div class="stop"><span class="w"><b>${esc(pname(k))}</b><span>${set?esc(h.addr||h.label):'Not set yet'}</span></span>${mine?`<button class="txt" onclick="pickHome(${ix})">${set?'Change':'Set'}</button>`:''}</div>`}).join('')}
-   </section>
-   ${trash.length?`<section class="set"><h2>Trash${toDecide()?` <i>${toDecide()}<span class="sr"> for you to decide</span></i>`:''}</h2>${trash.map(d=>{const mine=d.trash.by===S.me;return `<div class="stop free"><span class="w"><b>${esc(d.title)}</b><span>Dated ${dayShort(d.day)}, trashed by ${mine?`you. Deleted forever once ${esc(pname(otherOf(S.me)))} confirms.`:esc(pname(d.trash.by))}</span></span></div>
-     <div class="acts"><button class="txt" onclick="restoreDate('${d.id}')">Restore</button>${mine?'':`<button class="txt" onclick="hardDeleteDate('${d.id}')">Delete forever</button>`}</div>`}).join('')}</section>`:''}
-   <section class="set"><h2>Backup</h2><p class="note">Everything, photos included, in one file</p><div id="backupbox">${backupHTML()}</div></section>
-   <section class="set"><h2>Account</h2><p class="note">Signed in as ${esc(S.user.email||'')}</p><button class="txt" onclick="signOut()">Sign out</button></section>
-   <section class="set"><h2>Version</h2><div id="verline">${verHTML()}</div></section></div>`;
+  const card=(t,b,h=t)=>`<section class="card set"><header><h2>${h}</h2></header>${b}</section>`;
+  return `<header class="top"><button class="txt" style="padding-left:11px" onclick="closeSettings()">${icon('left',20)}Back</button></header><h1 style="padding:2px 4px 14px">Settings</h1>`
+   +card('Homes',`<p class="note">Both show on every map</p>${bothKeys().map(k=>{const ix=k==='A'?0:1,h=homes[ix],mine=k===S.me,set=h&&h.lat!=null;return `<div class="stop">${who(k)}<span class="w"><b>${esc(pname(k))}</b><span>${set?esc(h.addr||h.label):'Not set yet'}</span></span>${mine?`<button class="txt" onclick="pickHome(${ix})">${set?'Change':'Set'}</button>`:''}</div>`}).join('')}`)
+   +(trash.length?card('Trash',trash.map(d=>{const mine=d.trash.by===S.me;return `<div class="bin"><b>${esc(d.title)}</b><p class="note">Dated ${dayShort(d.day)}, trashed by ${mine?`you. Deleted forever once ${esc(pname(otherOf(S.me)))} confirms.`:esc(pname(d.trash.by))}</p>
+     <div class="acts" style="margin-top:10px"><button class="txt" onclick="restoreDate('${d.id}')">Restore</button>${mine?'':`<button class="txt" onclick="hardDeleteDate('${d.id}')">Delete forever</button>`}</div></div>`}).join(''),`Trash${toDecide()?` <i>${toDecide()}<span class="sr"> for you to decide</span></i>`:''}`):'')
+   +card('Backup',`<p>Everything, photos included, in one file</p><div id="backupbox">${backupHTML()}</div>`)
+   +card('Account',`<p>Signed in as ${esc(S.user.email||'')}</p><button class="txt" onclick="signOut()">Sign out</button>`)
+   +card('Version',`<div id="verline">${verHTML()}</div>`);
 }
 function setMe(k){S.me=k;localStorage.setItem('dj_me',k);render();toast(`Hi, ${pname(k)}`)}
 function pickHome(ix){
@@ -2569,9 +2514,9 @@ function pickHome(ix){
   F={locs:[],max:1,homeIx:ix,showAddr:true};
   const h=(S.settings.homes||[])[ix];
   if(h&&h.lat!=null)F.locs=[{name:h.label,lat:h.lat,lng:h.lng,addr:h.addr||null}];
-  openOverlay(`${formHead('Home base','saveHome()')}
+  openOverlay(`${formHead('Your home','saveHome()')}
    <div class="sheet-body pad form"><label for="f-hlabel">Name</label><input id="f-hlabel" value="${esc(h&&h.label?h.label:pname(ix===0?'A':'B')+'’s place')}">
-   <label for="loc-q">Place</label>${locPickerHTML()}</div>`,'Home base');
+   <label for="loc-q">Place</label>${locPickerHTML()}</div>`,'Your home');
   drawLocPicker();
 }
 function saveHome(){
@@ -2598,7 +2543,7 @@ function backupHTML(){
   const b=S.backup;
   if(b==='working')return `<button class="btn" disabled>${esc(S.backupMsg||'Preparing…')}</button>`;
   if(b&&b.name)return `<button class="btn" onclick="saveBackup()">Save backup (${esc(b.size)})</button>
-    <p class="note">${esc(b.name)}</p>${b.missing?`<p><b>${count(b.missing,'photo')} couldn’t be read and ${b.missing===1?'is':'are'} not in it</b></p>`:''}`;
+    <p class="note" style="margin-top:8px">${esc(b.name)}</p>${b.missing?`<p><b>${count(b.missing,'photo')} couldn’t be read and ${b.missing===1?'is':'are'} not in it</b></p>`:''}`;
   return `<button class="btn" onclick="makeBackup()">Prepare backup</button>${b==='error'?`<p class="note">${esc(S.backupMsg||'')}</p>`:''}`;
 }
 async function makeBackup(){
@@ -2654,10 +2599,10 @@ function downloadBackup(done){
 
 // ══════════ shared login ══════════
 function loginScreen(){return `<div class="hello">${JUL}<h1>ConsoliDated</h1><p>Our dates in one place</p>
- <label for="li-email" style="margin-top:28px">Email</label><input id="li-email" type="email" autocomplete="username" placeholder="your sign-in email">
+ <section class="card form"><label for="li-email">Email</label><input id="li-email" type="email" autocomplete="username" placeholder="your sign-in email">
  <label for="li-pass">Password</label><input id="li-pass" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
  <button class="btn" onclick="doLogin()">Unlock</button>
- <p id="li-err" role="alert" style="margin-top:12px;font-weight:var(--w-bold)"></p></div>`}
+ <p id="li-err" role="alert" style="font-weight:var(--w-bold)"></p></section></div>`}
 async function doLogin(){
   const e=$('li-email').value.trim(),p=$('li-pass').value;
   if(!e||!p)return toast('Email and password, please');
@@ -2671,7 +2616,7 @@ function signOut(){firebase.auth().signOut().then(()=>location.reload())}
 function whoAmI(){return `<div class="hello">${JUL}<h1>Who are you?</h1><p>So your notes are saved under the right name</p>
  <button class="btn" onclick="setMe('A')">${esc(pname('A'))}</button><button class="btn" onclick="setMe('B')">${esc(pname('B'))}</button></div>`}
 function configHelp(){return `<div class="hello">${JUL}<h1>ConsoliDated</h1><p>Almost there. The app just needs its database keys.</p>
- <div class="steps">
+ <div class="card steps">
  <p><b>1.</b> Go to <code>console.firebase.google.com</code> and create a free project (Spark plan, no credit card needed).</p>
  <p><b>2.</b> In it, open <b>Build → Firestore Database → Create database</b> and pick the region closest to you.</p>
  <p><b>3.</b> In the <b>Rules</b> tab, paste the rules from the README and hit Publish.</p>
