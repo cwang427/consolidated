@@ -66,11 +66,11 @@ page. Nothing is stored: it is worked out each time the app opens.
 |---|---|
 | **Ideas** | categories, the next dated idea in the frame, other dated ideas, Someday (with "Pick one for us"), Done |
 | **Journal: Days** | every memory, newest first, led by its photo |
-| **Journal: Year** | month calendars back to the first memory, photos on the days you went out |
+| **Journal: Year** | month calendars back to the first memory, photos on the days you went out; a day with no photos is a bold, underlined number |
 | **Journal: Photos** | collections, then every photo |
 | **Journal: Map** | your places as photos, ideas as rings, both homes |
 | **A memory, an idea, a collection** | full-screen pages with Edit and Close floating at the top |
-| **Settings** | home bases, trash, backup, account, version; opened from the header |
+| **Settings** | home bases, trash, backup, account, version; opened from the header. A number on the gear, and beside Trash, is how many deletions wait for your yes |
 
 **+** adds whatever the screen holds: an idea, a date, or photos.
 

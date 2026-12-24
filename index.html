@@ -290,12 +290,16 @@ label,.lb{display:flex;justify-content:space-between;align-items:flex-end;min-he
 .pin-mem i{right:-9px;top:-9px}
 .tools .ib{position:relative}
 .tools i{right:0;top:0;color:var(--g)!important;background:var(--k)!important}
-.pin-mem i,.tools i{position:absolute;min-width:22px;height:22px;padding:0 5px;border-radius:11px;background:#111;color:#fff;font-style:normal;font-size:var(--fs-s);font-weight:var(--w-bold);line-height:22px;text-align:center}
+.pin-mem i,.tools i{position:absolute}
+.set h2 i{display:inline-block;vertical-align:3px;margin-left:2px;letter-spacing:0}
+.pin-mem i,.tools i,.set h2 i{min-width:22px;height:22px;padding:0 5px;border-radius:11px;background:#111;color:#fff;font-style:normal;font-size:var(--fs-s);font-weight:var(--w-bold);line-height:22px;text-align:center}
 .leaflet-popup-content-wrapper{border-radius:0;border:var(--edge) solid #111;box-shadow:none;color:#111}
 .leaflet-popup-tip-container{display:none}
+.leaflet-popup-content-wrapper::after{content:'';position:absolute;left:50%;top:100%;margin-left:-8px;border:8px solid transparent;border-top-color:#111;border-bottom:0}
 .leaflet-popup{margin-bottom:26px}
 .leaflet-popup-content{margin:12px 14px 6px;min-width:190px;font-size:var(--fs-m);line-height:1.4}
 .leaflet-container a.leaflet-popup-close-button{width:44px;height:44px;font:24px/44px var(--font);color:#111}
+.leaflet-popup .go span:first-child{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
 .leaflet-popup-content .h{font-size:var(--fs-l);padding-right:30px;letter-spacing:-.02em}
 .leaflet-container .txt{color:#111}
 .go{display:flex;align-items:center;width:100%;min-height:var(--tap);font-weight:var(--w-bold);line-height:1.2}
@@ -851,8 +855,9 @@ function topHTML(){
     <div class="tools">${ib('search','Search','openFind()')}${gearHTML()}</div></header>`;
 }
 // only one of you can finish a deletion, so say when it's you it is waiting for
+const toDecide=()=>S.dates.filter(d=>d.trash&&d.trash.by!==S.me).length;
 function gearHTML(){
-  const n=S.dates.filter(d=>d.trash&&d.trash.by!==S.me).length;
+  const n=toDecide();
   return `<button class="ib" aria-label="Settings${n?`, ${n} in the trash for you to decide`:''}" onclick="setTab('settings')">${icon('gear')}${n?`<i>${n}</i>`:''}</button>`;
 }
 // The search field is the first input to live on the main screen, and render() skips
@@ -1736,7 +1741,7 @@ function photoRows(owner,list,per){
 function photoSection(owner){
   const ph=photosOf(owner).map((p,ix)=>({p,ix})),coll=collOf(owner),cov=leadOf(owner);
   const add=`onclick="pickPhotos('${owner}')">Add photos or a clip</button>`,fromAlbum=coll&&photosOf(ALBUM).length?`<button class="txt" onclick="openCollPick('${owner}')">Add from Photos</button>`:'';
-  if(!ph.length)return [`<div class="in"><div class="frame blank"><p class="h">No photos yet</p><p>${coll?'The first one becomes the cover':'The first one sets this page’s color'}</p><button class="btn" ${add}</div>${fromAlbum}</div>`];
+  if(!ph.length)return [`<div class="in"><div class="frame blank"><p class="h">No photos yet</p><p>${coll?'The first photo becomes the cover':'The first photo sets this page’s color'}</p><button class="btn" ${add}</div>${fromAlbum}</div>`];
   if(selecting(owner))return [selBarHTML(owner),...photoRows(owner,ph,1.9)];
   if(arrangeMode)return [`<div class="selbar"><b>The star marks the cover</b><button onclick="toggleArrange()">Done</button></div>`,`<div class="sq">${ph.map(({p,ix})=>`<div><span class="ph">${pic(p)}${secsTag(p)}</span>
       <div class="arr"><button aria-label="Move photo ${ix+1} earlier" onclick="movePhoto('${owner}',${ix},-1)" ${ix===0?'disabled':''}>${icon('left')}</button><button aria-label="Make photo ${ix+1} the cover" aria-pressed="${p===cov}" onclick="setCover('${owner}','${p.id}')">${icon('star')}</button><button aria-label="Move photo ${ix+1} later" onclick="movePhoto('${owner}',${ix},1)" ${ix===ph.length-1?'disabled':''}>${icon('right')}</button></div></div>`).join('')}</div>`];
@@ -2372,7 +2377,7 @@ function mapKeysHTML(){
   if(bigShow.cat!=='all'&&!cats.includes(bigShow.cat))bigShow.cat='all';
   const box=(k,l)=>`<button class="box" role="checkbox" aria-checked="${bigShow[k]}" onclick="bigSet({${k}:!bigShow.${k}})">${l}</button>`;
   return box('mems','Memories')+box('ideas','Ideas <span class="pin-idea"></span>')
-    +(bigShow.ideas&&cats.length>1?`<select aria-label="Which ideas" onchange="bigSet({cat:this.value})">${['all'].concat(cats).map(c=>`<option value="${esc(c)}"${bigShow.cat===c?' selected':''}>${c==='all'?'All':esc(c)}</option>`).join('')}</select>`:'');
+    +(bigShow.ideas&&cats.length>1?`<select aria-label="Which ideas" onchange="bigSet({cat:this.value})">${['all'].concat(cats).map(c=>`<option value="${esc(c)}"${bigShow.cat===c?' selected':''}>${c==='all'?'Any category':esc(c)}</option>`).join('')}</select>`:'');
 }
 function bigSet(o){blurActive();Object.assign(bigShow,o);render()}
 // one entry per distinct place, however many times you've been, latest visit first
@@ -2451,7 +2456,7 @@ function settingsView(){
    <section class="set"><h2>Home base</h2><p class="note">Both homes show on every map</p>
      ${bothKeys().map(k=>{const ix=k==='A'?0:1,h=homes[ix],mine=k===S.me,set=h&&h.lat!=null;return `<div class="stop"><span class="w"><b>${esc(pname(k))}</b><span>${set?esc(h.addr||h.label):'Not set yet'}</span></span>${mine?`<button class="txt" onclick="pickHome(${ix})">${set?'Change':'Set'}</button>`:''}</div>`}).join('')}
    </section>
-   ${trash.length?`<section class="set"><h2>Trash</h2>${trash.map(d=>{const mine=d.trash.by===S.me;return `<div class="stop free"><span class="w"><b>${esc(d.title)}</b><span>Dated ${dayShort(d.day)}, trashed by ${mine?`you. Deleted forever once ${esc(pname(otherOf(S.me)))} confirms.`:esc(pname(d.trash.by))}</span></span></div>
+   ${trash.length?`<section class="set"><h2>Trash${toDecide()?` <i>${toDecide()}<span class="sr"> for you to decide</span></i>`:''}</h2>${trash.map(d=>{const mine=d.trash.by===S.me;return `<div class="stop free"><span class="w"><b>${esc(d.title)}</b><span>Dated ${dayShort(d.day)}, trashed by ${mine?`you. Deleted forever once ${esc(pname(otherOf(S.me)))} confirms.`:esc(pname(d.trash.by))}</span></span></div>
      <div class="acts"><button class="txt" onclick="restoreDate('${d.id}')">Restore</button>${mine?'':`<button class="txt" onclick="hardDeleteDate('${d.id}')">Delete forever</button>`}</div>`}).join('')}</section>`:''}
    <section class="set"><h2>Backup</h2><p class="note">Everything, photos included, in one file</p><div id="backupbox">${backupHTML()}</div></section>
    <section class="set"><h2>Account</h2><p class="note">Signed in as ${esc(S.user.email||'')}</p><button class="txt" onclick="signOut()">Sign out</button></section>
