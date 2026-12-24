@@ -830,7 +830,7 @@ function subscribe(){
   listen(db.collection('ideas'),q=>{S.ideas=q.docs.map(d=>({id:d.id,...d.data()}));S.ideas.sort((a,b)=>(b.created||0)-(a.created||0))});
   listen(db.collection('dates'),q=>{S.dates=q.docs.map(d=>({id:d.id,...d.data()}));S.dates.sort((a,b)=>(b.day||'').localeCompare(a.day||'')||(b.created||0)-(a.created||0))});
   listen(db.collection('collections'),q=>{S.colls=q.docs.map(d=>({id:d.id,...d.data()}));S.colls.sort((a,b)=>(b.created||0)-(a.created||0))});
-  listen(db.collection('photos'),q=>{S.photos=q.docs.map(d=>({id:d.id,...d.data()}));S.photos.sort((a,b)=>(a.created||0)-(b.created||0));refreshPhotoGrid()});
+  listen(db.collection('photos'),q=>{S.photos=q.docs.map(d=>({id:d.id,...d.data()}));S.photos.sort((a,b)=>(a.created||0)-(b.created||0));refreshPhotoGrid();vSync()});
 }
 
 // ══════════ main render ══════════
@@ -2332,7 +2332,6 @@ let vGen=0;
 async function vShow(){
   const gen=++vGen,p=V.list[V.ix],box=document.querySelector('#viewer .v-img');
   if(!p||!box)return;
-  $('v-count').textContent=`${V.ix+1} of ${V.list.length}`;
   vShowCaption(p);
   // clips play as a silent loop; photos stay images (and keep pinch/pan)
   const clip=p.kind==='clip',cached=fullCache.get(p.fullId);
@@ -2380,6 +2379,17 @@ async function vShow(){
   const f=$('v-fail');
   if(f){f.innerHTML=`Couldn’t load the full-size photo.${why?` <span style="opacity:.65">(${esc(why)})</span>`:''}<br>Tap to try again.`;f.hidden=false}
 }
+// The other phone can add, move, or delete photos while the viewer is open. Your place is kept by
+// the photo's id, since every snapshot brings new objects. The picture changes only when the one
+// on screen has gone, and then to whatever took its place.
+function vSync(){
+  if(!V||!V.list[V.ix])return;
+  const {id}=V.list[V.ix],list=photosOf(V.owner),ix=list.findIndex(p=>p.id===id);
+  if(ix>=0){V.list=list;V.ix=ix;return vShowCaption(list[ix])}
+  toast(S.photos.some(p=>p.id===id)?'That photo was moved':'That photo was deleted');
+  if(!list.length)return closeViewer();
+  V.list=list;V.ix=Math.min(V.ix,list.length-1);vNav(0);
+}
 function vNav(n){if(!V)return;V.ix=(V.ix+n+V.list.length)%V.list.length;vResetZoom();vShow().catch(()=>vBusy(false))}
 function closeViewer(){vGen++;clearTimeout(busyT);const el=$('viewer');if(el){el.remove();unlockScroll()}if(boomStop){boomStop();boomStop=null}V=null}
 // Captions belong to photos outside a memory (memories already have their reflections). From
@@ -2387,21 +2397,22 @@ function closeViewer(){vGen++;clearTimeout(busyT);const el=$('viewer');if(el){el
 const memOf=p=>p&&liveDates().find(d=>d.id===p.dateId);
 function vShowCaption(p){
   const el=$('v-cap'),low=$('v-low');if(!p||!el||!low)return;
+  $('v-count').textContent=`${V.ix+1} of ${V.list.length}`;
   el.textContent=p.caption||'';el.hidden=!p.caption;
   const d=V.owner===ALL&&memOf(p);
-  low.innerHTML=(d?`<button class="go" onclick="vMemory()"><span>${esc(d.title)}</span><span class="q">${dayShort(d.day)}</span></button>`:'')
+  put(low,(d?`<button class="go" onclick="vMemory()"><span>${esc(d.title)}</span><span class="q">${dayShort(d.day)}</span></button>`:'')
     +(inAlbum(p)?`<button class="txt" onclick="vCaption()">${p.caption?'Edit caption':'Add caption'}</button><button class="txt" onclick="vMove()">Move</button>`:'')
     +`<button class="txt" onclick="vDelete()">Delete</button>`
-    +(V.list.length>1?`<span class="turn">${ib('left','Previous photo','vNav(-1)')}${ib('right','Next photo','vNav(1)')}</span>`:'');
+    +(V.list.length>1?`<span class="turn">${ib('left','Previous photo','vNav(-1)')}${ib('right','Next photo','vNav(1)')}</span>`:''));
 }
 function vMemory(){const d=V&&memOf(V.list[V.ix]);if(d){closeViewer();openDate(d.id)}}
 async function vCaption(){
   const p=V&&V.list[V.ix];if(!p)return;
   const v=await ask('Caption','Save',{value:p.caption||''});if(v===null)return;
-  if(!S.photos.some(x=>x.id===p.id))return toast('That photo has been deleted');   // while you typed
-  p.caption=v.trim();                        // the viewer's own copy; the snapshot brings the rest
-  db.collection('photos').doc(p.id).set({caption:p.caption},{merge:true});
-  if(V&&V.list[V.ix]===p)vShowCaption(p);
+  const now=S.photos.find(x=>x.id===p.id);
+  if(!now)return toast('That photo has been deleted');   // while you typed
+  now.caption=v.trim();vSync();
+  db.collection('photos').doc(p.id).set({caption:now.caption},{merge:true});
 }
 function vMove(){
   const p=V&&V.list[V.ix];if(!p)return;
