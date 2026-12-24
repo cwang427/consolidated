@@ -2,7 +2,7 @@
 
 A private little web app for two: a shared date-idea list, a journal of dates that happened (with each partner's own reflections and photos from the day), a calendar/album view of your history, and maps that always show both home bases — including your route across the city on multi-stop days.
 
-Runs free on **GitHub Pages** (hosting) + **Firebase Firestore** (database, Spark plan — no credit card). Photos are compressed in the browser and stored right in Firestore, so there's no separate photo-storage service to pay for.
+Runs free on **Cloudflare Pages** (hosting) + **Firebase Firestore** (database, Spark plan — no credit card). Photos are compressed in the browser and stored right in Firestore, so there's no separate photo-storage service to pay for.
 
 ## Setup (one time, ~10 minutes)
 
@@ -38,10 +38,10 @@ Each of you signs in with your own login, and the app maps the login to your ide
 2. Copy the `firebaseConfig = { ... }` block it shows you.
 3. Open `index.html`, find the **STEP 1** banner near the top of the `<script>` section, and paste your values over the placeholders (`apiKey`, `authDomain`, `projectId` are all it needs).
 
-### 3. Put it on GitHub Pages
-1. Create a repo (public or private — Pages works on public repos on the free plan) and upload `index.html`.
-2. Repo **Settings → Pages** → Source: *Deploy from a branch* → branch `main`, folder `/ (root)` → Save.
-3. Your app will be live at `https://<username>.github.io/<repo>/` in a minute or two.
+### 3. Put it on Cloudflare Pages
+1. Create a repo (private is fine) with these files, and a free Cloudflare account.
+2. Cloudflare → **Workers & Pages** → **Create** → **Pages** → import the repo. Production branch `main`, framework preset *None*, build command `sh build-cloudflare.sh`, build output directory `dist`.
+3. Your app will be live at `https://<project>.pages.dev` in a minute or two. Every push to `main` updates it.
 4. On each of your iPhones, open that URL in Safari → Share → **Add to Home Screen**. It'll feel like a real app.
 
 ### 4. First run
