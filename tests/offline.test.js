@@ -299,6 +299,44 @@ test('saving offline: “Delete forever” waits for a connection, and nothing g
   await until(p,()=>/online/.test(document.querySelector('#toast').textContent),'it to say why');
   eq(await p.evaluate(()=>[!!document.querySelector('.ask'),S.dates.length,photosOf('mem1').length]),[false,2,4],'question, memories, its photos');
 });
+test('saving “Add from Photos” leaves out a photo the other phone has deleted since',async open=>{
+  const p=await open({net:'ack'});await p.evaluate(()=>{openColl('col1');openCollPick('col1')});for(const id of ['p5','p6'])await click(p,`.pick[data-id=${id}]`);
+  await p.evaluate(()=>{db.doc('photos/p5').delete()});await until(p,()=>!S.photos.some(x=>x.id==='p5'),'the delete');await click(p,'#pick-go');
+  await until(p,()=>photosOf('col1').length&&document.querySelectorAll('.overlay').length===1,'the picker to close');
+  eq([await p.evaluate(()=>[S.photos.map(x=>x.id),photosOf('col1').map(x=>x.id)]),await toast(p)],[[['p1','p2','p3','p4','p6'],['p6']],'1 added'],'photos, collection, toast');
+});
+test('saving “Add from Photos” with nothing left to add: says so, brings nothing back',async open=>{
+  const p=await open({net:'ack'});await p.evaluate(()=>{openColl('col1');openCollPick('col1')});await click(p,'.pick[data-id=p5]');
+  await p.evaluate(()=>{db.doc('photos/p5').delete()});await until(p,()=>!S.photos.some(x=>x.id==='p5'),'the delete');await click(p,'#pick-go');await p.waitForTimeout(400);
+  eq([await p.evaluate(()=>[S.photos.some(x=>x.id==='p5'),document.querySelectorAll('.overlay').length]),await toast(p)],[[false,1],'Nothing left to add'],'back, sheets, toast');
+});
+test('saving a note on an idea the other phone has deleted: no blank idea comes back, and it says so',async open=>{
+  const p=await open({net:'ack'});await p.evaluate(()=>openIdea('idea1'));await p.click('#nb-idea-A');await p.keyboard.type('Bring towels');
+  await p.evaluate(()=>{db.doc('ideas/idea1').delete()});await until(p,()=>!S.ideas.some(i=>i.id==='idea1'),'the delete');
+  await p.evaluate(()=>document.activeElement.blur());await p.waitForTimeout(400);
+  eq(await p.evaluate(()=>[S.ideas.map(i=>i.title),document.querySelector('#nb-idea-A').value]),[['Kayaking'],'Bring towels'],'ideas, the words still in the box');
+  if(!/deleted/.test(await toast(p)))throw new Fail('toast: '+await toast(p));
+});
+test('saving a form: no words go in after Save that would not be kept; refused, it takes them again',async open=>{
+  const p=await open({net:'refuse'});await p.evaluate(()=>openIdeaForm());await p.fill('#f-title','Boat');await p.click('#f-desc');await p.keyboard.type('Pack lunch');
+  await p.evaluate(()=>document.querySelector('.save').click());await p.keyboard.type(' and hats');         // like iOS: the tap moves no focus
+  eq(await p.inputValue('#f-desc'),'Pack lunch','while saving');
+  await until(p,()=>!document.querySelector('.save').disabled,'the refusal');await p.click('#f-desc');await p.keyboard.type('!');eq(await p.inputValue('#f-desc'),'Pack lunch!','after it');
+  await net(p,'ack');await click(p,'.save');await until(p,()=>S.ideas.some(i=>i.desc==='Pack lunch!')&&!document.querySelector('.overlay'),'the second try');
+});
+const jpgs=async(p,n)=>{const b=Buffer.from((await p.evaluate(()=>S.photos[0].thumb)).split(',')[1],'base64');await p.evaluate(()=>{photoTarget='mem2'});return Array.from({length:n},(_,i)=>({name:i+'.jpg',mimeType:'image/jpeg',buffer:b}))};
+test('saving photos the server refuses: says that, and does not blame the format',async open=>{
+  const p=await open({net:'refuse'});await p.setInputFiles('#photoInput',await jpgs(p,2));
+  await until(p,()=>/^0 of 2 added\. The rest couldn’t be saved \(permission-denied\)/.test(document.querySelector('#toast').textContent),'the reason');
+});
+test('saving a photo the phone cannot read: still the format',async open=>{
+  const p=await open({net:'ack'});await p.setInputFiles('#photoInput',[...await jpgs(p,1),{name:'x.heic',mimeType:'image/heic',buffer:Buffer.from('nope')}]);
+  await until(p,()=>/^1 of 2 added\. The rest were in a format that didn’t work/.test(document.querySelector('#toast').textContent),'the reason');
+});
+test('saving a clip the server refuses: does not blame the video, and can be tried again',async open=>{
+  const p=await open({net:'refuse'});await clip(p,0);await click(p,'.save');await until(p,()=>/couldn’t save that clip \(permission-denied\)/i.test(document.querySelector('#toast').textContent),'the reason');
+  await net(p,'ack');await click(p,'.save');await until(p,noSheet,'the second try');
+});
 const forever=async p=>{
   await p.evaluate(()=>{db.doc('dates/mem1').set({trash:{by:'B',at:1}},{merge:true})});await until(p,()=>S.dates.find(d=>d.id==='mem1').trash,'trash');
   await p.evaluate(()=>{setTab('settings')});await btn(p,'Delete forever','#app');await click(p,'[data-yes]');

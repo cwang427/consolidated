@@ -12,7 +12,7 @@
 <meta name="theme-color" content="#ffffff">
 <!-- Bump this on every deploy. Settings reads it, and compares it against the copy
      live on Pages, so you can tell whether your phone is showing the latest. -->
-<meta name="build" content="2026-12-24.3">
+<meta name="build" content="2026-12-24.4">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Radio+Canada+Big:wght@400;500;700&display=swap" rel="stylesheet">
@@ -180,6 +180,7 @@ code{background:#eee;padding:1px 5px;font-size:var(--fs-m);overflow-wrap:anywher
 @keyframes up{from{transform:translateY(18px);opacity:.4}to{transform:none;opacity:1}}
 @keyframes fade{from{opacity:0}to{opacity:1}}
 .sheet-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;padding-bottom:calc(28px + var(--safe-b))}
+.sheet-body[inert]{opacity:.5;transition:opacity .15s .15s}     /* saving */
 .sheet-body.pad{padding-inline:var(--gutter)}
 .sheet-head{display:flex;align-items:center;gap:10px;min-height:56px;padding:6px 6px 6px var(--gutter)}
 .sheet-head h2{flex:1;text-align:center;font-size:var(--fs-say);padding:6px 0;line-height:1.15}
@@ -988,12 +989,12 @@ const formHead=(title,save,no='Cancel')=>`<div class="sheet-head"><button class=
 // from, to replace. One tap is one save. If you leave the form before the answer comes, whatever
 // you have opened since is left alone; if the save is refused, the form stays, with your words in it.
 function saveForm(write,after,msg='Saved'){
-  const form=topSheet(),page=overlayStack[overlayStack.indexOf(form)-1],btn=form.querySelector('.save');
-  btn.disabled=true;
+  const form=topSheet(),page=overlayStack[overlayStack.indexOf(form)-1],btn=form.querySelector('.save'),body=form.querySelector('.sheet-body');
+  blurActive();btn.disabled=body.inert=true;      // words typed from here on wouldn't be in what was saved
   sent(write).then(ok=>{
     if(overlayStack.includes(form)){closeOverlay(form);after(page)}
     said(msg,ok);
-  },()=>{btn.disabled=false});
+  },()=>{btn.disabled=body.inert=false});
 }
 const lowHead=title=>`<div class="sheet-head"><h2>${title}</h2>${ib('x','Close','closeTop()')}</div>`;
 // The app's own confirm()/prompt(): resolves true or the typed text, or null if dismissed.
@@ -1228,6 +1229,8 @@ function noteBoxes(kind,id,notes,sealed,blind){
 function saveNote(kind,id,k){
   const el=$(`nb-${kind}-${k}`);if(!el)return;
   const coll=kind==='idea'?'ideas':'dates',field=kind==='idea'?'notes':'refl';
+  // gone from the other phone: saving would bring back a blank with nothing but this note in it
+  if(!S[coll].some(x=>x.id===id))return el.value.trim()&&toast(`Not saved: this ${kind==='idea'?'idea':'memory'} has been deleted`,4000);
   const data={[field]:{[k]:el.value.trim()}};
   let armed=false;
   if(kind==='date'){
@@ -1896,7 +1899,9 @@ function pickToggle(el){
 }
 function collPickSave(id){
   if(!pickSel||!pickSel.size)return toast('Tap at least one photo');
-  const ids=[...pickSel],b=db.batch();
+  // writing to a photo the other phone has deleted since would bring it back, blank
+  const ids=[...pickSel].filter(pid=>S.photos.some(p=>p.id===pid)),b=db.batch();
+  if(!ids.length){closeTop();return toast('Nothing left to add')}
   ids.forEach(pid=>b.set(db.collection('photos').doc(pid),{dateId:id,order:firebase.firestore.FieldValue.delete()},{merge:true}));
   S.photos.forEach(p=>{if(pickSel.has(p.id)){p.dateId=id;delete p.order}});
   saveForm(b.commit(),()=>{refreshPhotoGrid();render()},`${ids.length} added`);
@@ -2175,7 +2180,8 @@ async function clipSave(dateId){
     said('Clip added',await addPhoto(out.full,{dateId,thumb:out.thumb,kind:'clip',secs,created:Date.now()}));
   }catch(err){
     console.error(err);if(CLIP!==c)return;
-    c.busy=c.made=false;return toast('Could not make a loop from that video',3500);
+    const refused=c.made;c.busy=c.made=false;
+    return toast(refused?`Couldn’t save that clip (${errCode(err)})`:'Could not make a loop from that video',3500);
   }
   if(CLIP===c)clipCancel();
 }
@@ -2679,16 +2685,15 @@ $('photoInput').addEventListener('change',async e=>{
   if(!files.length||!photoTarget)return;
   const target=photoTarget;
   const vids=files.filter(f=>/^video\//.test(f.type)),imgs=files.filter(f=>!/^video\//.test(f.type));
-  let ok=0,up=true;
+  let ok=0,up=true,no='';                 // `no`: the server's reason, if it refused one
   for(let i=0;i<imgs.length;i++){
     toast(`Uploading photo ${i+1} of ${imgs.length}…`,60000);
-    try{
-      const {full,thumb}=await compressPhoto(imgs[i]);
-      up=await addPhoto(full,{dateId:target,thumb,created:Date.now()+i})&&up;
-      ok++;
-    }catch(err){console.error(err)}
+    let pic;
+    try{pic=await compressPhoto(imgs[i])}catch(err){console.error(err);continue}
+    try{up=await addPhoto(pic.full,{dateId:target,thumb:pic.thumb,created:Date.now()+i})&&up;ok++}
+    catch(err){console.error(err);no=errCode(err)}
   }
-  if(imgs.length)ok===imgs.length?said(ok>1?`${ok} photos added`:'Photo added',up):toast(`${ok} of ${imgs.length} added. The rest were in a format that didn’t work.`);
+  if(imgs.length)ok===imgs.length?said(ok>1?`${ok} photos added`:'Photo added',up):toast(`${ok} of ${imgs.length} added. The rest ${no?`couldn’t be saved (${no})`:'were in a format that didn’t work'}.`,4000);
   for(const f of vids)await openClipEditor(f,target); // one trim sheet at a time
 });
 boot();

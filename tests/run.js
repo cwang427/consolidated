@@ -1,4 +1,4 @@
-// Runs everything, split across a few browsers at once; about a minute and a half. Exits 1 if anything fails.
+// Runs everything, split across a few browsers at once; about a minute. Exits 1 if anything fails.
 const {spawn}=require('child_process');const fs=require('fs');
 const ids=[...fs.readFileSync(__dirname+'/ui.test.js','utf8').matchAll(/^(?:test|stays)\('([A-Z]\d+)'/gm)].map(m=>m[1]);
 const slow=ids.filter(i=>/^S/.test(i)),rest=ids.filter(i=>!/^S/.test(i)),n=4,size=Math.ceil(rest.length/n);
