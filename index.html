@@ -487,8 +487,8 @@ function markDid(id){
   const i=S.ideas.find(x=>x.id===id);if(!i)return;
   const t=Date.now(),n=didOf(i).length;
   i.did=didOf(i).concat(t);paintDid(i);          // optimistic: an open sheet isn't redrawn by snapshots
-  db.collection('ideas').doc(id).update({did:firebase.firestore.FieldValue.arrayUnion(t)})
-    .then(()=>toast(n?'Done again':'Marked done'),()=>toast('Could not save'));
+  sent(db.collection('ideas').doc(id).update({did:firebase.firestore.FieldValue.arrayUnion(t)}))
+    .then(ok=>said(n?'Done again':'Marked done',ok));
 }
 async function undoDid(id){
   const find=()=>S.ideas.find(x=>x.id===id),n=didOf(find()).length;if(!n)return;
@@ -705,7 +705,11 @@ function sent(write,ms=SENT_MS){
   write.catch(()=>toast('Could not save'));
   return Promise.race([write.then(()=>true),new Promise(r=>setTimeout(r,ms,false))]);
 }
-const said=(msg,ok)=>ok?toast(msg):toast(`${msg}. ${navigator.onLine?'Still syncing…':'It’ll sync when you’re online.'}`,3500);
+// add() gives a new record's id only with the server's answer. The listener has the record at
+// once, so it is found by the moment it was made.
+const madeId=(list,row)=>(list.find(x=>x.created===row.created)||{}).id;
+let kept=true;      // whether the phone lets us store writes on disk; if not, closing the app loses the waiting ones
+const said=(msg,ok)=>ok?toast(msg):toast(`${msg}. ${navigator.onLine?'Still syncing…':kept?'It’ll sync when you’re online.':'Keep the app open until you’re online.'}`,3500);
 // The shared Album holds photos that belong to no particular memory. They're ordinary
 // `photos` rows whose dateId is this sentinel (Firestore ids are 20 alphanumerics, so it
 // can't collide with a real memory), which keeps upload, clips, the viewer, deletion and
@@ -808,40 +812,52 @@ function boot(){
   // no network (and no read quota) next time — this is what made every app restart start
   // the downloads over. Must be called before anything else touches Firestore. Fails
   // harmlessly on browsers that don't support it or when another tab holds the lock.
-  try{db.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(e){}
+  try{db.enablePersistence({synchronizeTabs:true}).catch(()=>{kept=false})}catch(e){kept=false}
   firebase.auth().onAuthStateChanged(async u=>{S.authKnown=true;S.user=u;if(u){await applyIdentity(u);subscribe()}render()});
 }
 // A listener that errors is finished: it never reports again. If that comes before its first
 // answer, what it feeds would sit there empty, as if nothing had ever been saved (and offer to
 // import the starter list), so the app says it couldn't load. After that, what's on screen stands.
+// With no network and nothing stored on the phone, every listener answers "empty", which looks the
+// same and gets the same screen. One record, or any answer from the server, settles that (`told`).
+let told=false,unheard=0;
 function listen(ref,take){
-  let had=false;
-  ref.onSnapshot(q=>{had=true;take(q);render()},e=>{
+  let had=false;unheard++;
+  ref.onSnapshot(q=>{
+    if(!had){had=true;unheard--}
+    told=told||!q.metadata.fromCache||q.exists||q.empty===false;
+    take(q);S.ready=!!S.settings&&(told||!unheard);S.blank=!told;
+    // one change can reach several listeners in turn (a deleted collection, then its photos):
+    // the viewer waits for them all, or it would leave a photo that hasn't gone anywhere
+    clearTimeout(vWait);vWait=setTimeout(vSync,50);
+    render();
+  },e=>{
     console.error(e);
-    if(had)return toast('Database error — check your Firestore rules',4000);
+    if(had&&told)return toast('Database error — check your Firestore rules',4000);
     S.lost=errCode(e);render();
   });
 }
 let subbed=false;
 function subscribe(){
   if(subbed)return;subbed=true;
-  listen(db.collection('meta').doc('settings'),d=>{S.settings=d.exists?d.data():{};S.ready=true});
+  listen(db.collection('meta').doc('settings'),d=>{S.settings=d.exists?d.data():{}});
   db.collection('meta').doc('places').onSnapshot(d=>{S.places=d.exists?d.data():{};render()},e=>console.error(e));
   listen(db.collection('ideas'),q=>{S.ideas=q.docs.map(d=>({id:d.id,...d.data()}));S.ideas.sort((a,b)=>(b.created||0)-(a.created||0))});
   listen(db.collection('dates'),q=>{S.dates=q.docs.map(d=>({id:d.id,...d.data()}));S.dates.sort((a,b)=>(b.day||'').localeCompare(a.day||'')||(b.created||0)-(a.created||0))});
   listen(db.collection('collections'),q=>{S.colls=q.docs.map(d=>({id:d.id,...d.data()}));S.colls.sort((a,b)=>(b.created||0)-(a.created||0))});
-  listen(db.collection('photos'),q=>{S.photos=q.docs.map(d=>({id:d.id,...d.data()}));S.photos.sort((a,b)=>(a.created||0)-(b.created||0));refreshPhotoGrid();vSync()});
+  listen(db.collection('photos'),q=>{S.photos=q.docs.map(d=>({id:d.id,...d.data()}));S.photos.sort((a,b)=>(a.created||0)-(b.created||0));refreshPhotoGrid()});
 }
 
 // ══════════ main render ══════════
 const JUL='<div class="jul" role="img" aria-label="July 19">JUL<b>19</b></div>';
 const waiting=()=>`<div class="hello">${JUL}<h1>ConsoliDated</h1><p class="q">Loading…</p></div>`;
-const lostScreen=()=>`<div class="hello">${JUL}<h1>ConsoliDated</h1><p>Couldn’t load your dates (${esc(S.lost)})</p>
+const lostScreen=()=>`<div class="hello">${JUL}<h1>ConsoliDated</h1><p>Couldn’t load your dates (${esc(S.lost||'offline')})</p>
  <button class="btn" onclick="location.reload()">Try again</button><button class="btn ghost" onclick="signOut()">Sign out</button></div>`;
 let lastScreen=null,lastPlace='';
 function render(){
   const app=$('app'),bar=$('bar');
-  const screen=!S.cfgOk?'cfg':!S.authKnown?'wait':!S.user?'login':S.lost?'lost':!S.ready?'load':!S.me?'who':'main';
+  const lost=S.lost||(S.ready&&S.blank);
+  const screen=!S.cfgOk?'cfg':!S.authKnown?'wait':!S.user?'login':lost?'lost':!S.ready?'load':!S.me?'who':'main';
   const fo=document.activeElement;
   // don't clobber typing during same-screen refreshes — but never block a screen change
   if(screen===lastScreen&&fo&&app.contains(fo)&&/INPUT|TEXTAREA|SELECT/.test(fo.tagName))return;
@@ -851,7 +867,7 @@ function render(){
   if(!S.cfgOk)put(app,configHelp());
   else if(!S.authKnown)put(app,waiting());
   else if(!S.user)put(app,loginScreen());
-  else if(S.lost)put(app,lostScreen());
+  else if(lost)put(app,lostScreen());
   else if(!S.ready)put(app,waiting());
   else if(!S.me)put(app,whoAmI());
   else{
@@ -1181,7 +1197,7 @@ function shareRefl(id,k){
 }
 function paintRefl(id){
   const el=$('reflbox'),d=S.dates.find(x=>x.id===id);
-  if(!el||!d)return;
+  if(!el||!d||el.dataset.mem!==id)return;      // another memory may be open by the time a save answers
   const mine=$('nb-date-'+S.me),typing=mine&&mine===document.activeElement,text=mine&&mine.value,at=mine&&mine.selectionStart;
   el.innerHTML=noteBoxes('date',id,d.refl,d.sealed,d.blind);
   // a save can land while you're already writing more: keep what's in the box, not what was saved
@@ -1270,7 +1286,7 @@ async function importSeed(){
     const ref=db.collection('ideas').doc();
     batch.set(ref,{title:s.t,category:s.c,desc:s.d||'',loc:s.l||null,notes:{A:'',B:''},created:now-i});
   });
-  await batch.commit();
+  if(!await sent(batch.commit()))return said(SEED.length+' ideas imported',false);
   toast(SEED.length+' ideas imported. Map pins are approximate: edit an idea to fix one.',3500);
 }
 
@@ -1683,8 +1699,8 @@ function saveDate(id){
   // `blind:true` from birth: the gate can't wait to be armed by the first save, or the
   // Share button only turns up after closing and reopening the memory. Nothing is
   // grandfathered here — a new memory has no reflections to protect.
-  const ref=db.collection('dates').doc();
-  saveForm(ref.set({...data,refl:{A:'',B:''},blind:true,created:Date.now()}),()=>{closeAll();openDate(ref.id)},'Logged');
+  const row={...data,refl:{A:'',B:''},blind:true,created:Date.now()};
+  saveForm(db.collection('dates').add(row),()=>{closeAll();openDate(madeId(S.dates,row))},'Logged');
 }
 
 // ══════════ memory detail ══════════
@@ -1719,7 +1735,7 @@ function openDate(id){
   const locs=d.locs||[],known=locs.some(l=>l.addr&&l.addr!==labelOf(l));
   photoPage(id,{title:d.title,over:dayFull(d.day),edit:`openDateForm('${id}')`,
     under:locs.length?`<p class="places">${locs.map(l=>`<span>${esc(labelOf(l))}</span>`).join('<i>then</i>')}</p>`:'',
-    rest:`<div id="reflbox">${noteBoxes('date',id,d.refl,d.sealed,d.blind)}</div>
+    rest:`<div id="reflbox" data-mem="${id}">${noteBoxes('date',id,d.refl,d.sealed,d.blind)}</div>
      <div class="in">${locs.length?`<h3 class="lab">${locs.length>1?'The route':'The place'}</h3><div id="datemap" class="map"></div>
        ${locs.length>1||known?locs.map((l,ix)=>`<div class="stop">${locs.length>1?`<span class="n">${ix+1}</span>`:''}${stopName(labelOf(l),l.addr)}</div>`).join(''):''}`:''}
      <button class="txt" style="margin-top:14px" onclick="delDate('${id}')">Move to trash</button></div>`});
@@ -1742,12 +1758,14 @@ async function delDate(id){
 }
 function restoreDate(id){
   if(!S.dates.some(x=>x.id===id))return toast('That one is already gone');
-  db.collection('dates').doc(id).set({trash:null},{merge:true}).then(()=>toast('Restored'));
+  sent(db.collection('dates').doc(id).set({trash:null},{merge:true})).then(ok=>said('Restored',ok));
 }
 async function hardDeleteDate(id){
   const find=()=>S.dates.find(x=>x.id===id&&x.trash);
   if(!find())return;
   if(find().trash.by===S.me)return toast(`${pname(otherOf(S.me))} has to confirm this one`);
+  // it can't be undone, and offline the phone can't know whether it has been restored since
+  if(!navigator.onLine)return toast('You’re offline. Delete it once you’re back online',3500);
   if(!await ask('Delete forever?','Delete forever',{text:'This removes the memory and its photos for both of you.'}))return;
   if(!find())return toast('That one has already been restored');       // while the question was up
   toast('Deleting…',6000);
@@ -1837,13 +1855,11 @@ function saveColl(id){
     closeTop();openColl(id);
   });
   else{
-    const row={...data,coverId:null,created:Date.now()},ref=db.collection('collections').doc();
-    saveForm(ref.set(row),()=>{
-      if(!collOf(ref.id))S.colls.unshift({id:ref.id,...row});   // the snapshot may not have landed yet
-      render();openColl(ref.id);
-    },'Collection created');
+    const row={...data,coverId:null,created:Date.now()};let ref;
+    saveForm(db.collection('collections').add(row).then(r=>{ref=r}),()=>{madeColl(row,ref);render();openColl(madeId(S.colls,row))},'Collection created');
   }
 }
+const madeColl=(row,ref)=>{if(ref&&!collOf(ref.id))S.colls.unshift({id:ref.id,...row})};   // the snapshot may not have landed yet
 // Deleting a collection never deletes photos: they go back to the loose Album.
 async function delColl(id){
   const c=collOf(id);if(!c)return;
@@ -1883,7 +1899,7 @@ function collPickSave(id){
 // so a snapshot redraw keeps the ticks. Actions only ever touch photos that still exist in
 // that grid: a merge-write to a photo the other partner has just deleted would quietly
 // recreate it as a thumbnail-less stub.
-let SEL=null,moveIds=[];
+let SEL=null,moving=null;
 const selecting=owner=>!!SEL&&SEL.owner===owner;
 const selLive=()=>SEL?photosOf(SEL.owner).filter(p=>SEL.ids.has(p.id)):[];
 const canMove=owner=>owner===ALL||owner===ALBUM||!!collOf(owner);
@@ -1922,40 +1938,43 @@ function dropPhotos(ph){
 async function selDelete(){
   const asked=selLive().length;if(!asked)return;
   if(!await ask(`Delete ${count(asked,'photo')}?`,'Delete',{text:'This can’t be undone.'}))return;
-  const ph=selLive(),n=ph.length;let ok;
+  const ph=selLive(),n=ph.length,sel=SEL;let ok;
   try{ok=await sent(dropPhotos(ph))}catch(e){console.error(e);return toast('Couldn’t delete those photos ('+errCode(e)+')',3500)}
   const gone=new Set(ph.map(p=>p.id));S.photos=S.photos.filter(p=>!gone.has(p.id));
-  SEL=null;selRepaint();said(`${count(n,'photo')} deleted`,ok);
+  if(SEL===sel)SEL=null;            // you may have started another selection since
+  selRepaint();said(`${count(n,'photo')} deleted`,ok);
 }
 function selMove(){const ph=selLive();if(ph.length){const own=new Set(ph.map(p=>p.dateId));openMoveSheet(ph.map(p=>p.id),own.size===1?ph[0].dateId:null)}}
 function openMoveSheet(ids,from){
-  moveIds=ids;
   const opts=[{id:ALBUM,title:'No collection'}].concat(S.colls).filter(o=>o.id!==from),n=ids.length,t=`Move ${n>1?n+' photos':'photo'} to`;
-  openOverlay(`${lowHead(t)}<div class="sheet-body pad">${opts.map(o=>`<button class="move-row" onclick="moveDo('${o.id}')">${esc(o.title)}</button>`).join('')}
+  const sheet=openOverlay(`${lowHead(t)}<div class="sheet-body pad">${opts.map(o=>`<button class="move-row" onclick="moveDo('${o.id}')">${esc(o.title)}</button>`).join('')}
      <button class="move-row" onclick="moveToNew()">New collection…</button></div>`,t,'low');
+  moving={ids,sheet,sel:SEL};
 }
 async function moveToNew(){
+  const m=moving;
   const t=await ask('Name the new collection','Create',{value:''});if(t===null)return;
   const title=t.trim().slice(0,TITLE_MAX);if(!title)return toast('Give it a title');
   const row={title,desc:'',coverId:null,created:Date.now()};
-  moveDo(db.collection('collections').doc().id,row);
+  let ref;
+  sent(db.collection('collections').add(row).then(r=>{ref=r})).then(()=>{madeColl(row,ref);const id=madeId(S.colls,row);if(id)moveDo(id,m)});
 }
-// `row` is the collection to make on the way, in the same write as the photos it is for
-async function moveDo(to,row){
-  const at=new Map(S.photos.map(p=>[p.id,p.dateId])),ids=moveIds.filter(id=>at.has(id)&&at.get(id)!==to),n=ids.length;   // gone, or already there
-  if(!n){closeTop();return toast('Nothing left to move')}
-  const sheet=topSheet(),all=[];let ok;
+// `m` is what was asked for: another sheet or selection may be up by the time it's done
+async function moveDo(to,m=moving){
+  const at=new Map(S.photos.map(p=>[p.id,p.dateId])),ids=m.ids.filter(id=>at.has(id)&&at.get(id)!==to),n=ids.length;   // gone, or already there
+  if(!n){closeOverlay(m.sheet);return toast('Nothing left to move')}
+  const all=[];let ok;
   try{
     for(let i=0;i<n;i+=400){
-      const b=db.batch();if(row&&!i)b.set(db.collection('collections').doc(to),row);
+      const b=db.batch();
       ids.slice(i,i+400).forEach(id=>b.set(db.collection('photos').doc(id),{dateId:to,order:firebase.firestore.FieldValue.delete()},{merge:true}));
       all.push(b.commit());
     }
     ok=await sent(Promise.all(all));
   }catch(e){console.error(e);return toast('Couldn’t move those photos ('+errCode(e)+')',3500)}
   S.photos.forEach(p=>{if(ids.includes(p.id)){p.dateId=to;delete p.order}});
-  if(row&&!collOf(to))S.colls.unshift({id:to,...row});   // the snapshot may not have landed yet
-  SEL=null;closeOverlay(sheet);selRepaint();
+  if(SEL===m.sel)SEL=null;
+  closeOverlay(m.sheet);selRepaint();
   said(to===ALBUM?'Out of the collection':`Moved to ${(collOf(to)||{}).title||'the collection'}`,ok);
 }
 function toggleArrange(){SEL=null;arrangeMode=!arrangeMode;refreshPhotoGrid();if(arrangeMode)toGrid()}
@@ -2097,7 +2116,7 @@ async function compressClip(v,start,ms){
 function openClipEditor(file,dateId){
   return new Promise(resolve=>{
     const url=URL.createObjectURL(file);
-    openOverlay(`<div class="sheet-head"><button class="txt" onclick="clipCancel()">Cancel</button><h2>Trim your clip</h2><button class="txt save" onclick="clipSave('${dateId}')">Save</button></div>
+    const sheet=openOverlay(`<div class="sheet-head"><button class="txt" onclick="clipCancel()">Cancel</button><h2>Trim your clip</h2><button class="txt save" onclick="clipSave('${dateId}')">Save</button></div>
      <div class="sheet-body form">
        <video id="clip-v" src="${url}" muted playsinline></video><div style="padding:0 var(--gutter)">
        <label for="clip-start">Start</label>
@@ -2106,7 +2125,7 @@ function openClipEditor(file,dateId){
        <input type="range" id="clip-end" min="0" max="0" step="0.1" value="0" oninput="clipAdjust('end')">
        <p class="note" id="clip-info">Loading…</p></div>
      </div>`,'Trim your clip');
-    CLIP={resolve:()=>{URL.revokeObjectURL(url);resolve()},busy:false};
+    CLIP={sheet,resolve:()=>{URL.revokeObjectURL(url);resolve()},busy:false,made:false};
     const v=$('clip-v');
     v.addEventListener('loadedmetadata',()=>{
       const dur=v.duration||0;
@@ -2129,20 +2148,29 @@ function clipAdjust(which){
   $('clip-info').textContent=`Keeping ${(w.end-w.start).toFixed(1)}s of ${(v.duration||0).toFixed(1)}s, from ${w.start.toFixed(1)}s to ${w.end.toFixed(1)}s`;
   v.currentTime=w.start;v.play().catch(()=>{});
 }
-function clipCancel(){const c=CLIP;CLIP=null;closeTop();if(c)c.resolve()}
+function clipCancel(){
+  const c=CLIP;if(!c)return;
+  CLIP=null;closeOverlay(c.sheet);c.resolve();
+  if(c.busy&&!c.made)toast('Clip cancelled');
+}
 async function clipSave(dateId){
-  if(!CLIP||CLIP.busy)return;
-  CLIP.busy=true;
+  const c=CLIP;if(!c||c.busy)return;
+  c.busy=true;
   const v=$('clip-v');
   const w=clipWindow(+$('clip-start').value,+$('clip-end').value,v.duration||0,'start');
   const secs=+(w.end-w.start).toFixed(1);
   toast('Making your loop…',40000);
   try{
     const out=await compressClip(v,w.start,secs*1000);
-    if(!out){CLIP.busy=false;return toast('That clip is too detailed to shrink. Try a shorter moment.',4000)}
+    if(CLIP!==c)return;            // cancelled while it was being made
+    c.made=true;
+    if(!out){c.busy=c.made=false;return toast('That clip is too detailed to shrink. Try a shorter moment.',4000)}
     said('Clip added',await addPhoto(out.full,{dateId,thumb:out.thumb,kind:'clip',secs,created:Date.now()}));
-  }catch(err){console.error(err);CLIP.busy=false;return toast('Could not make a loop from that video',3500)}
-  clipCancel();
+  }catch(err){
+    console.error(err);if(CLIP!==c)return;
+    c.busy=c.made=false;return toast('Could not make a loop from that video',3500);
+  }
+  if(CLIP===c)clipCancel();
 }
 
 // ══════════ fullscreen viewer ══════════
@@ -2382,6 +2410,7 @@ async function vShow(){
 // The other phone can add, move, or delete photos while the viewer is open. Your place is kept by
 // the photo's id, since every snapshot brings new objects. The picture changes only when the one
 // on screen has gone, and then to whatever took its place.
+let vWait=0;
 function vSync(){
   if(!V||!V.list[V.ix])return;
   const {id}=V.list[V.ix],list=photosOf(V.owner),ix=list.findIndex(p=>p.id===id);
