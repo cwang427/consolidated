@@ -12,7 +12,7 @@
 <meta name="theme-color" content="#ffffff">
 <!-- Bump this on every deploy. Settings reads it, and compares it against the copy
      live on Pages, so you can tell whether your phone is showing the latest. -->
-<meta name="build" content="2026-12-24.2">
+<meta name="build" content="2026-12-24.3">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Radio+Canada+Big:wght@400;500;700&display=swap" rel="stylesheet">
@@ -695,6 +695,17 @@ const still=(p,{cls='',flex,sharp,over=''}={})=>`<span class="ph ${cls}" ${shape
 
 function toast(msg,ms=1800){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),ms)}
 function pname(k){return PARTNERS[k].name}
+// Firestore keeps a write on this phone at once and sends it when it can, but its promise only
+// settles when the server answers, which offline is never. So nothing on screen waits on that
+// promise alone: sent() gives the answer a moment, then carries on without it. True once the
+// server has it, false while only this phone does. A refusal throws, and is said even when it
+// comes after we stopped waiting.
+const SENT_MS=1500,UPLOAD_MS=8000;     // a photo takes seconds to go up even with a good signal
+function sent(write,ms=SENT_MS){
+  write.catch(()=>toast('Could not save'));
+  return Promise.race([write.then(()=>true),new Promise(r=>setTimeout(r,ms,false))]);
+}
+const said=(msg,ok)=>ok?toast(msg):toast(`${msg}. ${navigator.onLine?'Still syncing…':'It’ll sync when you’re online.'}`,3500);
 // The shared Album holds photos that belong to no particular memory. They're ordinary
 // `photos` rows whose dateId is this sentinel (Firestore ids are 20 alphanumerics, so it
 // can't collide with a real memory), which keeps upload, clips, the viewer, deletion and
@@ -935,9 +946,21 @@ function closeOverlay(el){
 }
 // The top sheet. Never a question: those close themselves, since an upload or a save finishing
 // can open or close a sheet underneath one while it waits for its answer.
-function closeTop(){closeOverlay([...overlayStack].reverse().find(e=>!e.classList.contains('ask')))}
+const topSheet=()=>[...overlayStack].reverse().find(e=>!e.classList.contains('ask'));
+function closeTop(){closeOverlay(topSheet())}
 function closeAll(){[...overlayStack].reverse().forEach(closeOverlay)}
 const formHead=(title,save,no='Cancel')=>`<div class="sheet-head"><button class="txt" onclick="closeTop()">${no}</button><h2>${title}</h2><button class="txt save" onclick="${save}">Save</button></div>`;
+// Saves the form on top, then `after` shows what it made. One tap is one save. If you leave the
+// form before the answer comes, whatever you have opened since is left alone; if the save is
+// refused, the form stays, with your words in it.
+function saveForm(write,after,msg='Saved'){
+  const form=topSheet(),btn=form.querySelector('.save');
+  btn.disabled=true;
+  sent(write).then(ok=>{
+    if(overlayStack.includes(form)){closeOverlay(form);after()}
+    said(msg,ok);
+  },()=>{btn.disabled=false});
+}
 const lowHead=title=>`<div class="sheet-head"><h2>${title}</h2>${ib('x','Close','closeTop()')}</div>`;
 // The app's own confirm()/prompt(): resolves true or the typed text, or null if dismissed.
 // Whatever was on screen can have changed by the time it answers, so callers look things up
@@ -1134,10 +1157,10 @@ function shareRefl(id,k){
   const v=el.value.trim();
   if(!v)return toast('Write something first');
   const b=blindPatch(d),seal=Object.assign({},b?b.seal:null,{[k]:Date.now()});
-  db.collection('dates').doc(id).set({refl:{[k]:v},blind:true,sealed:seal},{merge:true}).then(()=>{
+  sent(db.collection('dates').doc(id).set({refl:{[k]:v},blind:true,sealed:seal},{merge:true})).then(ok=>{
     d.refl=Object.assign({},d.refl,{[k]:v});          // an open sheet isn't redrawn by snapshots
     d.blind=true;d.sealed=Object.assign({},d.sealed,seal);
-    paintRefl(id);toast('Shared');
+    paintRefl(id);said('Shared',ok);
   });
 }
 function paintRefl(id){
@@ -1179,9 +1202,9 @@ function saveNote(kind,id,k){
       if(d){d.blind=true;d.refl=Object.assign({},d.refl,{[k]:data.refl[k]});
         d.sealed=Object.assign({},d.sealed,b.seal)}}
   }
-  db.collection(coll).doc(id).set(data,{merge:true}).then(()=>{
+  sent(db.collection(coll).doc(id).set(data,{merge:true})).then(ok=>{
     if(armed)paintRefl(id);        // the gate just turned on; show it without a reopen
-    toast('Saved');
+    said('Saved',ok);
   });
 }
 
@@ -1339,7 +1362,8 @@ function openIdea(id){
 }
 async function delIdea(id){
   if(!await ask('Delete this idea?','Delete',{text:'Logged memories are kept.'}))return;
-  db.collection('ideas').doc(id).delete().then(()=>{closeAll();toast('Deleted')});
+  closeAll();
+  sent(db.collection('ideas').doc(id).delete()).then(ok=>said('Deleted',ok));
 }
 
 // form temp state
@@ -1376,7 +1400,7 @@ function saveIdea(id){
   const data={title,category:$('f-cat').value,desc:$('f-desc').value.trim(),when,until,loc:F.locs[0]||null};
   savePlaces(F.locs);
   const p=id?db.collection('ideas').doc(id).set(data,{merge:true}):db.collection('ideas').add({...data,notes:{A:'',B:''},created:Date.now()});
-  p.then(()=>pruneDone(id,data.desc)).then(()=>{closeTop();if(id){closeTop();openIdea(id)}toast('Saved')});
+  saveForm(Promise.all([p,pruneDone(id,data.desc)]),()=>{if(id){closeTop();openIdea(id)}});
 }
 // Ticks are keyed by the item's own text, so editing a line away leaves a stale key behind.
 // Drop it, or the tick would quietly resurrect if that exact text were ever typed again.
@@ -1639,11 +1663,12 @@ function saveDate(id){
   const day=$('f-day').value;if(!day)return toast('Pick the day');
   const data={title,day,locs:F.locs};
   savePlaces(F.locs);
-  if(id)db.collection('dates').doc(id).set(data,{merge:true}).then(()=>{closeTop();closeTop();openDate(id);toast('Saved')});
+  if(id)return saveForm(db.collection('dates').doc(id).set(data,{merge:true}),()=>{closeTop();openDate(id)});
   // `blind:true` from birth: the gate can't wait to be armed by the first save, or the
   // Share button only turns up after closing and reopening the memory. Nothing is
   // grandfathered here — a new memory has no reflections to protect.
-  else db.collection('dates').add({...data,refl:{A:'',B:''},blind:true,created:Date.now()}).then(r=>{closeAll();openDate(r.id);toast('Logged')});
+  const ref=db.collection('dates').doc();
+  saveForm(ref.set({...data,refl:{A:'',B:''},blind:true,created:Date.now()}),()=>{closeAll();openDate(ref.id)},'Logged');
 }
 
 // ══════════ memory detail ══════════
@@ -1696,7 +1721,8 @@ async function delDate(id){
   if(!await ask('Move this memory to the trash?','Move to trash',{text:`Either of you can restore it from Settings. It’s only deleted forever once ${pname(otherOf(S.me))} confirms.`}))return;
   const d=S.dates.find(x=>x.id===id);          // whoever trashed it first keeps that part
   if(!d||d.trash){curDateId=null;closeAll();return toast('Already in the trash')}
-  db.collection('dates').doc(id).set({trash:{by:S.me,at:Date.now()}},{merge:true}).then(()=>{curDateId=null;closeAll();toast('Moved to trash')});
+  curDateId=null;closeAll();
+  sent(db.collection('dates').doc(id).set({trash:{by:S.me,at:Date.now()}},{merge:true})).then(ok=>said('Moved to trash',ok));
 }
 function restoreDate(id){
   if(!S.dates.some(x=>x.id===id))return toast('That one is already gone');
@@ -1709,13 +1735,7 @@ async function hardDeleteDate(id){
   if(!await ask('Delete forever?','Delete forever',{text:'This removes the memory and its photos for both of you.'}))return;
   if(!find())return toast('That one has already been restored');       // while the question was up
   toast('Deleting…',6000);
-  for(const p of photosOf(id)){
-    if(p.fullId)fullCache.delete(p.fullId);
-    await db.collection('photos').doc(p.id).delete();
-    if(p.fullId)await db.collection('photoFulls').doc(p.fullId).delete();
-  }
-  await db.collection('dates').doc(id).delete();
-  toast('Deleted forever');
+  sent(Promise.all([dropPhotos(photosOf(id)),db.collection('dates').doc(id).delete()])).then(ok=>said('Deleted forever',ok));
 }
 
 // ══════════ photos ══════════
@@ -1796,16 +1816,16 @@ function openCollForm(id){
 function saveColl(id){
   const title=$('f-title').value.trim();if(!title)return toast('Give it a title');
   const data={title,desc:$('f-desc').value.trim()};
-  if(id)db.collection('collections').doc(id).set(data,{merge:true}).then(()=>{
+  if(id)saveForm(db.collection('collections').doc(id).set(data,{merge:true}),()=>{
     const c=collOf(id);if(c)Object.assign(c,data);
-    closeTop();closeTop();openColl(id);toast('Saved');
+    closeTop();openColl(id);
   });
   else{
-    const row={...data,coverId:null,created:Date.now()};
-    db.collection('collections').add(row).then(r=>{
-      if(!collOf(r.id))S.colls.unshift({id:r.id,...row});   // the snapshot may not have landed yet
-      closeTop();render();openColl(r.id);toast('Collection created');
-    });
+    const row={...data,coverId:null,created:Date.now()},ref=db.collection('collections').doc();
+    saveForm(ref.set(row),()=>{
+      if(!collOf(ref.id))S.colls.unshift({id:ref.id,...row});   // the snapshot may not have landed yet
+      render();openColl(ref.id);
+    },'Collection created');
   }
 }
 // Deleting a collection never deletes photos: they go back to the loose Album.
@@ -1817,7 +1837,8 @@ async function delColl(id){
   const all=[];                             // a batch holds 500 writes; the collection goes with the last
   do{const b=db.batch();ph.splice(0,400).forEach(p=>b.set(db.collection('photos').doc(p.id),{dateId:ALBUM,order:firebase.firestore.FieldValue.delete()},{merge:true}));all.push(b)}while(ph.length);
   all[all.length-1].delete(db.collection('collections').doc(id));
-  Promise.all(all.map(b=>b.commit())).then(()=>{curDateId=null;closeAll();render();toast('Collection deleted')});
+  curDateId=null;closeAll();
+  sent(Promise.all(all.map(b=>b.commit()))).then(ok=>said('Collection deleted',ok));
 }
 // Choosing photos already in the Album, since a set like a series of drawings has often been
 // uploaded before anyone thought to group it. A moved photo drops its old `order` so it lands
@@ -1839,7 +1860,7 @@ function collPickSave(id){
   const ids=[...pickSel],b=db.batch();
   ids.forEach(pid=>b.set(db.collection('photos').doc(pid),{dateId:id,order:firebase.firestore.FieldValue.delete()},{merge:true}));
   S.photos.forEach(p=>{if(pickSel.has(p.id)){p.dateId=id;delete p.order}});
-  b.commit().then(()=>{closeTop();refreshPhotoGrid();render();toast(`${ids.length} added`)});
+  saveForm(b.commit(),()=>{refreshPhotoGrid();render()},`${ids.length} added`);
 }
 // ══════════ selecting several photos ══════════
 // One selection at a time, keyed by the grid it belongs to (a memory, ALBUM or a collection),
@@ -1871,20 +1892,24 @@ function selAll(){
   if(!SEL)return;const ph=photosOf(SEL.owner);
   SEL.ids=SEL.ids.size===ph.length?new Set():new Set(ph.map(p=>p.id));selRepaint();
 }
+// A photo and its full-size copy go together. A batch holds 500 writes; each photo is two.
+function dropPhotos(ph){
+  const all=[];
+  for(let i=0;i<ph.length;i+=200){
+    const b=db.batch();
+    ph.slice(i,i+200).forEach(p=>{b.delete(db.collection('photos').doc(p.id));
+      if(p.fullId){b.delete(db.collection('photoFulls').doc(p.fullId));fullCache.delete(p.fullId)}});
+    all.push(b.commit());
+  }
+  return Promise.all(all);
+}
 async function selDelete(){
   const asked=selLive().length;if(!asked)return;
   if(!await ask(`Delete ${count(asked,'photo')}?`,'Delete',{text:'This can’t be undone.'}))return;
-  const ph=selLive(),n=ph.length;
-  try{
-    for(let i=0;i<n;i+=200){                 // a batch holds 500 writes; each photo is two
-      const b=db.batch();
-      ph.slice(i,i+200).forEach(p=>{b.delete(db.collection('photos').doc(p.id));
-        if(p.fullId){b.delete(db.collection('photoFulls').doc(p.fullId));fullCache.delete(p.fullId)}});
-      await b.commit();
-    }
-  }catch(e){console.error(e);return toast('Couldn’t delete those photos ('+errCode(e)+')',3500)}
+  const ph=selLive(),n=ph.length;let ok;
+  try{ok=await sent(dropPhotos(ph))}catch(e){console.error(e);return toast('Couldn’t delete those photos ('+errCode(e)+')',3500)}
   const gone=new Set(ph.map(p=>p.id));S.photos=S.photos.filter(p=>!gone.has(p.id));
-  SEL=null;selRepaint();toast(`${n} photo${n===1?'':'s'} deleted`);
+  SEL=null;selRepaint();said(`${count(n,'photo')} deleted`,ok);
 }
 function selMove(){const ph=selLive();if(ph.length){const own=new Set(ph.map(p=>p.dateId));openMoveSheet(ph.map(p=>p.id),own.size===1?ph[0].dateId:null)}}
 function openMoveSheet(ids,from){
@@ -1897,21 +1922,25 @@ async function moveToNew(){
   const t=await ask('Name the new collection','Create',{value:''});if(t===null)return;
   const title=t.trim().slice(0,TITLE_MAX);if(!title)return toast('Give it a title');
   const row={title,desc:'',coverId:null,created:Date.now()};
-  db.collection('collections').add(row).then(r=>{if(!collOf(r.id))S.colls.unshift({id:r.id,...row});moveDo(r.id)});
+  moveDo(db.collection('collections').doc().id,row);
 }
-async function moveDo(to){
+// `row` is the collection to make on the way, in the same write as the photos it is for
+async function moveDo(to,row){
   const at=new Map(S.photos.map(p=>[p.id,p.dateId])),ids=moveIds.filter(id=>at.has(id)&&at.get(id)!==to),n=ids.length;   // gone, or already there
   if(!n){closeTop();return toast('Nothing left to move')}
+  const sheet=topSheet(),all=[];let ok;
   try{
     for(let i=0;i<n;i+=400){
-      const b=db.batch();
+      const b=db.batch();if(row&&!i)b.set(db.collection('collections').doc(to),row);
       ids.slice(i,i+400).forEach(id=>b.set(db.collection('photos').doc(id),{dateId:to,order:firebase.firestore.FieldValue.delete()},{merge:true}));
-      await b.commit();
+      all.push(b.commit());
     }
+    ok=await sent(Promise.all(all));
   }catch(e){console.error(e);return toast('Couldn’t move those photos ('+errCode(e)+')',3500)}
   S.photos.forEach(p=>{if(ids.includes(p.id)){p.dateId=to;delete p.order}});
-  SEL=null;closeTop();selRepaint();
-  toast(to===ALBUM?'Out of the collection':`Moved to ${(collOf(to)||{}).title||'the collection'}`);
+  if(row&&!collOf(to))S.colls.unshift({id:to,...row});   // the snapshot may not have landed yet
+  SEL=null;closeOverlay(sheet);selRepaint();
+  said(to===ALBUM?'Out of the collection':`Moved to ${(collOf(to)||{}).title||'the collection'}`,ok);
 }
 function toggleArrange(){SEL=null;arrangeMode=!arrangeMode;refreshPhotoGrid();if(arrangeMode)toGrid()}
 function movePhoto(dateId,ix,n){
@@ -1942,6 +1971,12 @@ function drawScaled(src,maxDim,q){
   const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*sc));c.height=Math.max(1,Math.round(h*sc));
   c.getContext('2d').drawImage(src,0,0,c.width,c.height);
   return c.toDataURL('image/jpeg',q);
+}
+// Both halves in one write: one without the other is a blurry photo, or a copy nothing points to.
+function addPhoto(full,row){
+  const b=db.batch(),fr=db.collection('photoFulls').doc();
+  b.set(fr,{data:full});b.set(db.collection('photos').doc(),{...row,fullId:fr.id});
+  return sent(b.commit(),navigator.onLine?UPLOAD_MS:SENT_MS);
 }
 async function compressPhoto(file){
   const bmp=await loadBitmap(file);
@@ -2089,9 +2124,7 @@ async function clipSave(dateId){
   try{
     const out=await compressClip(v,w.start,secs*1000);
     if(!out){CLIP.busy=false;return toast('That clip is too detailed to shrink. Try a shorter moment.',4000)}
-    const fr=await db.collection('photoFulls').add({data:out.full});
-    await db.collection('photos').add({dateId,thumb:out.thumb,fullId:fr.id,kind:'clip',secs,created:Date.now()});
-    toast('Clip added');
+    said('Clip added',await addPhoto(out.full,{dateId,thumb:out.thumb,kind:'clip',secs,created:Date.now()}));
   }catch(err){console.error(err);CLIP.busy=false;return toast('Could not make a loop from that video',3500)}
   clipCancel();
 }
@@ -2361,9 +2394,8 @@ function vMove(){
 async function vDelete(){
   const p=V&&V.list[V.ix];
   if(!p||!await ask('Delete this photo?','Delete',{text:'This can’t be undone.'}))return;
-  await db.collection('photos').doc(p.id).delete();
-  if(p.fullId){fullCache.delete(p.fullId);await db.collection('photoFulls').doc(p.fullId).delete()}
-  closeViewer();toast('Photo deleted');
+  closeViewer();
+  sent(dropPhotos([p])).then(ok=>said('Photo deleted',ok));
 }
 
 // ══════════ big map ══════════
@@ -2483,7 +2515,7 @@ function saveHome(){
   const clear={},del=fieldDelete();
   [was,homes[F.homeIx]].forEach(h=>{if(h&&h.lat!=null&&S.places[placeKey(h)]&&del)clear[placeKey(h)]=del});
   if(Object.keys(clear).length)db.collection('meta').doc('places').set(clear,{merge:true});
-  db.collection('meta').doc('settings').set({homes},{merge:true}).then(()=>{closeTop();toast('Home saved')});
+  saveForm(db.collection('meta').doc('settings').set({homes},{merge:true}),()=>{},'Home saved');
 }
 // Backing up is two taps on purpose. Gathering every full-size photo takes a while, and
 // iOS will only hand a file to the share sheet from inside a real tap — so the gathering
@@ -2584,17 +2616,16 @@ $('photoInput').addEventListener('change',async e=>{
   if(!files.length||!photoTarget)return;
   const target=photoTarget;
   const vids=files.filter(f=>/^video\//.test(f.type)),imgs=files.filter(f=>!/^video\//.test(f.type));
-  let ok=0;
+  let ok=0,up=true;
   for(let i=0;i<imgs.length;i++){
     toast(`Uploading photo ${i+1} of ${imgs.length}…`,60000);
     try{
       const {full,thumb}=await compressPhoto(imgs[i]);
-      const fr=await db.collection('photoFulls').add({data:full});
-      await db.collection('photos').add({dateId:target,thumb,fullId:fr.id,created:Date.now()+i});
+      up=await addPhoto(full,{dateId:target,thumb,created:Date.now()+i})&&up;
       ok++;
     }catch(err){console.error(err)}
   }
-  if(imgs.length)toast(ok===imgs.length?(ok>1?`${ok} photos added`:'Photo added'):`${ok} of ${imgs.length} added. The rest were in a format that didn’t work.`);
+  if(imgs.length)ok===imgs.length?said(ok>1?`${ok} photos added`:'Photo added',up):toast(`${ok} of ${imgs.length} added. The rest were in a format that didn’t work.`);
   for(const f of vids)await openClipEditor(f,target); // one trim sheet at a time
 });
 boot();
