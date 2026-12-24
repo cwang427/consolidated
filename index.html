@@ -40,6 +40,7 @@
 *{min-width:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 html,body{margin:0;padding:0}
+html,.sheet-body{overflow-anchor:none}    /* holdPage() and holdSheet() do this, for Safari too */
 body{background:var(--paper);color:var(--ink);font:16px/1.45 var(--font);letter-spacing:-.01em;overscroll-behavior-y:none;-webkit-font-smoothing:antialiased}
 h1,h2,h3,p{margin:0;font-size:inherit;font-weight:inherit}
 h1,h2,.h{font-weight:var(--w-bold);line-height:1.04;letter-spacing:-.03em;text-wrap:balance;overflow-wrap:anywhere}
@@ -286,7 +287,10 @@ label,.lb{display:flex;justify-content:space-between;align-items:flex-end;min-he
 .pin-mem::after{content:'';position:absolute;left:50%;top:100%;margin:1px 0 0 -7px;border:7px solid transparent;border-top-color:#fff;border-bottom:0}
 .leaflet-container .pin-mem img{position:absolute;inset:0;width:100%!important;height:100%!important;object-fit:cover}
 .leaflet-container .leaflet-control-attribution{font-size:12px;color:#444}
-.pin-mem i{position:absolute;right:-9px;top:-9px;min-width:22px;height:22px;padding:0 5px;border-radius:11px;background:#111;color:#fff;font-style:normal;font-size:var(--fs-s);font-weight:var(--w-bold);line-height:22px;text-align:center}
+.pin-mem i{right:-9px;top:-9px}
+.tools .ib{position:relative}
+.tools i{right:0;top:0;color:var(--g)!important;background:var(--k)!important}
+.pin-mem i,.tools i{position:absolute;min-width:22px;height:22px;padding:0 5px;border-radius:11px;background:#111;color:#fff;font-style:normal;font-size:var(--fs-s);font-weight:var(--w-bold);line-height:22px;text-align:center}
 .leaflet-popup-content-wrapper{border-radius:0;border:var(--edge) solid #111;box-shadow:none;color:#111}
 .leaflet-popup-tip-container{display:none}
 .leaflet-popup{margin-bottom:26px}
@@ -508,7 +512,13 @@ const fitT=t=>{const n=[...(t||'')].length;return n>24?` style="--fit:${n>44?.6:
 // rebuilding a page of photos for that would flicker and throw away the sharp copies.
 // Anything that edits the page in place must call stale(), or a later redraw to the *old*
 // state would look like "nothing changed" and be skipped.
-function put(el,html){if(!el||el._h===html)return false;el._h=html;el.innerHTML=html;wake(el);return true}
+function put(el,html){
+  if(!el||el._h===html)return false;
+  const side=[...el.querySelectorAll('.cats,.strip')].map(e=>[e.classList[0],e.scrollLeft]);   // keep rows where they were swiped to
+  el._h=html;el.innerHTML=html;wake(el);
+  side.forEach(([c,x])=>{const e=x&&el.querySelector('.'+c);if(e)e.scrollLeft=x});
+  return true;
+}
 function patch(el,parts){
   const had=new Map([...el.children].map(c=>[c._h,c]));let at=el.firstChild;
   parts.forEach(h=>{
@@ -520,6 +530,29 @@ function patch(el,parts){
   while(at){const next=at.nextSibling;at.remove();at=next}
 }
 function stale(el){for(;el;el=el.parentElement)el._h=null}
+// What you're reading stays where it is when something arrives above it. Chrome does this by
+// itself and Safari doesn't, so the app does it for both (style.css turns Chrome's off). The page is
+// held by whichever memory, idea or photo is on screen, found again by id after the redraw.
+const HELD='.day,.li,.frame,.hit,#wall .ph',heldId=e=>e.dataset.id||e.getAttribute('onclick');
+function holdPage(draw){
+  if(!(scrollLocks?lockedY:window.scrollY))return draw();      // at the top, new things should show
+  const list=[...document.querySelectorAll(HELD)],at=list.findIndex(e=>e.getBoundingClientRect().bottom>60);
+  const seen=at<0?[]:list.slice(at,at+8).map(e=>[heldId(e),e.getBoundingClientRect().top]);
+  draw();
+  const now=new Map([...document.querySelectorAll(HELD)].map(e=>[heldId(e),e])),s=seen.find(([id])=>now.has(id));
+  if(!s)return;
+  const d=now.get(s[0]).getBoundingClientRect().top-s[1];if(Math.abs(d)<1)return;
+  if(scrollLocks){lockedY+=d;document.body.style.top=`-${lockedY}px`}else window.scrollBy(0,d);
+}
+// The same inside an open page, held by the field you're typing in, else the part on screen.
+// Not at its very top: a page opens there, and its cover is drawn a moment after its words.
+function holdSheet(box,draw){
+  const f=document.activeElement,y=box.getBoundingClientRect().top+60;
+  const a=box.contains(f)&&/^(TEXTAREA|INPUT)$/.test(f.tagName)?f:box.scrollTop?[...box.children].find(e=>!e.matches('.float')&&e.getBoundingClientRect().bottom>y):null;
+  const was=a&&a.getBoundingClientRect().top;
+  draw();
+  if(a&&a.isConnected)box.scrollTop+=a.getBoundingClientRect().top-was;
+}
 // Fresh markup names its photos by id; this supplies the thumbnails, colours and sharp copies.
 function wake(root){
   const all=s=>[...(root.matches(s)?[root]:[]),...root.querySelectorAll(s)],imgs=all('img[data-t]');
@@ -778,7 +811,7 @@ function subscribe(){
 // ══════════ main render ══════════
 const JUL='<div class="jul" role="img" aria-label="July 19">JUL<b>19</b></div>';
 const waiting=()=>`<div class="hello">${JUL}<h1>ConsoliDated</h1><p class="q">Loading…</p></div>`;
-let lastScreen=null;
+let lastScreen=null,lastPlace='';
 function render(){
   const app=$('app'),bar=$('bar');
   const screen=!S.cfgOk?'cfg':!S.authKnown?'wait':!S.user?'login':!S.ready?'load':!S.settings?'setup':!S.me?'who':'main';
@@ -795,9 +828,10 @@ function render(){
   else if(!S.me)put(app,whoAmI());
   else{
     put(bar,barHTML());
-    if(S.tab==='ideas')put(app,ideasView());
-    else if(S.tab==='journal')paintJournal();
-    else put(app,settingsView());
+    const draw=()=>S.tab==='ideas'?put(app,ideasView()):S.tab==='journal'?paintJournal():put(app,settingsView());
+    const place=[S.tab,S.view,S.finding,S.ideaFilter].join();
+    if(place===lastPlace)holdPage(draw);else draw();
+    lastPlace=place;
   }
   paintTop();
 }
@@ -814,7 +848,12 @@ function topHTML(){
   if(S.finding)return `<header class="top">${searchBox()}</header>`;
   return `<header class="top">${S.tab==='ideas'?'<h1>Ideas</h1>'
     :`<h1 class="sr">Journal</h1><div class="views">${VIEWS.map(([k,l])=>`<button${onLine(S.view===k)} onclick="setView('${k}')">${l}</button>`).join('')}</div>`}
-    <div class="tools">${ib('search','Search','openFind()')}${ib('gear','Settings',"setTab('settings')")}</div></header>`;
+    <div class="tools">${ib('search','Search','openFind()')}${gearHTML()}</div></header>`;
+}
+// only one of you can finish a deletion, so say when it's you it is waiting for
+function gearHTML(){
+  const n=S.dates.filter(d=>d.trash&&d.trash.by!==S.me).length;
+  return `<button class="ib" aria-label="Settings${n?`, ${n} in the trash for you to decide`:''}" onclick="setTab('settings')">${icon('gear')}${n?`<i>${n}</i>`:''}</button>`;
 }
 // The search field is the first input to live on the main screen, and render() skips
 // same-screen redraws while an input in #app has focus. Any user-initiated navigation
@@ -872,18 +911,27 @@ function unlockScroll(){
   document.body.style.position='';document.body.style.top='';
   document.body.style.left='';document.body.style.right='';
   window.scrollTo(0,lockedY);
+  paintTop();                                   // it holds still while the page is covered
 }
 // `kind`: '' is a full page, 'low' a short sheet at the bottom of the screen
 function openOverlay(inner,label,kind=''){
   const el=document.createElement('div');el.className='overlay '+kind;
   el.innerHTML=`<div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(label||'')}">${inner}</div>`;
-  el.addEventListener('click',e=>{if(e.target===el)closeTop()});
+  el.addEventListener('click',e=>{if(e.target===el&&!el.querySelector('.form'))closeOverlay(el)});
   document.body.appendChild(el);overlayStack.push(el);sheetGen++;lockScroll();fitOverlays();wake(el);
   requestAnimationFrame(fitOverlays);setTimeout(fitOverlays,120);   // in case the viewport was mid-change
   growAll(el);setTimeout(()=>growAll(el),50); // again once webfonts settle
   return el;
 }
-function closeTop(){const el=overlayStack.pop();if(el){sheetGen++;el.remove();unlockScroll();if(el._gone)el._gone()}}
+function closeOverlay(el){
+  const i=overlayStack.indexOf(el);if(i<0)return;
+  if(el.contains(document.activeElement))document.activeElement.blur();   // notes save on blur
+  overlayStack.splice(i,1);sheetGen++;el.remove();unlockScroll();if(el._gone)el._gone();
+}
+// The top sheet. Never a question: those close themselves, since an upload or a save finishing
+// can open or close a sheet underneath one while it waits for its answer.
+function closeTop(){closeOverlay([...overlayStack].reverse().find(e=>!e.classList.contains('ask')))}
+function closeAll(){[...overlayStack].reverse().forEach(closeOverlay)}
 const formHead=(title,save,no='Cancel')=>`<div class="sheet-head"><button class="txt" onclick="closeTop()">${no}</button><h2>${title}</h2><button class="txt save" onclick="${save}">Save</button></div>`;
 const lowHead=title=>`<div class="sheet-head"><h2>${title}</h2>${ib('x','Close','closeTop()')}</div>`;
 // The app's own confirm()/prompt(): resolves true or the typed text, or null if dismissed.
@@ -896,8 +944,8 @@ function ask(q,yes,{text='',value,label}={}){
       <div class="pair"><button type="button" class="btn ghost" data-no>Cancel</button><button type="submit" class="btn" data-yes>${esc(yes)}</button></div></form>`,q,'low over ask');
     el._gone=()=>res(null);
     const inp=el.querySelector('input');
-    el.querySelector('form').onsubmit=e=>{e.preventDefault();const v=typed?inp.value:true;el._gone=null;closeTop();res(v)};
-    el.querySelector('[data-no]').onclick=()=>closeTop();
+    el.querySelector('form').onsubmit=e=>{e.preventDefault();const v=typed?inp.value:true;el._gone=null;closeOverlay(el);res(v)};
+    el.querySelector('[data-no]').onclick=()=>closeOverlay(el);
     if(inp){inp.focus();inp.select()}else el.querySelector('[data-no]').focus({preventScroll:true});
   });
 }
@@ -906,7 +954,7 @@ addEventListener('keydown',e=>{
   if(e.key!=='Escape')return;
   const top=overlayStack[overlayStack.length-1];
   if($('viewer')&&!(top&&top.classList.contains('over')))return closeViewer();
-  if(top&&!top.querySelector('.form'))closeTop();         // a half-written form is never thrown away by a key
+  if(top&&!top.querySelector('.form'))closeOverlay(top);         // a half-written form is never thrown away by a key
 });
 // grow a textarea to fit its content: a nested scrollbar in a 70px box makes both
 // reading a long reflection and keeping track of what you've typed needlessly hard.
@@ -997,7 +1045,6 @@ function caretAfterKeyboard(el){
   },ms));
 }
 function growAll(root){(root||document).querySelectorAll('.sheet textarea').forEach(autoGrow)}
-function closeAll(){while(overlayStack.length)closeTop()}
 
 // ══════════ maps ══════════
 // Bumped whenever a sheet opens or closes. A deferred draw (the setTimeout Leaflet ones)
@@ -1012,13 +1059,14 @@ function mkMap(elId){
 }
 // Pins that carry a name give way when names would collide: at that zoom the homes are just
 // their house marks (the name is still a tap away).
-function homeMarkers(m,skip){
+function homeMarkers(m,{skip,to=m}={}){
   const homes=((S.settings&&S.settings.homes)||[]).filter((h,ix)=>h&&h.lat!=null&&ix!==skip).map(h=>({at:[h.lat,h.lng],name:labelOf({...h,name:h.label||''})}));
-  homes.forEach(h=>L.marker(h.at,{icon:L.divIcon({className:'',html:`<div class="pin-home">${icon('home',17)}<b>${esc(h.name)}</b></div>`,iconSize:[0,0]}),zIndexOffset:m===bigMap?1000:-500}).addTo(m).bindPopup(`<span class="h">${esc(h.name)}</span>`));
+  homes.forEach(h=>L.marker(h.at,{icon:L.divIcon({className:'',html:`<div class="pin-home">${icon('home',17)}<b>${esc(h.name)}</b></div>`,iconSize:[0,0]}),zIndexOffset:m===bigMap?1000:-500}).addTo(to).bindPopup(`<span class="h">${esc(h.name)}</span>`));
+  if(m._tidy)m.off('zoomend viewreset',m._tidy);
   if(homes.length>1){
     const w=homes.map(h=>18+h.name.length*4.2);           // about half a label's width, in px
-    const tidy=()=>{const [a,b]=homes.map(h=>m.latLngToLayerPoint(h.at));m.getContainer().classList.toggle('tight',Math.abs(a.x-b.x)<w[0]+w[1]&&Math.abs(a.y-b.y)<28)};
-    m.on('zoomend viewreset',tidy);
+    m._tidy=()=>{const [a,b]=homes.map(h=>m.latLngToLayerPoint(h.at));m.getContainer().classList.toggle('tight',Math.abs(a.x-b.x)<w[0]+w[1]&&Math.abs(a.y-b.y)<28)};
+    m.on('zoomend viewreset',m._tidy);if(m._loaded)m._tidy();
   }
   return homes.map(h=>h.at);
 }
@@ -1090,7 +1138,10 @@ function shareRefl(id,k){
 function paintRefl(id){
   const el=$('reflbox'),d=S.dates.find(x=>x.id===id);
   if(!el||!d)return;
+  const mine=$('nb-date-'+S.me),typing=mine&&mine===document.activeElement,text=mine&&mine.value,at=mine&&mine.selectionStart;
   el.innerHTML=noteBoxes('date',id,d.refl,d.sealed,d.blind);
+  // a save can land while you're already writing more: keep what's in the box, not what was saved
+  const now=$('nb-date-'+S.me);if(mine&&now){now.value=text;if(typing){now.focus({preventScroll:true});now.setSelectionRange(at,at)}}
   // The textarea here is brand new, and `.sheet textarea` is overflow:hidden — without
   // re-growing it, it sits at its 70px min-height with the rest of the text clipped and
   // no way to scroll to it. Any innerHTML repaint containing a textarea has to do this.
@@ -1247,8 +1298,7 @@ function ideasView(){
 }
 function setIdeaFilter(btn){
   blurActive();S.ideaFilter=btn.dataset.f;
-  const x=btn.parentElement.scrollLeft;render();
-  const c=document.querySelector('.cats');if(c)c.scrollLeft=x;       // stay where the thumb is
+  render();
 }
 
 // "Pick one for us": chance settles it. Only from ideas you could do any day — nothing dated,
@@ -1359,7 +1409,7 @@ function drawLocPicker(){
     const el=$('pickmap');if(!el)return;
     if(pickMap){try{pickMap.remove()}catch(e){}pickMap=null}
     pickMap=mkMap('pickmap');
-    const pts=homeMarkers(pickMap,F.homeIx);         // the home being set shows as the pin
+    const pts=homeMarkers(pickMap,{skip:F.homeIx});         // the home being set shows as the pin
 
     F.locs.forEach((l,ix)=>{addNumPin(pickMap,l,ix,F.locs.length>1?F.locs.length:1,F.max===1);pts.push([l.lat,l.lng])});
     fit(pickMap,pts);
@@ -1459,7 +1509,7 @@ async function searchPlaces(q){
 }
 function placeBtn(p,tag){
   const l={name:p.name,lat:p.lat,lng:p.lng,addr:p.addr||null};
-  const payload=JSON.stringify(l).replace(/'/g,'&#39;').replace(/"/g,'&quot;');
+  const payload=esc(JSON.stringify(l));
   const sub=[p.addr&&p.addr!==p.name?p.addr:'',tag||''].filter(Boolean).join(' · ');
   return `<button type="button" onclick='addLoc(JSON.parse(this.dataset.l))' data-l="${payload}"><b>${esc(p.name)}</b>${sub?`<span>${esc(sub)}</span>`:''}</button>`;
 }
@@ -1606,7 +1656,8 @@ function pageStrip(){
 // belongs to that kind. The parts that depend on photos are painted by paintPhotos… below, so
 // a new photo, a new cover or a tick can redraw them without touching what you're typing.
 function photoPage(id,{title,over='',under='',rest='',edit}){
-  curDateId=id;arrangeMode=false;SEL=null;
+  curDateId=id;arrangeMode=false;
+  if(SEL){SEL=null;render()}                    // or the wall behind keeps its dead controls
   openOverlay(`
    <div class="sheet-body page">
      ${pageHead(title,edit,'curDateId=null;closeTop()')}
@@ -1625,7 +1676,7 @@ function openDate(id){
     rest:`<div id="reflbox">${noteBoxes('date',id,d.refl,d.sealed,d.blind)}</div>
      <div class="in">${locs.length?`<h3 class="lab">${locs.length>1?'The route':'The place'}</h3><div id="datemap" class="map"></div>
        ${locs.length>1||known?locs.map((l,ix)=>`<div class="stop">${locs.length>1?`<span class="n">${ix+1}</span>`:''}${stopName(labelOf(l),l.addr)}</div>`).join(''):''}`:''}
-     <button class="txt" style="margin-top:14px" onclick="delDate('${id}')">Delete this memory</button></div>`});
+     <button class="txt" style="margin-top:14px" onclick="delDate('${id}')">Move to trash</button></div>`});
   if(locs.length)laterMap('datemap',m=>{
     const pts=homeMarkers(m),line=locs.map(l=>[l.lat,l.lng]);
     if(line.length>1){L.polyline(line,{color:'#fff',weight:7}).addTo(m);L.polyline(line,{color:'#111',weight:3,dashArray:'6 7'}).addTo(m)}
@@ -1638,9 +1689,12 @@ const stopName=(name,addr)=>`<span class="w"><b>${esc(name)}</b>${addr&&addr!==n
 // either restores). Guards accidental taps by asking first.
 async function delDate(id){
   if(!await ask('Move this memory to the trash?','Move to trash',{text:`Either of you can restore it from Settings. It’s only deleted forever once ${pname(otherOf(S.me))} confirms.`}))return;
+  const d=S.dates.find(x=>x.id===id);          // whoever trashed it first keeps that part
+  if(!d||d.trash){curDateId=null;closeAll();return toast('Already in the trash')}
   db.collection('dates').doc(id).set({trash:{by:S.me,at:Date.now()}},{merge:true}).then(()=>{curDateId=null;closeAll();toast('Moved to trash')});
 }
 function restoreDate(id){
+  if(!S.dates.some(x=>x.id===id))return toast('That one is already gone');
   db.collection('dates').doc(id).set({trash:null},{merge:true}).then(()=>toast('Restored'));
 }
 async function hardDeleteDate(id){
@@ -1662,10 +1716,10 @@ async function hardDeleteDate(id){
 // ══════════ photos ══════════
 let arrangeMode=false;
 function coverOf(d){const ph=photosOf(d.id);return ph.find(p=>p.id===d.coverId)||ph[0]}
-const nameOf=(p,ix,n)=>`${p.caption||`${p.kind==='clip'?'Clip':'Photo'} ${ix+1} of ${n}`}`;
+const nameOf=(p,ix)=>p.caption||`${p.kind==='clip'?'Clip':'Photo'} ${ix+1}`;
 // One photo you can tap, in either mode: normally it opens the viewer; while selecting it ticks.
 function cellHTML(owner,p,ix,n,{cls='',flex,sharp}={}){
-  const at=`data-id="${p.id}" ${shape(p,flex)} aria-label="${esc(nameOf(p,ix,n))}"${sharp?` data-sharp="${p.id}"`:''}`;
+  const at=`data-id="${p.id}" ${shape(p,flex)} aria-label="${esc(nameOf(p,ix))}"${sharp?` data-sharp="${p.id}"`:''}`;
   return selecting(owner)
     ?`<button class="ph pick ${cls}" role="checkbox" aria-checked="${SEL.ids.has(p.id)}" ${at} onclick="selToggle(this)">${pic(p)}${secsTag(p)}</button>`
     :`<button class="ph ${cls}" ${at} onclick="openViewer('${owner}',${ix})">${pic(p)}${secsTag(p)}</button>`;
@@ -1678,26 +1732,28 @@ function photoRows(owner,list,per){
     return `<div class="jrow">${row.map(x=>cellHTML(owner,x.p,x.ix,n,{flex:true,cls:row.length===1?'lead':'',sharp:ratioOf(x.p)/sum>.6})).join('')}</div>`;
   });
 }
-function photoSectionHTML(owner){
+// a list of blocks, so patch() can leave the ones that haven't changed alone
+function photoSection(owner){
   const ph=photosOf(owner).map((p,ix)=>({p,ix})),coll=collOf(owner),cov=leadOf(owner);
   const add=`onclick="pickPhotos('${owner}')">Add photos or a clip</button>`,fromAlbum=coll&&photosOf(ALBUM).length?`<button class="txt" onclick="openCollPick('${owner}')">Add from Photos</button>`:'';
-  if(!ph.length)return `<div class="in"><div class="frame blank"><p class="h">No photos yet</p><p>${coll?'The first one becomes the cover':'The first one sets this page’s color'}</p><button class="btn" ${add}</div>${fromAlbum}</div>`;
-  if(selecting(owner))return selBarHTML(owner)+photoRows(owner,ph,1.9).join('');
-  if(arrangeMode)return `<div class="selbar"><b>The star marks the cover</b><button onclick="toggleArrange()">Done</button></div><div class="sq">${ph.map(({p,ix})=>`<div><span class="ph">${pic(p)}${secsTag(p)}</span>
-      <div class="arr"><button aria-label="Move photo ${ix+1} earlier" onclick="movePhoto('${owner}',${ix},-1)" ${ix===0?'disabled':''}>${icon('left')}</button><button aria-label="Make photo ${ix+1} the cover" aria-pressed="${p===cov}" onclick="setCover('${owner}','${p.id}')">${icon('star')}</button><button aria-label="Move photo ${ix+1} later" onclick="movePhoto('${owner}',${ix},1)" ${ix===ph.length-1?'disabled':''}>${icon('right')}</button></div></div>`).join('')}</div>`;
-  return photoRows(owner,ph.filter(x=>x.p!==cov),1.9).join('')
-    +`<div class="in acts"><button class="txt" ${add}${fromAlbum}${ph.length>1?`<button class="txt" onclick="toggleArrange()">Arrange</button>`:''}<button class="txt" onclick="selStart('${owner}')">Select</button></div>`;
+  if(!ph.length)return [`<div class="in"><div class="frame blank"><p class="h">No photos yet</p><p>${coll?'The first one becomes the cover':'The first one sets this page’s color'}</p><button class="btn" ${add}</div>${fromAlbum}</div>`];
+  if(selecting(owner))return [selBarHTML(owner),...photoRows(owner,ph,1.9)];
+  if(arrangeMode)return [`<div class="selbar"><b>The star marks the cover</b><button onclick="toggleArrange()">Done</button></div>`,`<div class="sq">${ph.map(({p,ix})=>`<div><span class="ph">${pic(p)}${secsTag(p)}</span>
+      <div class="arr"><button aria-label="Move photo ${ix+1} earlier" onclick="movePhoto('${owner}',${ix},-1)" ${ix===0?'disabled':''}>${icon('left')}</button><button aria-label="Make photo ${ix+1} the cover" aria-pressed="${p===cov}" onclick="setCover('${owner}','${p.id}')">${icon('star')}</button><button aria-label="Move photo ${ix+1} later" onclick="movePhoto('${owner}',${ix},1)" ${ix===ph.length-1?'disabled':''}>${icon('right')}</button></div></div>`).join('')}</div>`];
+  return [...photoRows(owner,ph.filter(x=>x.p!==cov),1.9),`<div class="in acts"><button class="txt" ${add}${fromAlbum}${ph.length>1?`<button class="txt" onclick="toggleArrange()">Arrange</button>`:''}<button class="txt" onclick="selStart('${owner}')">Select</button></div>`];
 }
 const leadOf=owner=>coverOf(S.dates.find(x=>x.id===owner)||collOf(owner)||{id:owner});
 // Repaints whichever photo page is open: the cover, the colour that comes from it, the rest.
 function refreshPhotoGrid(){
   const sec=curDateId&&$('psec');if(!sec)return;
   const owner=curDateId,cov=leadOf(owner),ph=photosOf(owner),sheet=sec.closest('.sheet');
+  holdSheet(sheet.querySelector('.sheet-body'),()=>{
   // while selecting, the cover is in the grid below with the others, so it can be ticked
   put($('plead'),cov&&!selecting(owner)?cellHTML(owner,cov,ph.indexOf(cov),ph.length,{cls:'lead',sharp:true}):'');
   $('phead').classList.toggle('high',!cov);sheet.classList.toggle('busy',selecting(owner)||arrangeMode);
   if(sheet.dataset.tone!==(cov?cov.id:'')){sheet.dataset.tone=cov?cov.id:'';tint(sheet)}
-  put(sec,photoSectionHTML(owner));
+  patch(sec,photoSection(owner));
+  });
   pageStrip();
 }
 
@@ -1753,10 +1809,10 @@ async function delColl(id){
   const had=photosOf(id).length;
   if(!await ask(`Delete “${c.title}”?`,'Delete',{text:had?`Its ${count(had,'photo')} will stay in Photos.`:''}))return;
   const ph=photosOf(id);
-  const b=db.batch();
-  ph.forEach(p=>b.set(db.collection('photos').doc(p.id),{dateId:ALBUM,order:firebase.firestore.FieldValue.delete()},{merge:true}));
-  b.delete(db.collection('collections').doc(id));
-  b.commit().then(()=>{curDateId=null;closeAll();render();toast('Collection deleted')});
+  const all=[];                             // a batch holds 500 writes; the collection goes with the last
+  do{const b=db.batch();ph.splice(0,400).forEach(p=>b.set(db.collection('photos').doc(p.id),{dateId:ALBUM,order:firebase.firestore.FieldValue.delete()},{merge:true}));all.push(b)}while(ph.length);
+  all[all.length-1].delete(db.collection('collections').doc(id));
+  Promise.all(all.map(b=>b.commit())).then(()=>{curDateId=null;closeAll();render();toast('Collection deleted')});
 }
 // Choosing photos already in the Album, since a set like a series of drawings has often been
 // uploaded before anyone thought to group it. A moved photo drops its old `order` so it lands
@@ -1766,7 +1822,7 @@ function openCollPick(id){
   pickSel=new Set();
   const l=photosOf(ALBUM);
   openOverlay(`<div class="sheet-head"><button class="txt" onclick="closeTop()">Cancel</button><h2>Add from Photos</h2><button class="txt save" id="pick-go" onclick="collPickSave('${id}')">Add</button></div>
-   <div class="sheet-body">${rowsOf(l.map((p,ix)=>({p,ix})),2.6).map(row=>`<div class="jrow">${row.map(({p,ix})=>`<button class="ph pick" role="checkbox" aria-checked="false" data-id="${p.id}" ${shape(p,true)} aria-label="${esc(nameOf(p,ix,l.length))}" onclick="pickToggle(this)">${pic(p)}${secsTag(p)}</button>`).join('')}</div>`).join('')}</div>`,'Add from Photos');
+   <div class="sheet-body">${rowsOf(l.map((p,ix)=>({p,ix})),2.6).map(row=>`<div class="jrow">${row.map(({p,ix})=>`<button class="ph pick" role="checkbox" aria-checked="false" data-id="${p.id}" ${shape(p,true)} aria-label="${esc(nameOf(p,ix))}" onclick="pickToggle(this)">${pic(p)}${secsTag(p)}</button>`).join('')}</div>`).join('')}</div>`,'Add from Photos');
 }
 function pickToggle(el){
   const id=el.dataset.id;pickSel.has(id)?pickSel.delete(id):pickSel.add(id);
@@ -1825,7 +1881,7 @@ async function selDelete(){
   const gone=new Set(ph.map(p=>p.id));S.photos=S.photos.filter(p=>!gone.has(p.id));
   SEL=null;selRepaint();toast(`${n} photo${n===1?'':'s'} deleted`);
 }
-function selMove(){const ph=selLive();if(ph.length)openMoveSheet(ph.map(p=>p.id),SEL.owner===ALL?null:SEL.owner)}
+function selMove(){const ph=selLive();if(ph.length){const own=new Set(ph.map(p=>p.dateId));openMoveSheet(ph.map(p=>p.id),own.size===1?ph[0].dateId:null)}}
 function openMoveSheet(ids,from){
   moveIds=ids;
   const opts=[{id:ALBUM,title:'No collection'}].concat(S.colls).filter(o=>o.id!==from),n=ids.length,t=`Move ${n>1?n+' photos':'photo'} to`;
@@ -1839,8 +1895,8 @@ async function moveToNew(){
   db.collection('collections').add(row).then(r=>{if(!collOf(r.id))S.colls.unshift({id:r.id,...row});moveDo(r.id)});
 }
 async function moveDo(to){
-  const live=new Set(S.photos.map(p=>p.id)),ids=moveIds.filter(id=>live.has(id)),n=ids.length;
-  if(!n){closeTop();return toast('Those photos are no longer here')}
+  const at=new Map(S.photos.map(p=>[p.id,p.dateId])),ids=moveIds.filter(id=>at.has(id)&&at.get(id)!==to),n=ids.length;   // gone, or already there
+  if(!n){closeTop();return toast('Nothing left to move')}
   try{
     for(let i=0;i<n;i+=400){
       const b=db.batch();
@@ -2288,6 +2344,7 @@ function vMemory(){const d=V&&memOf(V.list[V.ix]);if(d){closeViewer();openDate(d
 async function vCaption(){
   const p=V&&V.list[V.ix];if(!p)return;
   const v=await ask('Caption','Save',{value:p.caption||''});if(v===null)return;
+  if(!S.photos.some(x=>x.id===p.id))return toast('That photo has been deleted');   // while you typed
   p.caption=v.trim();                        // the viewer's own copy; the snapshot brings the rest
   db.collection('photos').doc(p.id).set({caption:p.caption},{merge:true});
   if(V&&V.list[V.ix]===p)vShowCaption(p);
@@ -2307,7 +2364,7 @@ async function vDelete(){
 // ══════════ big map ══════════
 // Ideas are plain black dots; a place you've been shows its photo. Places too close to tell
 // apart share one pin with a count, which opens up when tapped.
-let bigMap=null,bigPin=null,bigShow={ideas:true,mems:true,cat:'all'};
+let bigMap=null,bigPin=null,bigHome=null,bigHomes='',bigDrawn='',bigShow={ideas:true,mems:true,cat:'all'};
 const mappedIdeas=()=>S.ideas.filter(i=>i.loc);
 function mapKeysHTML(){
   // only offer categories that actually have a pin on the map
@@ -2328,27 +2385,26 @@ function bigPlaces(){
   }));
   return [...by.values()];
 }
-// The map is built once and only its pins are redrawn, so a change from the other phone
-// doesn't throw away where you had scrolled to.
+// The map is built once and only its pins are redrawn, and those only when they have changed, so
+// a change from the other phone doesn't throw away where you had scrolled to or what you had open.
 function drawBigMap(){
   const el=$('bigmap');if(!el)return;
   if(bigMap&&bigMap.getContainer()!==el){try{bigMap.remove()}catch(e){}bigMap=null}
+  const homes=JSON.stringify((S.settings||{}).homes||[]);
   if(!bigMap){
     bigMap=mkMap('bigmap');bigMap.scrollWheelZoom.enable();
+    bigHome=L.layerGroup().addTo(bigMap);bigPin=L.layerGroup().addTo(bigMap);bigDrawn='';bigHomes=homes;
     const at=x=>[x.lat,x.lng];
-    fit(bigMap,homeMarkers(bigMap).concat(bigPlaces().map(at),bigShow.ideas?mappedIdeas().map(i=>at(i.loc)):[]));
+    fit(bigMap,homeMarkers(bigMap,{to:bigHome}).concat(bigPlaces().map(at),bigShow.ideas?mappedIdeas().map(i=>at(i.loc)):[]));
     bigMap.fire('zoomend');
-    bigPin=L.layerGroup().addTo(bigMap);
     bigMap.on('zoomend',bigPins);
-  }
+  }else if(homes!==bigHomes){bigHomes=homes;bigHome.clearLayers();homeMarkers(bigMap,{to:bigHome})}
   bigPins();
 }
 function bigPins(){
-  bigPin.clearLayers();
-  if(bigShow.ideas)mappedIdeas().filter(i=>bigShow.cat==='all'||i.category===bigShow.cat).forEach(i=>{
-    L.marker([i.loc.lat,i.loc.lng],{icon:L.divIcon({className:'',html:`<div class="pin-idea" role="img" aria-label="${esc(i.title)}"></div>`,iconSize:[0,0]})}).addTo(bigPin)
-     .bindPopup(`<span class="h">${esc(i.title)}</span>${esc(labelOf(i.loc))}<button class="go" onclick="openIdea('${i.id}')">Open idea</button>${extMapLinks(i.loc)}`);
-  });
+  const pins=[];                        // [where, what it looks like, what a tap does, on top of the others?]
+  if(bigShow.ideas)mappedIdeas().filter(i=>bigShow.cat==='all'||i.category===bigShow.cat).forEach(i=>
+    pins.push([[i.loc.lat,i.loc.lng],`<div class="pin-idea" role="img" aria-label="${esc(i.title)}"></div>`,()=>ideaPopup(i.id)]));
   const px=g=>bigMap.latLngToLayerPoint([g.lat,g.lng]),near=[];
   bigPlaces().forEach(g=>{
     const p=px(g),c=near.find(c=>Math.hypot(c.p.x-p.x,c.p.y-p.y)<50);
@@ -2356,21 +2412,30 @@ function bigPins(){
   });
   near.forEach(({all})=>{
     const g=all[0],cov=all.flatMap(g=>g.ids).map(id=>coverOf({...S.dates.find(d=>d.id===id)})).find(Boolean);
-    const mk=L.marker([g.lat,g.lng],{zIndexOffset:300,icon:L.divIcon({className:'',iconSize:[0,0],
-      html:`<div class="pin-mem" role="img" aria-label="${esc(all.map(g=>g.name).join(', '))}" data-n="${all.length}">${cov?`<img alt="" src="${cov.thumb}">`:''}${all.length>1?`<i>${all.length}</i>`:''}</div>`})}).addTo(bigPin);
     const box=L.latLngBounds(all.map(g=>[g.lat,g.lng]));
-    mk.on('click',()=>{
+    pins.push([[g.lat,g.lng],`<div class="pin-mem" role="img" aria-label="${esc(all.map(g=>g.name).join(', '))}" data-n="${all.length}">${cov?`<img alt="" data-t="${cov.id}">`:''}${all.length>1?`<i>${all.length}</i>`:''}</div>`,()=>{
       if(all.length>1&&bigMap.getBoundsZoom(box,false,[90,90])>bigMap.getZoom())return bigMap.fitBounds(box,{padding:[60,60]});
-      L.popup({offset:[0,-34]}).setLatLng([g.lat,g.lng]).setContent(placePopup(all)).openOn(bigMap);
-    });
+      popAt(g,-34,placePopup(all));
+    },true]);
   });
+  const now=JSON.stringify(pins)+JSON.stringify(near.map(n=>n.all.map(g=>g.ids)));
+  if(now===bigDrawn)return;
+  bigDrawn=now;bigPin.clearLayers();
+  pins.forEach(([at,html,tap,top])=>L.marker(at,{zIndexOffset:top?300:0,icon:L.divIcon({className:'',html,iconSize:[0,0]})}).addTo(bigPin).on('click',tap));
+  wake(bigMap.getPane('markerPane'));
+}
+// on the map itself rather than tied to a pin, so redrawing the pins leaves it open
+const popAt=(l,up,html)=>L.popup({offset:[0,up]}).setLatLng([l.lat,l.lng]).setContent(html).openOn(bigMap);
+function ideaPopup(id){
+  const i=S.ideas.find(x=>x.id===id);if(!i||!i.loc)return;
+  popAt(i.loc,0,`<span class="h">${esc(i.title)}</span>${esc(labelOf(i.loc))}<div><button class="txt" onclick="openIdea('${i.id}')">Open idea</button></div>${extMapLinks(i.loc)}`);
 }
 function placePopup(all){
   const ids=[...new Set(all.flatMap(g=>g.ids))],ds=ids.map(id=>S.dates.find(d=>d.id===id)).filter(Boolean).sort((a,b)=>(b.day||'').localeCompare(a.day||''));
   const name=all.map(g=>g.name).join(', ');
   bigList={name,ids:ds.map(d=>d.id)};
   return `<span class="h">${esc(name)}</span>${all.length===1&&all[0].addr&&all[0].addr!==name?esc(all[0].addr):''}`
-    +ds.slice(0,ds.length>4?3:4).map(memRow).join('')+(ds.length>4?`<button class="go" onclick="openPlace()">All ${ds.length}</button>`:'');
+    +ds.slice(0,ds.length>4?3:4).map(memRow).join('')+(ds.length>4?`<div><button class="txt" onclick="openPlace()">All ${ds.length}</button></div>`:'');
 }
 let bigList=null;
 function openPlace(){
