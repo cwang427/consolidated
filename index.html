@@ -6,13 +6,13 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>ConsoliDated</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23fffaf0'/><path d='M0 36V20A20 20 0 0 1 20 0h60a20 20 0 0 1 20 20v16z' fill='%23a3333d'/><text x='50' y='28' font-size='23' font-weight='700' fill='%23fff' text-anchor='middle' font-family='Arial'>JUL</text><text x='50' y='87' font-size='52' font-weight='800' fill='%23a3333d' text-anchor='middle' font-family='Arial'>19</text></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23ffffff'/><path d='M0 36V20A20 20 0 0 1 20 0h60a20 20 0 0 1 20 20v16z' fill='%23c03a22'/><text x='50' y='28' font-size='23' font-weight='700' fill='%23fff' text-anchor='middle' font-family='Arial'>JUL</text><text x='50' y='87' font-size='52' font-weight='800' fill='%23c03a22' text-anchor='middle' font-family='Arial'>19</text></svg>">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="ConsoliDated">
 <meta name="theme-color" content="#a3d0d1">
 <!-- Bump this on every deploy. Settings reads it, and compares it against the copy
      live on Pages, so you can tell whether your phone is showing the latest. -->
-<meta name="build" content="2026-12-25.1">
+<meta name="build" content="2026-12-25.2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&display=swap" rel="stylesheet">
@@ -221,7 +221,7 @@ code{background:var(--fill);padding:1px 5px;border-radius:4px;font-size:var(--fs
 .cap{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:start}
 .cap .when{flex-direction:column;align-items:center;gap:4px;margin:0;color:var(--ink);font-size:var(--fs-m)}
 .cap .when b{font-size:var(--fs-day);line-height:.9;color:var(--red-deep)}
-#idea-did{margin-bottom:18px}#idea-did>.note{padding:10px 6px 0}
+#idea-did{margin-bottom:18px}#idea-did:empty{display:none}#idea-did>.note{padding:10px 6px 0}
 #psec{margin-bottom:20px}
 #psec .acts{margin-top:12px}
 .facts{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
@@ -527,9 +527,9 @@ const didOf=i=>(i&&Array.isArray(i.did)?i.did.slice().sort((a,b)=>a-b):[]);
 const lastDid=i=>{const d=didOf(i);return d.length?d[d.length-1]:0};
 const timesTxt=n=>n===1?'once':n===2?'twice':`${n} times`;
 function didHTML(i){
-  const d=didOf(i);
-  if(!d.length)return `<button class="btn ticket" onclick="markDid('${i.id}')">We did this</button>`;
-  return `<section class="card"><header><h2>Done ${timesTxt(d.length)}</h2></header><button class="btn ticket" onclick="markDid('${i.id}')">We did it again</button>
+  const d=didOf(i),b=l=>i.when>todayStr()?'':`<button class="btn ticket" onclick="markDid('${i.id}')">${l}</button>`;   // nobody has done it before its day comes
+  if(!d.length)return b('We did this');
+  return `<section class="card"><header><h2>Done ${timesTxt(d.length)}</h2></header>${b('We did it again')}
     <button class="txt" onclick="undoDid('${i.id}')">Undo last time</button></section>`;
 }
 function paintDid(i){const el=$('idea-did');if(el)el.innerHTML=didHTML(i)}

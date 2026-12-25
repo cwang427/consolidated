@@ -149,6 +149,10 @@ test('I4','ticking, doing again and taking one off',async pg=>{
  await btn(pg,/Movie nights/).click();await dlg(pg).getByRole('checkbox',{name:'The Wild Robot'}).click();yes(await pg.evaluate(()=>!!S.ideas.find(i=>i.id==='i3').done['The Wild Robot']),'not ticked');yes(await dlg(pg).getByText('Ticked off (3)').isVisible(),'count');
  await btn(pg,'We did this').click();yes(await dlg(pg).getByText('Done once').isVisible(),'not counted');await btn(pg,'We did it again').click();yes(await dlg(pg).getByText('Done twice').isVisible(),'not twice');
  await btn(pg,'Undo last time').click();await dlg(pg).getByRole('button',{name:'Take one off'}).click();yes(await dlg(pg).getByText('Done once').isVisible(),'not taken off')});
+test('I9','you can’t have done an idea before its day comes; from its first day on, or with no day, you can',async pg=>{
+ const shown=(when,until=null,did=[])=>pg.evaluate(([when,until,did])=>{closeAll();const i=S.ideas.find(i=>i.id==='i3');Object.assign(i,{when,until,did});openIdea('i3');return[...document.querySelectorAll('.sheet button')].map(b=>b.textContent.trim()).filter(t=>/^(We did|Undo)/.test(t))},[when,until,did]);
+ eq(await shown(null),['We did this'],'no day');eq(await shown('2026-12-25'),[],'tomorrow');eq(await shown('2026-12-25','2026-12-27'),[],'a run from tomorrow');eq(await shown('2026-12-24'),['We did this'],'today');eq(await shown('2026-12-23','2026-12-26'),['We did this'],'under way');eq(await shown('2026-12-01'),['We did this'],'past');
+ eq(await shown('2026-12-25',null,[1]),['Undo last time'],'done before, and on again tomorrow');yes(await dlg(pg).getByText('Done once').isVisible(),'the count is gone');eq(await shown('2026-12-24',null,[1]),['We did it again','Undo last time'],'done before, and on today')});
 test('I7','an idea’s page and its form say nothing you can already see; the last day is called that',async pg=>{
  const lines=()=>dlg(pg).locator('.note:visible,.blank p:visible').allTextContents();
  await btn(pg,/Oakland/).click();eq(await lines(),[]);await btn(pg,'Edit').click();eq(await lines(),['Or tap the map to drop a pin']);for(const l of['Day','Last day'])yes(await dlg(pg).getByLabel(l,{exact:true}).isVisible(),'no '+l);await btn(pg,'Cancel').click();await pg.evaluate(()=>{closeAll();openDateForm('')});yes(await dlg(pg).getByLabel('Day',{exact:true}).isVisible(),'the two forms differ')});
@@ -312,7 +316,7 @@ test('R18','the number on the gear is explained beside Trash in Settings',async 
 test('R19','what can be tapped looks like it: a button that stands out from what is behind it, or a row with an arrow',async pg=>{
  for(const js of SCREENS){await pg.evaluate(js+';0');await pg.waitForTimeout(80);eq(await faint(pg,'#app button,#app a,#app select,.sheet button,.sheet a,#bar .add'),[],js)}},{fx:years});
 test('R36','a ticket is for going out on an idea: picking one, or having done it, and nothing else',async pg=>{
- const seen=new Set;for(const js of[...SCREENS,"closeAll();setTab('ideas');openIdea(S.ideas.find(i=>didOf(i).length).id)","closeAll();pickIdea()"]){await pg.evaluate(js+';0');await pg.waitForTimeout(80);
+ const seen=new Set;for(const js of[...SCREENS,"closeAll();setTab('ideas');openIdea(S.ideas.find(i=>didOf(i).length).id)","closeAll();openIdea('i3')","closeAll();pickIdea()"]){await pg.evaluate(js+';0');await pg.waitForTimeout(80);
   for(const t of await pg.evaluate(()=>[...document.querySelectorAll('button,a')].filter(e=>e.offsetParent&&/radial-gradient/.test(getComputedStyle(e).backgroundImage)).map(e=>e.textContent.trim())))seen.add(t)}
  eq([...seen].sort(),['Pick one for us','We did it again','We did this'])},{fx:years});
 test('R37','every word is dark or light enough to read against what is behind it',async pg=>{
