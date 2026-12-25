@@ -5,21 +5,24 @@ calendar on it, and the prints you've stuck up. Warm, relaxed, and sincere, neve
 
 ## The rules
 
-1. **Three shapes say what a thing does.** A filled pill with an edge under it is a button. A row
-   with an arrow opens something. Anything else is only text or a picture, and does nothing. Round
-   means you can tap it; paper has crisp corners.
+1. **Three shapes say what a thing does.** A dark outline is a button, and solid red is the main one.
+   A row with an arrow opens something. Anything else is only text or a picture, and does nothing.
+   A pill is only ever a label.
 2. **The page never gets longer with the years.** Dates show one year at a time, in months, and one
    button reaches any other month. Nothing scrolls sideways.
 3. **You find a day by when it was, what it looked like, and what you did.** So every date shows its
    day, its photo, and its title together, everywhere it appears.
-4. **One strong color.** Cranberry marks the main action, where you are, and calendar bands. The
-   photos supply all the rest.
+4. **One strong color.** Tomato red marks the main action, where you are, and calendar bands. The
+   wall is robin's egg blue, and the photos supply all the rest.
 5. **Every word and mark earns its place.** It stays only if someone would lose something without
    it. A name that needs explaining gets a better name, never a subtitle. `tests/words.json`
    lists every word that passed, and why each line of explanation did.
 6. **A sheet of paper is there to hold words.** A list, a note, a month. Photos and maps are paper
    already, so they lie straight on the wall, and small facts share one sheet instead of having one
    each.
+7. **What stands out means something.** An unusual shape is used only where its meaning applies, and
+   means the same thing every time. A ticket is for going out on an idea, so it is never just a nicer
+   button.
 
 Also fixed: no hearts or couples-app imagery, no emoji in the app's own words (yours are left
 alone), no small labels above titles, no heading built as a count, no serifs or handwriting, and
@@ -31,16 +34,13 @@ All of these are variables in `:root` at the top of `index.html`. Change them th
 
 | Color | Value | Used for |
 |---|---|---|
-| `--wall` | `#f8e2a6` | the page behind everything |
-| `--paper` | `#fffaf0` | sheets of paper, forms, the bottom bar, and buttons on the wall |
-| `--ink`, `--soft` | `#43302a`, `#735a4c` | text, and secondary text |
-| `--red`, `--red-edge` | `#a3333d`, `#742029` | the main action and its edge, where you are, calendar bands |
-| `--fill`, `--edge` | `#fbe9bd`, `#dcb865` | a button on paper, and the edge under every button |
-| `--line` | `#ecdfc6` | the line between rows |
-| `--kraft` | `#c08f63` | the corners holding a page's first photo |
-
-`--btn` is a button's face: paper on the wall, `--fill` on paper. A container sets it, so the same
-button is right in both places.
+| `--wall` | `#a3d0d1` | the page behind everything |
+| `--paper` | `#ffffff` | sheets of paper, forms, the bottom bar, and the face of a button |
+| `--ink`, `--soft` | `#17333b`, `#38565d` | text and the outline of a button, and secondary text |
+| `--red`, `--red-deep` | `#c03a22`, `#8f2410` | the main action, where you are, calendar bands; the deeper one for words and small marks straight on the wall |
+| `--edge`, `--line` | `#5c9094`, `#d8e6e7` | the line round a field, and the line between rows |
+| `--fill`, `--blank` | `#dcedee`, `#e4eff0` | a patch behind a small mark on paper, and where a photo isn't |
+| `--kraft` | `#c9a06f` | the corners holding a page's first photo |
 
 | Type | Size | Role |
 |---|---|---|
@@ -57,8 +57,8 @@ thin strokes or curled ends. Buttons are 16 to 17.5px.
 | Shape and rhythm | Value | |
 |---|---|---|
 | `--gutter` | 14px | page margin |
-| `--round` | 5px | corners of a sheet of paper |
-| `--tap` | 44px | smallest tap target, and the height of a pill |
+| `--round`, `--corner` | 5px, 8px | corners of a sheet of paper, and of a button or a field, so the two line up |
+| `--tap` | 44px | smallest tap target, and the height of a button |
 | `--bar` | 66px | bottom bar |
 | `--wide` | 560px | widest the column gets |
 
@@ -66,7 +66,8 @@ thin strokes or curled ends. Buttons are 16 to 17.5px.
 
 | Thing | Means |
 |---|---|
-| Calendar page with a cranberry band | a month of dates, the next dated idea, or JUL 19 |
+| Ticket, with two bites and a tear line | going out on an idea: picking one, or having done it. Nothing else |
+| Calendar page with a red band | a month of dates, the next dated idea, or JUL 19 |
 | Nail and string | what hangs from it is the one thing to look at: the next date, or the idea just picked |
 | White print | a photo, or a map |
 | Print with kraft corners | the photo that leads a page |
@@ -78,7 +79,7 @@ thin strokes or curled ends. Buttons are 16 to 17.5px.
 
 | Where | What it holds |
 |---|---|
-| **Ideas** | the next dated idea on its calendar page, other dated ones, Someday (with filters and "Pick one for us"), Done |
+| **Ideas** | the next dated idea on its calendar page, other dated ones, Someday in groups by kind, with "Pick one for us" beside its name, then Done |
 | **Journal: Dates** | one year of months, newest first; the month button names where you are and goes anywhere else |
 | **Journal: Album** | photos that aren't from a date: collections, then Gallery, which holds the ones in no collection |
 | **Journal: Map** | your places and ideas, and both homes |
@@ -97,22 +98,21 @@ prints are square, as are map pins and arrange mode.
 |---|---|
 | Small print, standing on its spot | a place you've been; a tag says how many dates, if more than one |
 | White circle with a bulb | an idea |
-| Numbered cranberry dot | a stop, in order; no number when there is only one |
-| Dark label with a ball or a chair | a home; a small house when the two names would collide, and one house for both when they're closer still |
-| Dashed cranberry line | the route between stops |
+| Numbered red dot | a stop, in order; no number when there is only one |
+| Dark label with a ball or a chair | a home; a small house when the two names would collide or a pin would cover one, and one house for both when they're closer still |
+| Dashed red line | the route between stops |
 
-Tiles are free OpenStreetMap ones, warmed by a filter. Styled tiles need a paid provider.
+Tiles are free OpenStreetMap ones, with their color turned down so the pins stand out. Styled tiles need a paid provider.
 
 ## Motion
 
-Pages rise 18px as they open, overlays fade, and a pressed button sinks 2px onto its edge. All of it
-is instant when the phone asks for reduced motion.
+Pages rise 18px as they open, and overlays fade. A pressed button darkens. All of it is instant when the phone asks for reduced motion.
 
 ## Limits
 
 - Fields are at least 16px, or iOS zooms the page.
 - Fonts must be on Google Fonts, and nothing may need a paid service.
-- Text is 4.5:1 or better on every ground, and nothing but the map's credit is under 14px.
+- Text is 4.5:1 or better on every ground, a button's outline or face 3:1, and nothing but the map's credit is under 14px.
 - There is no dark mode.
 - Design at 390×844; check 360 wide, sideways, and a desktop window.
 - Always check the awkward cases: no photos, an 80-character name, 20 photos, a long

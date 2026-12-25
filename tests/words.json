@@ -15,7 +15,6 @@
   "Add photos or a clip",
   "Adventure",
   "Album",
-  "All",
   "All ideas",
   "All years",
   "Another",
@@ -77,7 +76,6 @@
   "Place",
   "Prepare backup",
   "Restore",
-  "SCAD , Arts & culture",
   "Save",
   "Search",
   "Search ideas",
@@ -104,11 +102,8 @@
   "once",
   "twice",
   "was (month) #",
-  "… , Adventure",
   "… , Arts & culture",
-  "… , At home",
   "… , Food & drink",
-  "… , Other",
   "… , Outdoors"
  ],
  "lines": {

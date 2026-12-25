@@ -9,30 +9,29 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23fffaf0'/><path d='M0 36V20A20 20 0 0 1 20 0h60a20 20 0 0 1 20 20v16z' fill='%23a3333d'/><text x='50' y='28' font-size='23' font-weight='700' fill='%23fff' text-anchor='middle' font-family='Arial'>JUL</text><text x='50' y='87' font-size='52' font-weight='800' fill='%23a3333d' text-anchor='middle' font-family='Arial'>19</text></svg>">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="ConsoliDated">
-<meta name="theme-color" content="#f8e2a6">
+<meta name="theme-color" content="#a3d0d1">
 <!-- Bump this on every deploy. Settings reads it, and compares it against the copy
      live on Pages, so you can tell whether your phone is showing the latest. -->
-<meta name="build" content="2026-12-24.10">
+<meta name="build" content="2026-12-25.1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
 :root{
-  /* A wall, paper on it, and one strong color. Photos are the only other color (DESIGN.md). */
-  --wall:#f8e2a6; --paper:#fffaf0; --ink:#43302a; --soft:#735a4c; --line:#ecdfc6;
-  --red:#a3333d; --red-edge:#742029;   /* the main action, where you are, and calendar bands */
-  --fill:#fbe9bd; --edge:#dcb865;      /* a button on paper, and the edge under every button */
-  --kraft:#c08f63; --field:#fff;
-  --btn:var(--paper);                  /* a button's face: paper on the wall, --fill on paper */
-  --shade:0 1px 2px #6b4a1f2e,0 5px 14px #6b4a1f1f; --lift:0 1px 3px #4a2f1545;
+  /* A painted wall, paper on it, and one strong color. Photos are the only other color (DESIGN.md). */
+  --wall:#a3d0d1; --paper:#fff; --ink:#17333b; --soft:#38565d; --line:#d8e6e7;
+  --red:#c03a22; --red-deep:#8f2410;   /* the main action, where you are, calendar bands; deeper for words straight on the wall */
+  --fill:#dcedee; --edge:#5c9094;      /* a patch behind small things on paper, and the line round a field */
+  --kraft:#c9a06f; --blank:#e4eff0;    /* photo corners, and a photo that isn't there */
+  --shade:0 1px 2px #1b3f5633,0 5px 14px #1b3f5622; --lift:0 1px 3px #1b3f5655;
 
   /* One family, two weights, one size per role */
   --font:"Fredoka",ui-rounded,-apple-system,system-ui,sans-serif;
   --w-normal:400; --w-bold:600;
   --fs-s:14.5px; --fs-m:17.5px; --fs-l:21.5px; --fs-xl:29px; --fs-day:41px; --fs-hero:78px;
 
-  --gutter:14px; --tap:44px; --bar:66px; --wide:560px; --round:5px;
+  --gutter:14px; --tap:44px; --bar:66px; --wide:560px; --round:5px; --corner:8px;
 
   --safe-b:env(safe-area-inset-bottom,0px);
 }
@@ -58,21 +57,26 @@ svg{display:block;flex:none}
 code{background:var(--fill);padding:1px 5px;border-radius:4px;font-size:var(--fs-s);overflow-wrap:anywhere}
 
 /* ---- three shapes carry meaning ----
-   a filled pill with an edge under it is a button; a row with an arrow opens something;
-   anything else is only text or a picture. */
-.btn,.txt,.ib,.chips button,.seg,.hero em,.mapkeys select{background:var(--btn);box-shadow:0 2px 0 var(--edge)}
-.btn,.txt{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:var(--tap);min-width:var(--tap);padding:0 17px;border-radius:22px;font-weight:var(--w-bold);line-height:1.15;text-align:center;text-decoration:none;color:var(--ink)}
-.btn{width:100%;min-height:50px;padding:8px 18px;border-radius:25px}
-.btn:not(.ghost),.txt.save,#bar .add{background:var(--red);color:#fff;box-shadow:0 2px 0 var(--red-edge)}
-.ib{width:var(--tap);height:var(--tap);display:grid;place-items:center;flex:none;border-radius:50%;position:relative}
-.btn:not(:disabled):active,.txt:not(:disabled):active,.ib:not(:disabled):active,.chips button:active,.tile:active,.hero:active em{transform:translateY(2px);box-shadow:none}
+   a dark outline, or solid red for the main one, is a button; a row with an arrow opens something;
+   anything else is only text or a picture. A ticket is a button too, for going out on an idea. */
+.btn,.txt,.ib,.chips button,.seg,.hero em,.mapkeys select,.tile,.donebox summary{background:var(--paper);border:2px solid var(--ink);border-radius:var(--corner)}
+.btn,.txt{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:var(--tap);min-width:var(--tap);padding:0 14px;font-weight:var(--w-bold);line-height:1.15;text-align:center;text-decoration:none;color:var(--ink)}
+.btn{width:100%;min-height:50px;padding:8px 16px}
+.btn:not(.ghost),.txt.save,#bar .add{background:var(--red);border-color:var(--red);color:#fff}
+.ib{width:var(--tap);height:var(--tap);display:grid;place-items:center;flex:none;position:relative}
+.btn:not(:disabled):active,.txt:not(:disabled):active,.ib:not(:disabled):active,.chips button:active,.tile:active,.hero:active em,#bar .add:active{filter:brightness(.88)}
+/* two bites and a tear line. Drawn, not cut out, so the focus ring around it stays whole */
+.btn.ticket,.txt.ticket{border:0;border-radius:4px;padding-inline:20px 34px;color:#fff;background:
+  linear-gradient(#ffffffb3 50%,#0000 0) right 22px top 4px/2px 8px repeat-y,
+  radial-gradient(circle at 0 50%,#0000 6px,var(--red) 6.6px) 0 0/50.5% 100% no-repeat,radial-gradient(circle at 100% 50%,#0000 6px,var(--red) 6.6px) 100% 0/50.5% 100% no-repeat}
 .pair{display:flex;gap:12px}.pair .btn{flex:1}
 .acts{display:flex;flex-wrap:wrap;gap:12px 10px}
 .chips{display:flex;flex-wrap:wrap;gap:10px 8px;margin:2px 0 12px}
-.chips button{display:inline-flex;align-items:center;gap:6px;min-width:var(--tap);min-height:var(--tap);padding:0 14px 0 12px;border-radius:22px;font-weight:var(--w-bold);font-size:16px}
-.chips [aria-pressed=true],.chips [aria-checked=true],.seg [aria-pressed=true]{background:var(--red);color:#fff;box-shadow:none}
-.seg{display:flex;border-radius:22px}
-.seg button{min-height:var(--tap);min-width:var(--tap);padding:0 15px;border-radius:22px;text-align:center;font-weight:var(--w-bold)}
+.chips button{display:inline-flex;align-items:center;gap:6px;min-width:var(--tap);min-height:var(--tap);padding:0 12px;font-weight:var(--w-bold);font-size:16px}
+.chips [aria-pressed=true],.chips [aria-checked=true],.seg [aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.seg{display:flex;min-height:var(--tap)}
+.seg button{min-width:var(--tap);min-height:var(--tap);margin-block:-2px;padding:0 13px;border-radius:var(--corner);text-align:center;font-weight:var(--w-bold)}   /* over the outline, so each is as tall as it looks */
+.seg button:first-child{margin-left:-2px}.seg button:last-child{margin-right:-2px}
 
 .li{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:8px 0;border-top:1.5px solid var(--line);text-align:left}
 .li:first-child{border-top:0}
@@ -87,7 +91,7 @@ code{background:var(--fill);padding:1px 5px;border-radius:4px;font-size:var(--fs
 .leaf.date b{display:block;padding:7px 0 6px}
 
 /* ---- paper ---- */
-.card{display:block;width:100%;background:var(--paper);border-radius:var(--round);box-shadow:var(--shade);padding:14px;margin:0 0 18px;--btn:var(--fill)}
+.card{display:block;width:100%;background:var(--paper);border-radius:var(--round);box-shadow:var(--shade);padding:14px;margin:0 0 18px}
 .card>header,#wallbar>header{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;min-height:30px;margin-bottom:10px}
 .card header h2{flex:1}
 .card.list{padding-block:5px}
@@ -115,26 +119,25 @@ code{background:var(--fill);padding:1px 5px;border-radius:4px;font-size:var(--fs
 .top{display:flex;align-items:center;gap:10px;padding:12px 0 10px}
 .find{flex:1;position:relative;color:var(--soft)}
 .find>svg{position:absolute;left:14px;top:12px;pointer-events:none}
-.find input{display:block;height:var(--tap);min-height:0;padding:0 12px 0 43px;background:var(--paper);border-radius:22px}
+.find input{display:block;height:var(--tap);min-height:0;padding:0 12px 0 43px}
 .find input:not(:placeholder-shown){padding-right:46px}      /* room for the clear button */
-.find .ib{position:absolute;right:0;top:0;background:none;box-shadow:none}
+.find .ib{position:absolute;right:0;top:0;background:none;border:0}
 #gear .ib i,.set h2 i{min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--red);color:#fff;font-style:normal;font-size:var(--fs-s);font-weight:var(--w-bold);line-height:22px;text-align:center}
 #gear .ib i{position:absolute;right:-5px;top:-5px}
 .set h2 i{display:inline-block;vertical-align:2px;margin-left:4px}
 #views{position:sticky;top:0;z-index:10;display:flex;justify-content:space-between;gap:8px;margin:0 calc(-1*var(--gutter)) 6px;padding:8px var(--gutter) 10px;background:var(--wall)}
-#jump{padding:0 11px 0 15px;gap:5px;white-space:nowrap;font-variant-numeric:tabular-nums}
-#bar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;background:var(--paper);box-shadow:0 -1px 0 var(--edge);padding:9px 10px calc(9px + var(--safe-b))}
-#bar::before{content:'';position:absolute;inset:0 -50vw;background:var(--paper);box-shadow:0 -1px 0 var(--edge);z-index:-1}   /* the bar's paper runs the width of a wide screen */
-#bar button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:48px;border-radius:24px;position:relative}
-#bar .add{padding:0 18px 0 14px;font-weight:var(--w-bold)}
-#bar .add:active{transform:translateY(2px);box-shadow:none}
+#jump{padding:0 9px 0 13px;gap:5px;white-space:nowrap;font-variant-numeric:tabular-nums}
+#bar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;background:var(--paper);box-shadow:0 -1px 0 var(--line);padding:9px 10px calc(9px + var(--safe-b))}
+#bar::before{content:'';position:absolute;inset:0 -50vw;background:var(--paper);box-shadow:0 -1px 0 var(--line);z-index:-1}   /* the bar's paper runs the width of a wide screen */
+#bar button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:48px;border-radius:var(--corner);position:relative}
+#bar .add{padding:0 16px 0 12px;font-weight:var(--w-bold)}
 #bar [aria-current]{color:var(--red);font-weight:var(--w-bold)}
 #bar [aria-current]::after{content:'';position:absolute;bottom:1px;left:50%;width:44px;margin-left:-22px;height:4px;border-radius:2px;background:var(--red)}
 
 /* ---- photos: white prints ---- */
-.ph{position:relative;display:block;box-sizing:content-box;width:calc(100% - 10px);border:5px solid #fff;border-radius:4px;background:#f1e6d0;box-shadow:var(--lift);overflow:hidden}
+.ph{position:relative;display:block;box-sizing:content-box;width:calc(100% - 10px);border:5px solid #fff;border-radius:4px;background:var(--blank);box-shadow:var(--lift);overflow:hidden}
 .ph img{width:100%;height:100%;object-fit:cover;border-radius:1px}
-.ph.none{display:grid;place-items:center;text-align:center;font-size:var(--fs-s);line-height:1.2;color:var(--soft);background:#f6eedd}
+.ph.none{display:grid;place-items:center;text-align:center;font-size:var(--fs-s);line-height:1.2;color:var(--soft);background:var(--blank)}
 .row{display:flex;gap:8px;margin-bottom:8px}
 .row .ph{width:auto}
 .tag{position:absolute;right:0;bottom:0;padding:4px 1px 0 7px;border-radius:7px 0 0 0;background:#fff;font-size:var(--fs-s);font-weight:var(--w-bold);line-height:1.1;pointer-events:none}
@@ -155,7 +158,7 @@ code{background:var(--fill);padding:1px 5px;border-radius:4px;font-size:var(--fs
 .cell .ph,.coll .ph{aspect-ratio:1}
 .when{display:flex;align-items:baseline;gap:5px;margin-top:7px;font-size:var(--fs-s);line-height:1;color:var(--soft)}
 .when b{font-size:var(--fs-l);color:var(--red)}
-#hits .when b{font-size:var(--fs-m)}
+#hits .when b{font-size:var(--fs-m);color:var(--red-deep)}
 .cell strong,.coll strong{font-size:var(--fs-s);font-weight:var(--w-normal);line-height:1.22;margin-top:4px;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
 .coll strong{margin-top:9px}
 .end{text-align:center;color:var(--soft);padding:4px 0 10px}
@@ -169,13 +172,20 @@ code{background:var(--fill);padding:1px 5px;border-radius:4px;font-size:var(--fs
 
 /* the way to any month */
 .months{gap:12px 10px}
-.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--fill);box-shadow:0 2px 0 var(--edge);border-radius:12px;overflow:hidden;padding-bottom:7px;line-height:1.2;min-height:100px}
+.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;padding-bottom:7px;line-height:1.2;min-height:100px}
 .tile img{width:100%;aspect-ratio:16/9;object-fit:cover;margin-bottom:5px}
-.tile.off{background:none;box-shadow:inset 0 0 0 1.5px var(--line);padding:0;color:var(--soft)}
+.tile.off{border:1.5px solid var(--line);padding:0;color:var(--soft)}
 
 /* ---- the next date hangs on the wall ---- */
-#body>h2{padding:4px 4px 6px;font-size:var(--fs-xl);line-height:1.12}
-.string{display:block;width:100%;height:36px;margin-bottom:-4px;fill:none;stroke:#8a5f2b;stroke-width:2}
+#body>h2,.head h2{padding:4px 4px 6px;font-size:var(--fs-xl);line-height:1.12}
+.head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+#body>h2+.list{margin-top:4px}
+/* one kind of idea */
+.group h3{display:flex;align-items:center;gap:9px;margin-bottom:4px;font-size:var(--fs-l)}
+.group h3 svg{color:var(--red)}
+.group .li:first-child{border-top:1.5px solid var(--line)}
+.card.group{padding-bottom:5px}.card.group .list{margin:0}
+.string{display:block;width:100%;height:36px;margin-bottom:-4px;fill:none;stroke:#2f6a70;stroke-width:2}
 .string circle{fill:var(--red);stroke:none}
 .string+*{position:relative}            /* the string goes behind what hangs from it */
 .hero{display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 16px 16px;overflow:hidden}
@@ -184,12 +194,12 @@ code{background:var(--fill);padding:1px 5px;border-radius:4px;font-size:var(--fs
 .hero b.run{font-size:58px}
 .hero small{font-size:inherit}
 .hero .big{font-weight:var(--w-bold);margin:10px 0 3px}
-.hero em{display:inline-flex;align-items:center;gap:4px;min-height:var(--tap);padding:0 20px;margin-top:13px;border-radius:22px;font-style:normal;font-weight:var(--w-bold)}
+.hero em{display:inline-flex;align-items:center;gap:4px;min-height:var(--tap);padding:0 18px;margin-top:13px;font-style:normal;font-weight:var(--w-bold)}
 
 /* ---- sheets: every page above the two tabs ---- */
-.overlay{position:fixed;inset:0;z-index:500;display:flex;background:#43302a99;overscroll-behavior:contain;touch-action:none;animation:fade .16s}
-.sheet{position:relative;width:100%;max-width:var(--wide);height:100%;margin:0 auto;display:flex;flex-direction:column;background:var(--paper);--btn:var(--fill);animation:up .2s ease-out}
-.overlay:has(>.sheet>.page),.sheet:has(>.page){background:var(--wall);--btn:var(--paper)}   /* a page, not a panel over one */
+.overlay{position:fixed;inset:0;z-index:500;display:flex;background:#17333b99;overscroll-behavior:contain;touch-action:none;animation:fade .16s}
+.sheet{position:relative;width:100%;max-width:var(--wide);height:100%;margin:0 auto;display:flex;flex-direction:column;background:var(--paper);animation:up .2s ease-out}
+.overlay:has(>.sheet>.page),.sheet:has(>.page){background:var(--wall)}   /* a page, not a panel over one */
 .overlay.low{align-items:flex-end}
 .low .sheet{height:auto;max-height:min(94dvh,100%);border-radius:20px 20px 0 0;overflow:hidden}
 .overlay.over{z-index:750}
@@ -210,29 +220,29 @@ code{background:var(--fill);padding:1px 5px;border-radius:4px;font-size:var(--fs
 #phead p{margin-top:4px}
 .cap{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:start}
 .cap .when{flex-direction:column;align-items:center;gap:4px;margin:0;color:var(--ink);font-size:var(--fs-m)}
-.cap .when b{font-size:var(--fs-day);line-height:.9;color:var(--red)}
+.cap .when b{font-size:var(--fs-day);line-height:.9;color:var(--red-deep)}
 #idea-did{margin-bottom:18px}#idea-did>.note{padding:10px 6px 0}
 #psec{margin-bottom:20px}
 #psec .acts{margin-top:12px}
 .facts{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
-.facts svg{color:var(--red)}
+.facts svg{color:var(--red-deep)}
 .facts svg:not(:first-child){margin-left:5px}
 
 /* ---- selecting and arranging ---- */
-.pick::after{content:"";position:absolute;top:6px;right:6px;width:28px;height:28px;border-radius:50%;border:2.5px solid #fff;background:#43302a66;box-shadow:0 0 0 1px #43302a55}
+.pick::after{content:"";position:absolute;top:6px;right:6px;width:28px;height:28px;border-radius:50%;border:2.5px solid #fff;background:#17333b66;box-shadow:0 0 0 1px #17333b55}
 .pick[aria-checked=true] img{opacity:.5}
 .pick[aria-checked=true]::after{background:var(--red) var(--tick) center/19px no-repeat}
 .selbar{position:sticky;top:0;z-index:12;display:flex;flex-wrap:wrap;align-items:center;gap:10px 8px;padding:9px var(--gutter) 11px;margin:0 calc(-1*var(--gutter)) 12px;background:var(--ink);color:#fff}
 .selbar b{flex:1 0 auto}
 .selbar .acts{gap:8px}
-.selbar .txt{padding:0 14px}
+.selbar :is(.txt,.ib){border-color:var(--paper)}
 #wallbar .selbar{margin-top:0}
 #wallbar{display:contents}               /* or the bar could only stick inside its own height */
 #loose>.row:first-child{margin-top:0}
 .sq{display:grid;grid-template-columns:repeat(auto-fill,minmax(142px,1fr));gap:20px 22px}
 .sq .ph{aspect-ratio:1!important}
 .arr{display:flex;justify-content:center;gap:5px;margin-top:8px}
-.arr [aria-pressed=true]{background:var(--red);color:#fff;box-shadow:0 2px 0 var(--red-edge)}
+.arr [aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
 .arr [aria-pressed=true] svg{fill:currentColor}
 
 /* ---- reflections and notes ---- */
@@ -259,14 +269,14 @@ code{background:var(--fill);padding:1px 5px;border-radius:4px;font-size:var(--fs
 .md-list.chk .done>span:first-child{text-decoration:line-through;color:var(--soft)}
 .donewhen{margin-left:auto;padding-left:12px;font-size:var(--fs-s);color:var(--soft);flex:none}
 .donebox{margin-top:10px}
-.donebox summary{display:inline-flex;align-items:center;gap:8px;min-height:var(--tap);padding:0 17px;border-radius:22px;background:var(--btn);box-shadow:0 2px 0 var(--edge);font-weight:var(--w-bold);cursor:pointer;list-style:none}
+.donebox summary{display:inline-flex;align-items:center;gap:8px;min-height:var(--tap);padding:0 14px;font-weight:var(--w-bold);cursor:pointer;list-style:none}
 .donebox summary::-webkit-details-marker{display:none}
 .donebox summary::after{content:'';width:8px;height:8px;border:solid;border-width:0 2.4px 2.4px 0;border-radius:1px;transform:translateY(-2px) rotate(45deg)}
 .donebox[open] summary::after{transform:translateY(2px) rotate(225deg)}
 .donebox .md-list{margin-top:8px}
 
 /* ---- forms ---- */
-input,textarea,select{font:inherit;color:var(--ink);background:var(--field);border:1.5px solid var(--edge);border-radius:12px;padding:10px 13px;width:100%;min-height:48px;outline-offset:0;-webkit-appearance:none;appearance:none}
+input,textarea,select{font:inherit;color:var(--ink);background:var(--paper);border:1.5px solid var(--edge);border-radius:var(--corner);padding:10px 13px;width:100%;min-height:48px;outline-offset:0;-webkit-appearance:none;appearance:none}
 input::placeholder,textarea::placeholder{color:var(--soft);opacity:1}
 input:focus,textarea:focus,select:focus{outline:2.5px solid var(--ink);outline-offset:-1px}
 textarea{display:block;resize:none;overflow:hidden;min-height:96px}
@@ -278,7 +288,6 @@ label,.lb{display:flex;justify-content:space-between;align-items:center;min-heig
 .form>label:first-child{margin-top:4px}
 .lb{gap:8px}
 .lb label{margin:0;min-height:0}
-.lb .txt{padding:0 14px}
 .count{font-weight:var(--w-normal);font-size:var(--fs-s);color:var(--soft)}
 .count.low{color:var(--red);font-weight:var(--w-bold)}
 .row2{display:flex;gap:12px}.row2>*{flex:1}
@@ -304,15 +313,15 @@ label,.lb{display:flex;justify-content:space-between;align-items:center;min-heig
 /* ---- maps ---- */
 .map{height:240px;z-index:1;isolation:isolate;border-radius:4px;overflow:hidden}
 .open .map{border:5px solid #fff;box-shadow:var(--lift);height:250px}
-.map .leaflet-tile-pane{filter:sepia(.45) saturate(.85) brightness(1.03)}
-.leaflet-container{font:inherit;background:#f3e6c8}
+.map .leaflet-tile-pane{filter:saturate(.55)}
+.leaflet-container{font:inherit;background:var(--blank)}
 .card .map+*{margin-top:6px}
 [data-v=map] #views{margin-bottom:0}
 #bigmap{height:calc(100dvh - 184px - var(--bar) - var(--safe-b));min-height:260px;margin:0 calc(-1*var(--gutter)) calc(-14px);border-radius:0}
 .mapkeys{display:flex;align-items:center;gap:8px;padding:0 0 10px}
 .mapkeys .chips{margin:0;flex-wrap:nowrap;flex:none}
 .mapkeys .kind{position:relative;display:flex;min-width:0}.kind svg{position:absolute;left:12px;top:12px;color:var(--red);pointer-events:none}
-.mapkeys select{width:auto;field-sizing:content;font-size:16px;font-weight:var(--w-bold);min-height:var(--tap);border:0;border-radius:22px;padding:0 36px 0 37px;min-width:0;background:var(--caret) right 12px center no-repeat var(--btn);text-overflow:ellipsis}
+.mapkeys select{width:auto;field-sizing:content;font-size:16px;font-weight:var(--w-bold);min-height:var(--tap);padding:0 34px 0 36px;min-width:0;background:var(--caret) right 11px center no-repeat var(--paper);text-overflow:ellipsis}
 .pin-home{width:max-content;display:flex;align-items:center;gap:5px;background:var(--ink);color:#fff;border-radius:15px;padding:4px 11px 4px 7px;font-size:var(--fs-s);line-height:1.4;white-space:nowrap;box-shadow:0 0 0 1.5px #fff;transform:translate(-50%,-50%)}
 /* with no room for the names, a home is a little house, outlined so two close ones stay two */
 .tight .leaflet-marker-icon:has(.pin-home){filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff)}
@@ -322,13 +331,13 @@ label,.lb{display:flex;justify-content:space-between;align-items:center;min-heig
 .one .pin-home{width:68px}
 .pin-n{box-shadow:0 0 0 2px #fff;transform:translate(-50%,-50%)}
 .pin-idea{width:32px;height:32px;border-radius:50%;background:var(--paper);color:var(--red);display:grid;place-items:center;box-shadow:0 0 0 2px var(--red),0 2px 5px #0005;transform:translate(-50%,-50%)}
-.pin-mem{position:relative;width:56px;height:56px;border:4px solid #fff;border-radius:4px;background:#f6eedd;box-shadow:0 2px 6px #0006;transform:translate(-50%,calc(-100% - 7px))}
+.pin-mem{position:relative;width:56px;height:56px;border:4px solid #fff;border-radius:4px;background:var(--blank);box-shadow:0 2px 6px #0006;transform:translate(-50%,calc(-100% - 7px))}
 /* it stands on its spot, so a home at the same spot stays in view under it */
 .pin-mem::after{content:'';position:absolute;left:50%;top:100%;margin:3px 0 0 -7px;border:7px solid transparent;border-top-color:#fff;border-bottom:0}
 .leaflet-container .pin-mem img{position:absolute;inset:0;width:100%!important;height:100%!important;object-fit:cover}
 .pin-mem i{position:absolute;left:50%;top:-15px;transform:translateX(-50%);height:23px;padding:0 8px;border-radius:12px;background:var(--red);color:#fff;font-style:normal;font-size:var(--fs-s);font-weight:var(--w-bold);line-height:23px;white-space:nowrap}
 .leaflet-container .leaflet-control-attribution{font-size:12px;color:#444}
-.leaflet-popup-content-wrapper{border-radius:var(--round);background:var(--paper);box-shadow:var(--shade);color:var(--ink);--btn:var(--fill)}
+.leaflet-popup-content-wrapper{border-radius:var(--round);background:var(--paper);box-shadow:var(--shade);color:var(--ink)}
 .leaflet-popup-tip{background:var(--paper)}
 .leaflet-popup-content{margin:14px 16px 16px;min-width:200px;font-size:var(--fs-s);line-height:1.4}
 .leaflet-popup-content .acts{margin-top:12px}
@@ -338,8 +347,8 @@ label,.lb{display:flex;justify-content:space-between;align-items:center;min-heig
 .txt,.leaflet-container .txt{font-size:16.5px}
 
 /* ---- photo viewer ---- */
-#viewer{position:fixed;inset:0;z-index:700;display:flex;flex-direction:column;background:#1f1613;color:#fff;--btn:#4a3a33;--edge:#0000}
-#viewer .txt,#viewer .ib{color:#fff}
+#viewer{position:fixed;inset:0;z-index:700;display:flex;flex-direction:column;background:#0f2126;color:#fff}
+#viewer .txt,#viewer .ib{background:none;border-color:#fff9;color:#fff}
 .v-top{display:flex;align-items:center;justify-content:space-between;min-height:60px;padding:8px var(--gutter);font-weight:var(--w-bold)}
 #viewer .v-img{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;touch-action:none;overflow:hidden;position:relative}
 #viewer .v-img img,#viewer .v-img video{max-width:100%;max-height:100%;object-fit:contain;will-change:transform}
@@ -374,8 +383,8 @@ label,.lb{display:flex;justify-content:space-between;align-items:center;min-heig
 #toast.show{opacity:1}
 
 :root{--tick:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E");
-  --caret:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' fill='none' stroke='%2343302a' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m1.5 1.5 5.5 5.5 5.5-5.5'/%3E%3C/svg%3E")}
-@media(max-width:374px){.seg button{padding:0 11px}.chips button{padding:0 12px 0 10px}}
+  --caret:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' fill='none' stroke='%2317333b' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m1.5 1.5 5.5 5.5 5.5-5.5'/%3E%3C/svg%3E")}
+@media(max-width:374px){.seg button{padding:0 10px}.chips button{padding:0 10px}}
 @media(prefers-reduced-motion:reduce){*,::before,::after{animation-duration:0s!important;transition-duration:0s!important}}
 </style>
 </head>
@@ -412,7 +421,7 @@ const PARTNERS={A:{name:'Mr. Soccerboy',emailHash:'9ed83fa4276eb047b246d4ad094cf
 let db=null;
 const S={ready:false,cfgOk:false,authKnown:false,user:null,settings:null,lost:null,places:{},ideas:[],dates:[],photos:[],colls:[],
   me:localStorage.getItem('dj_me')||null,
-  tab:'ideas',view:'dates',q:'',year:'',mapYear:'',wall:90,allColls:false,ideaFilter:'all',ver:null,backup:null};
+  tab:'ideas',view:'dates',q:'',year:'',mapYear:'',wall:90,allColls:false,ver:null,backup:null};
 const TITLE_MAX=80;                 // ~3 wrapped lines in a sheet head at 390px
 // maxlength stops typing without saying why, so the field says how much room is left.
 // Titles saved before the cap can exceed it, so the over case has to read sensibly too.
@@ -519,8 +528,8 @@ const lastDid=i=>{const d=didOf(i);return d.length?d[d.length-1]:0};
 const timesTxt=n=>n===1?'once':n===2?'twice':`${n} times`;
 function didHTML(i){
   const d=didOf(i);
-  if(!d.length)return `<button class="btn" onclick="markDid('${i.id}')">We did this</button>`;
-  return `<section class="card"><header><h2>Done ${timesTxt(d.length)}</h2></header><button class="btn" onclick="markDid('${i.id}')">We did it again</button>
+  if(!d.length)return `<button class="btn ticket" onclick="markDid('${i.id}')">We did this</button>`;
+  return `<section class="card"><header><h2>Done ${timesTxt(d.length)}</h2></header><button class="btn ticket" onclick="markDid('${i.id}')">We did it again</button>
     <button class="txt" onclick="undoDid('${i.id}')">Undo last time</button></section>`;
 }
 function paintDid(i){const el=$('idea-did');if(el)el.innerHTML=didHTML(i)}
@@ -876,7 +885,7 @@ function render(){
   }
   here();
 }
-const placeNow=()=>[S.tab,S.view,yearNow(),S.ideaFilter,!!S.q].join();
+const placeNow=()=>[S.tab,S.view,yearNow(),!!S.q].join();
 const adds=()=>S.tab==='ideas'?'Add idea':S.view==='album'?'Add photos':'Log a date';
 function barHTML(){
   const tab=(t,ic,l)=>`<button${S.tab===t?' aria-current="page"':''} onclick="setTab('${t}')">${icon(ic,22)}${l}</button>`;
@@ -1123,18 +1132,18 @@ function mkMap(elId){
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(m);
   return m;
 }
-// Pins that carry a name give way when names would collide: at that zoom the homes are just
-// their house marks (the name is still a tap away).
-function homeMarkers(m,{skip,to=m}={}){
+// Pins that carry a name give way when names would collide, or a place's pin (`near`) would cover
+// one: at that zoom the homes are just their house marks (the name is still a tap away).
+function homeMarkers(m,{skip,to=m,near=[]}={}){
   const homes=((S.settings&&S.settings.homes)||[]).map((h,ix)=>h&&h.lat!=null&&ix!==skip&&{k:'AB'[ix],at:[h.lat,h.lng],name:labelOf({...h,name:h.label||''})}).filter(Boolean);
   homes.forEach((h,i)=>L.marker(h.at,{icon:L.divIcon({className:'',html:`<div class="pin-home">${icon(h.k,19)}${i===0&&homes[1]?`<i>${icon(homes[1].k,19)}</i>`:''}<b>${esc(h.name)}</b></div>`,iconSize:[0,0]}),zIndexOffset:m===bigMap?1000:-500}).addTo(to).bindPopup(()=>(m.getContainer().classList.contains('one')?homes:[h]).map(x=>`<span class="h">${esc(x.name)}</span>`).join('')));
   if(m._tidy)m.off('zoomend viewreset',m._tidy);
-  if(homes.length>1){
-    const w=homes.map(h=>22+h.name.length*4.2);           // about half a label's width, in px
-    // names that would collide shrink to houses, and houses that would collide become one, for both of you
-    m._tidy=()=>{const [a,b]=homes.map(h=>m.latLngToLayerPoint(h.at)),x=Math.abs(a.x-b.x),y=Math.abs(a.y-b.y),c=m.getContainer().classList;c.toggle('tight',x<w[0]+w[1]&&y<28);c.toggle('one',x<36&&y<28)};
-    m.on('zoomend viewreset',m._tidy);if(m._loaded)m._tidy();
-  }
+  const w=homes.map(h=>22+h.name.length*4.2);             // about half a label's width, in px
+  const at=l=>m.latLngToLayerPoint(l),hit=(a,b,x,y)=>!!b&&Math.abs(a.x-b.x)<x&&Math.abs(a.y-b.y)<y;
+  // and houses that would collide become one, for both of you
+  m._tidy=()=>{const [a,b]=homes.map(h=>at(h.at)),c=m.getContainer().classList;if(!a)return;
+    c.toggle('tight',hit(a,b,w[0]+w[1],28)||near.some(l=>homes.some((h,i)=>hit(at(h.at),at([l.lat,l.lng]),w[i]+20,38))));c.toggle('one',hit(a,b,36,28))};
+  m.on('zoomend viewreset',m._tidy);if(m._loaded)m._tidy();
   return homes.map(h=>h.at);
 }
 function fit(m,pts){
@@ -1324,7 +1333,7 @@ function paintHits(){
 }
 function ideaHits(q){
   const l=S.ideas.filter(i=>hits(ideaHay(i),q));
-  return l.length&&`<section class="card"><header><h2>Ideas</h2><small>${l.length} found</small></header><div class="list">${l.map(ideaRow).join('')}</div></section>`;
+  return l.length&&`<section class="card"><header><h2>Ideas</h2><small>${l.length} found</small></header><div class="list">${l.map(i=>ideaRow(i)).join('')}</div></section>`;
 }
 // every year at once, so each result says which day; then any collection that matches
 function dateHits(q){
@@ -1333,19 +1342,19 @@ function dateHits(q){
     +(c.length?`<section class="open"><header><h2>Collections</h2><small>${c.length} found</small></header><div class="grid">${c.map(collCardHTML).join('')}</div></section>`:'');
 }
 const count=(n,one,many)=>`${n} ${n===1?one:many||one+'s'}`;
-// Someday: everything not dated ahead and not done. Chips narrow it, and only it.
+// Someday: everything not dated ahead and not done, in groups by kind
 const ahead=i=>i.when&&ideaEnd(i)>=todayStr();
 const someday=()=>S.ideas.filter(i=>!didOf(i).length&&!ahead(i));
-const catNow=()=>someday().some(i=>i.category===S.ideaFilter)?S.ideaFilter:'all';
-const inCat=()=>{const c=catNow();return someday().filter(i=>c==='all'||i.category===c)};
+const kindOf=i=>CATS.includes(i.category)?i.category:'Other';
 const catLeaf=i=>`<span class="leaf bare">${icon(i.category)}</span>`;
 // a run inside one month reads "16–18"; one that crosses into the next shows its first day
 const dayRun=i=>{const a=dayBits(i.when),e=ideaEnd(i),b=dayBits(e);return e>i.when&&a.m===b.m&&a.y===b.y?`${a.d}–${b.d}`:`${a.d}`};
 const dateLeaf=i=>`<span class="leaf date"><i>${dayBits(i.when).mon}</i><b>${dayRun(i)}</b></span>`;
 // a dated idea adds what its little calendar leaf can't say: how soon, which year, or where
-function ideaRow(i){
+// in its own group, a row needn't say again what kind it is
+function ideaRow(i,grouped){
   const n=didOf(i).length,js=`openIdea('${i.id}')`,t=esc(i.title);
-  if(n||!ahead(i))return row(catLeaf(i),`${t}<span class="sr">, ${esc(i.category||'Other')}</span>`,js,{end:n?timesTxt(n):whenShort(i)});
+  if(n||!ahead(i))return row(grouped?'':catLeaf(i),t+(grouped?'':`<span class="sr">, ${esc(i.category||'Other')}</span>`),js,{end:n?timesTxt(n):whenShort(i)});
   const e=ideaEnd(i),b=dayBits(e),sub=[cap(relDay(i)),e>i.when&&!dayRun(i).includes('–')&&`to ${b.mon} ${b.d}`,!thisYear(e)&&b.y].filter(Boolean);
   return row(dateLeaf(i),t,js,{sub:sub.length?sub.join(', '):i.loc?esc(labelOf(i.loc)):''});
 }
@@ -1360,19 +1369,17 @@ function ideasHTML(){
   // the wall, so a time-bound idea can't quietly scroll out of mind. Done ideas go last.
   const done=S.ideas.filter(i=>didOf(i).length).sort((a,b)=>lastDid(b)-lastDid(a));
   const soon=S.ideas.filter(i=>!didOf(i).length&&ahead(i)).sort((a,b)=>a.when.localeCompare(b.when));
-  const some=someday(),c=catNow(),cats=CATS.filter(k=>some.some(i=>i.category===k));
+  const some=someday(),kinds=CATS.filter(k=>some.some(i=>kindOf(i)===k));
   return (soon.length?`<h2>Coming up</h2>${heroHTML(soon[0])}`:'')
-    +(soon.length>1?`<div class="card list">${soon.slice(1).map(ideaRow).join('')}</div>`:'')
-    +(some.length?`<section class="card"><header><h2>Someday</h2>${pickable().length>1?`<button class="txt" onclick="pickIdea()">${c==='all'?'Pick one for us':'Pick one of these'}</button>`:''}</header>
-      ${cats.length>1?`<div class="chips" role="group" aria-label="Show">${['all'].concat(cats).map(k=>chip(c===k,k==='all'?'All':esc(k),'setIdeaFilter(this)',{ic:k==='all'?'':k,at:`aria-pressed="${c===k}" data-f="${esc(k)}"`})).join('')}</div>`:''}
-      <div class="list">${inCat().map(ideaRow).join('')}</div></section>`:'')
-    +(done.length?`<section class="card"><header><h2>Done</h2></header><div class="list">${done.map(ideaRow).join('')}</div></section>`:'');
+    +(soon.length>1?`<div class="card list">${soon.slice(1).map(i=>ideaRow(i)).join('')}</div>`:'')
+    +(some.length?`<header class="head"><h2>Someday</h2>${pickable().length>1?'<button class="txt ticket" onclick="pickIdea()">Pick one for us</button>':''}</header>`:'')
+    +kinds.map(k=>`<section class="card group"><h3>${icon(k,22)}${k}</h3><div class="list">${some.filter(i=>kindOf(i)===k).map(i=>ideaRow(i,true)).join('')}</div></section>`).join('')
+    +(done.length?`<h2>Done</h2><section class="card list">${done.map(i=>ideaRow(i)).join('')}</section>`:'');
 }
-function setIdeaFilter(btn){blurActive();S.ideaFilter=btn.dataset.f;render()}
 
 // "Pick one for us": chance settles it. Only from ideas you could do any day — nothing dated,
-// nothing already done — within whatever category is on screen.
-const pickable=()=>inCat().filter(i=>!i.when);
+// nothing already done.
+const pickable=()=>someday().filter(i=>!i.when);
 let pickId=null;
 function pickIdea(){
   pickId=null;pickNext();
@@ -1399,7 +1406,7 @@ function openIdea(id){
      <button class="txt" onclick="delIdea('${id}')">Delete idea</button>
    </div>`,i.title);
   pageStrip();
-  if(i.loc)laterMap('ideamap',m=>{const pts=homeMarkers(m);addNumPin(m,i.loc,0,1,'bulb');return pts.concat([[i.loc.lat,i.loc.lng]])});
+  if(i.loc)laterMap('ideamap',m=>{const pts=homeMarkers(m,{near:[i.loc]});addNumPin(m,i.loc,0,1,'bulb');return pts.concat([[i.loc.lat,i.loc.lng]])});
 }
 async function delIdea(id){
   if(!await ask('Delete this idea?','Delete',{text:'Dates you’ve logged are kept.'}))return;
@@ -1733,8 +1740,8 @@ function openDate(id){
      ${locs.length?whereHTML(locs,'datemap'):''}
      <button class="txt" onclick="delDate('${id}')">Move to trash</button>`});
   if(locs.length)laterMap('datemap',m=>{
-    const pts=homeMarkers(m),line=locs.map(l=>[l.lat,l.lng]);
-    if(line.length>1){L.polyline(line,{color:'#fff',weight:7}).addTo(m);L.polyline(line,{color:'#a3333d',weight:3,dashArray:'6 7'}).addTo(m)}
+    const pts=homeMarkers(m,{near:locs}),line=locs.map(l=>[l.lat,l.lng]);
+    if(line.length>1){L.polyline(line,{color:'#fff',weight:7}).addTo(m);L.polyline(line,{color:'#c03a22',weight:3,dashArray:'6 7'}).addTo(m)}
     locs.forEach((l,ix)=>addNumPin(m,l,ix,locs.length));
     return pts.concat(line);
   });

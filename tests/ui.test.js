@@ -136,10 +136,14 @@ test('M9','a snapshot from the other phone does not redraw a page that has not c
 test('I1','the soonest dated idea leads; past ones do not; done ones go last',async pg=>{
  const o=await pg.locator('#app').innerText();const at=t=>o.indexOf(t);yes(at('Comedy show')>=0&&at('Comedy show')<at('Getaway cabin')&&at('Getaway cabin')<at('Someday')&&at('Someday')<at('Lantern parade')&&at('Lantern parade')<at('Done')&&at('Done')<at('Clay night'),o.slice(0,300));
  yes(/December\s*27\s*Sunday, in 3 days/.test(o),'no countdown');yes(/was Oct 3/.test(o),'past date unmarked')},{fx:rich});
-test('I2','a category narrows Someday, and only Someday, and can be undone',async pg=>{
- await btn(pg,'Outdoors').click();yes(await btn(pg,/Oakland/).isVisible(),'missing');eq(await btn(pg,/Movie nights/).count(),0);yes(await btn(pg,/Comedy show/).isVisible()&&await btn(pg,/Clay night/).isVisible(),'it reaches past Someday');eq(await btn(pg,'Outdoors').getAttribute('aria-pressed'),'true');await btn(pg,'All').click();yes(await btn(pg,/Movie nights/).isVisible(),'not back')});
-test('I3','Pick one for us draws only from undated, undone ideas in view, and Another is another',async pg=>{
- yes(await btn(pg,'Pick one for us').isVisible(),'no pick');await btn(pg,'Adventure').click();await btn(pg,'Pick one of these').click();const t=()=>dlg(pg).getByRole('heading').textContent();const s=[];for(let i=0;i<6;i++){s.push(await t());await btn(pg,'Another').click()}
+test('I2','Someday is in groups, one for each kind, with every idea in exactly one',async pg=>{
+ const g=()=>pg.locator('.group').evaluateAll(e=>e.map(x=>[x.querySelector('h3').textContent,x.querySelectorAll('.li').length]));
+ eq((await g()).map(x=>x[0]),['Food & drink','Outdoors','Arts & culture','At home','Adventure']);const all=()=>pg.evaluate(()=>someday().length),n=async()=>(await g()).reduce((a,x)=>a+x[1],0);eq(await n(),await all());
+ yes(await btn(pg,/Comedy show/).isVisible()&&await btn(pg,/Clay night/).isVisible(),'dated or done ideas went missing');
+ eq(await pg.locator('.group svg').evaluateAll(e=>e.filter(x=>{const a=x.getBoundingClientRect(),b=x.closest('h3,.li').getBoundingClientRect();return a.top<b.top||a.bottom>b.bottom||a.left<b.left||a.right>b.right}).length),0,'icons or arrows outside their row:');yes(await pg.locator('.group h3 svg').count()===5,'no icons');
+ await hers(pg,"S.ideas=S.ideas.concat([{...S.ideas[3],id:'zz',title:'From long ago',category:'Picnics'},{...S.ideas[3],id:'zy',title:'No kind',category:undefined}])");eq((await g()).pop(),['Other',2],'a kind the app doesn’t know');eq(await n(),await all())});
+test('I3','Pick one for us draws only from undated, undone ideas, and Another is another',async pg=>{
+ await pg.evaluate(()=>{for(const i of S.ideas)if(!i.when&&!didOf(i).length&&i.category!=='Adventure')i.when='2026-10-03';render()});await btn(pg,'Pick one for us').click();const t=()=>dlg(pg).getByRole('heading').textContent();const s=[];for(let i=0;i<6;i++){s.push(await t());await btn(pg,'Another').click()}
  yes(s.every((x,i)=>['Indoor skydiving','Roller skating'].includes(x)&&(!i||x!==s[i-1])),s.join('|'));const last=await t();await btn(pg,'See this one').click();yes(await pg.getByRole('dialog',{name:last}).isVisible(),'did not open the pick')});
 test('I4','ticking, doing again and taking one off',async pg=>{
  await btn(pg,/Movie nights/).click();await dlg(pg).getByRole('checkbox',{name:'The Wild Robot'}).click();yes(await pg.evaluate(()=>!!S.ideas.find(i=>i.id==='i3').done['The Wild Robot']),'not ticked');yes(await dlg(pg).getByText('Ticked off (3)').isVisible(),'count');
@@ -173,8 +177,8 @@ test('I8','a dated row adds only what its little calendar leaf leaves out',async
  eq(await btn(pg,/Getaway cabin/).locator('small').textContent(),'2027')},{fx:rich});
 test('G7','one place is marked beside its address as it is on the map',async pg=>{
  await btn(pg,/Oakland/).click();yes(await dlg(pg).locator('.stop .pin-idea').isVisible(),'idea');await btn(pg,'Back').click();await go(pg);await btn(pg,/Garden Lights/).first().click();eq(await dlg(pg).locator('.stop .n').allTextContents(),[''])});
-test('I6','only categories with something in Someday are offered',async pg=>{
- eq(await pg.getByRole('group',{name:'Show'}).getByRole('button').allTextContents(),['All','Food & drink','Outdoors','Arts & culture','At home','Adventure'])});
+test('I6','a kind with nothing in Someday has no group',async pg=>{
+ eq(await pg.locator('.group h3').allTextContents(),['Food & drink','Outdoors','Arts & culture','At home','Adventure'])});
 test('I5','an idea on the map offers both map apps',async pg=>{await btn(pg,/Oakland/).click();for(const n of['Apple Maps','Google Maps'])yes(await dlg(pg).getByRole('link',{name:n}).isVisible(),n)});
 test('A1','no browser pop-ups: every question is asked in the app, and Cancel changes nothing',async pg=>{
  await pg.evaluate(()=>{window.confirm=window.prompt=window.alert=()=>{throw Error('browser pop-up')}});
@@ -196,6 +200,10 @@ test('G1','the map shows dates and ideas, and either can be hidden',async pg=>{
  await l.selectOption('Outdoors');await pg.waitForTimeout(200);const b=await n();yes(!b[0]&&b[1]>0&&b[1]<5,'one kind '+b);await l.selectOption('All ideas');await v.click();await pg.waitForTimeout(200);eq(await n(),a)});
 test('G9','the ideas control wears the same bulb as the pins it shows',async pg=>{
  await go(pg,'Map');await pg.waitForTimeout(400);eq(await pg.evaluate(()=>{const p=e=>e.querySelector('svg path').getAttribute('d'),s=document.querySelector('#mapkeys select').parentElement;return s.querySelector('svg')&&p(s)===p(document.querySelector('#bigmap .pin-idea'))}),true)});
+test('G14','a pin never covers the name of a home',async pg=>{
+ const hid=()=>pg.evaluate(()=>{const b=[...document.querySelectorAll('.sheet .pin-home b')].filter(e=>e.getClientRects().length).map(e=>[e.textContent,e.getBoundingClientRect()]),p=[...document.querySelectorAll('.sheet :is(.pin-idea,.pin-n)')].map(e=>e.getBoundingClientRect());return[p.length>0,b.filter(([,a])=>p.some(c=>a.left<c.right&&c.left<a.right&&a.top<c.bottom&&c.top<a.bottom)).map(x=>x[0])]});
+ for(const f of[()=>{},()=>{S.settings.homes[1]=null}])for(const dx of[-.012,0,.012]){await pg.evaluate(f);await pg.evaluate(dx=>{closeAll();const h=S.settings.homes[0],i=S.ideas.find(i=>i.loc);i.loc={name:'Near home',lat:h.lat+.003,lng:h.lng+dx};openIdea(i.id)},dx);await pg.waitForTimeout(350);eq(await hid(),[true,[]],'idea '+dx);
+  await pg.evaluate(dx=>{closeAll();const h=S.settings.homes[0],d=S.dates.find(d=>d.id==='m2');d.locs=[{name:'Near home',lat:h.lat+.003,lng:h.lng+dx},{name:'Far',lat:h.lat+.2,lng:h.lng}];openDate('m2')},dx);await pg.waitForTimeout(350);await dlg(pg).locator('.map').scrollIntoViewIfNeeded();eq(await hid(),[true,[]],'date '+dx)}});
 test('G8','homes too close to tell apart share one pin that names both',async pg=>{
  await go(pg,'Map');await pg.waitForTimeout(700);const vis=()=>pg.evaluate(()=>[...document.querySelectorAll('#bigmap .pin-home')].filter(e=>e.getClientRects().length).map(e=>[...e.querySelectorAll('svg')].filter(x=>x.getClientRects().length).length));
  await pg.evaluate(()=>{bigMap.setZoom(6,{animate:false})});await pg.waitForTimeout(200);eq(await vis(),[2]);
@@ -230,7 +238,8 @@ const probe=()=>{const out=[];const top=[...document.querySelectorAll('.overlay,
  for(const i of top.querySelectorAll('img'))if(!i.closest('.leaflet-tile-pane')&&!i.hasAttribute('alt'))out.push('no alt: '+i.outerHTML.slice(0,60));
  const L=c=>{c=c.slice(0,3).map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});return .2126*c[0]+.7152*c[1]+.0722*c[2]};const P=s=>{const m=s.match(/[\d.]+/g).map(Number);return m.length<4?[...m,1]:m};
  const w=document.createTreeWalker(top,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){if(!n.data.trim())continue;const e=n.parentElement,rg=document.createRange();rg.selectNodeContents(n);const r=rg.getBoundingClientRect();if(!vis(e)||!r.width||e.closest('.leaflet-container,script,style,.sr,:disabled,[aria-hidden=true]')||r.bottom<0||r.top>H)continue;
-  let a=1,bg=null,overImg=false;for(let p=e;p;p=p.parentElement){const s=getComputedStyle(p);if(p!==top&&!bg)a*=+s.opacity;const c=P(s.backgroundColor);if(!bg&&c[3]>.5)bg=c;if(!bg&&p.querySelector(':scope>img'))overImg=true}
+  let a=1,bg=null,overImg=false;for(let p=e;p;p=p.parentElement){const s=getComputedStyle(p);if(p!==top&&!bg)a*=+s.opacity;const k=s.backgroundImage.match(/radial-gradient\([^)]*?\)[^)]*?(rgb\(\d+, \d+, \d+\))/),c=P(k?k[1]:s.backgroundColor);if(!bg&&c[3]>.5)bg=c;   // a ticket's paper is painted, not a plain color
+   if(!bg&&p.querySelector(':scope>img'))overImg=true}
   if(overImg&&!bg)continue;bg=bg||[255,255,255,1];const f=P(getComputedStyle(e).color);const al=a*f[3],m=f.slice(0,3).map((v,i)=>v*al+bg[i]*(1-al));const x=L(m),y=L(bg),cr=(Math.max(x,y)+.05)/(Math.min(x,y)+.05);if(cr<4.5)out.push(`contrast ${cr.toFixed(2)}: ${n.data.trim().slice(0,30)}`);
   if(parseFloat(getComputedStyle(e).fontSize)<13)out.push(`tiny text ${getComputedStyle(e).fontSize}: ${n.data.trim().slice(0,30)}`)}
  for(const f of top.querySelectorAll('input:not([type=range]):not([type=file]),textarea,select'))if(vis(f)&&parseFloat(getComputedStyle(f).fontSize)<16)out.push('field under 16px: '+f.id);
@@ -289,14 +298,27 @@ test('R15','words typed while the first save is on its way are kept',async pg=>{
 test('R16','a memory, collection, or idea opens at its top',async pg=>{
  for(const js of ["openDate('m2')","openDate('m1')","openColl(S.colls[0].id)","openIdea(S.ideas[0].id)"]){
   await pg.evaluate(js+';0');await pg.waitForTimeout(350);eq([js,await pg.evaluate(()=>document.querySelector('.sheet-body').scrollTop)],[js,0]);await pg.evaluate(()=>closeAll())}});
+// How much a thing stands out from what is behind it (WCAG: 3 to 1 for a button's edge or face).
+const SCREENS=["setTab('ideas')","openIdea('i5')","closeAll();setTab('journal');setView('dates')","openDate('m2')","closeAll();setView('album')","openMoveSheet(['p38'],ALBUM)","closeAll();setView('map')","openJump()","closeAll();setTab('settings')","openIdeaForm('i5')"];
+const looks=()=>{const p=c=>{const m=(c.match(/[\d.]+/g)||[]).map(Number);return m.length<4?[...m,1]:m},lum=c=>{const v=p(c).slice(0,3).map(x=>(x/=255)<=.04045?x/12.92:((x+.055)/1.055)**2.4);return .2126*v[0]+.7152*v[1]+.0722*v[2]};
+ const solid=e=>{const s=getComputedStyle(e),t=s.backgroundImage.match(/radial-gradient\([^)]*?\)[^)]*?(rgb\(\d+, \d+, \d+\))/);return t?t[1]:p(s.backgroundColor)[3]>.95?s.backgroundColor:null};
+ window.LOOKS={contrast:(a,b)=>{const x=lum(a),y=lum(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)},solid,behind:e=>{for(;e;e=e.parentElement){if(/linear-gradient/.test(getComputedStyle(e).backgroundImage))return null;const c=solid(e);if(c)return c}return'rgb(255, 255, 255)'},
+  seen:e=>{const r=e.getClientRects();if(!r.length||getComputedStyle(e).visibility==='hidden')return false;for(let x=e;x;x=x.parentElement)if(+getComputedStyle(x).opacity<.5)return false;return true}}};
+const faint=async(pg,sel)=>{await pg.evaluate(looks);return pg.evaluate(sel=>{const{contrast,behind,solid,seen}=LOOKS;return[...document.querySelectorAll(sel)].filter(e=>seen(e)&&!e.matches('.cell,.hero,.coll,.ph,input,.form select')&&!e.closest('.rt-p,li,.seg')&&!(e.matches('.li')&&e.querySelector('svg:last-child'))).concat(sel.startsWith('#app')?[...document.querySelectorAll('.seg,.hero em')].filter(seen):[]).filter(e=>{const b=behind(e.parentElement),s=getComputedStyle(e),f=solid(e);return!(f&&contrast(f,b)>=3)&&!(parseFloat(s.borderTopWidth)>=1.5&&contrast(s.borderTopColor,b)>=3)}).map(e=>e.textContent.trim().slice(0,30)||e.getAttribute('aria-label'))},sel)};
 test('R17','everything you tap in a map popup looks like a button, as everywhere else',async pg=>{
- await go(pg,'Map');await pg.waitForTimeout(400);await pg.evaluate(()=>ideaPopup(mappedIdeas()[0].id));const flat=()=>pg.evaluate(()=>[...document.querySelectorAll('.leaflet-popup-content :is(a,button)')].map(e=>[e.textContent,getComputedStyle(e)]).filter(([,s])=>/, 0\)$|transparent/.test(s.backgroundColor)||parseFloat(s.borderRadius)<20).map(x=>x[0]));
- eq(await flat(),[]);eq(await pg.locator('.leaflet-popup-content :is(a,button)').count(),3)});
+ await go(pg,'Map');await pg.waitForTimeout(400);await pg.evaluate(()=>ideaPopup(mappedIdeas()[0].id));eq(await faint(pg,'.leaflet-popup-content :is(a,button)'),[]);eq(await pg.locator('.leaflet-popup-content :is(a,button)').count(),3)});
 test('R18','the number on the gear is explained beside Trash in Settings',async pg=>{
  await pg.getByRole('button',{name:/^Settings/}).click();yes(await pg.getByRole('heading',{name:/^Trash 1 for you to decide$/}).isVisible(),'not there')},{fx:rich});
-test('R19','what can be tapped looks like it: a filled pill, or a row with an arrow',async pg=>{
- const flat=()=>pg.evaluate(()=>[...document.querySelectorAll('#app button,#app a,.sheet button,.sheet a')].filter(e=>e.offsetParent&&!e.closest('.rt-p,li,.leaflet-container')&&!e.matches('.cell,.hero,.coll,.ph,.tile')).filter(e=>{const s=getComputedStyle(e),pill=!/, 0\)$/.test(s.backgroundColor)&&parseFloat(s.borderRadius)>=20,seg=e.closest('.seg');return !pill&&!seg&&!(e.matches('.li')&&e.querySelector('svg:last-child'))}).map(e=>e.textContent.trim().slice(0,30)||e.getAttribute('aria-label')));
- for(const js of["setTab('ideas')","openIdea('i5')","closeAll();setView('dates')","openDate('m2')","closeAll();setView('album')","openMoveSheet(['p38'],ALBUM)","closeAll();setTab('settings')","openIdeaForm('i5')"]){await pg.evaluate(js+';0');await pg.waitForTimeout(80);eq(await flat(),[],js)}},{fx:years});
+test('R19','what can be tapped looks like it: a button that stands out from what is behind it, or a row with an arrow',async pg=>{
+ for(const js of SCREENS){await pg.evaluate(js+';0');await pg.waitForTimeout(80);eq(await faint(pg,'#app button,#app a,#app select,.sheet button,.sheet a,#bar .add'),[],js)}},{fx:years});
+test('R36','a ticket is for going out on an idea: picking one, or having done it, and nothing else',async pg=>{
+ const seen=new Set;for(const js of[...SCREENS,"closeAll();setTab('ideas');openIdea(S.ideas.find(i=>didOf(i).length).id)","closeAll();pickIdea()"]){await pg.evaluate(js+';0');await pg.waitForTimeout(80);
+  for(const t of await pg.evaluate(()=>[...document.querySelectorAll('button,a')].filter(e=>e.offsetParent&&/radial-gradient/.test(getComputedStyle(e).backgroundImage)).map(e=>e.textContent.trim())))seen.add(t)}
+ eq([...seen].sort(),['Pick one for us','We did it again','We did this'])},{fx:years});
+test('R37','every word is dark or light enough to read against what is behind it',async pg=>{
+ await pg.evaluate(looks);
+ for(const js of[...SCREENS,"closeAll();setTab('ideas');find('a')","closeAll();setTab('journal');find('a')","clearSearch();openJump()","closeAll();openDate('m2');toggleArrange()","closeAll();setView('album');selStart(ALBUM)","closeAll();setView('map')","openViewer('m2',0)","closeViewer();toast('Saved',9000)","ask('Delete this idea?','Delete',{text:'Gone for good'})"]){await pg.evaluate("window.find=t=>{$('q').value=t;search(t)};"+js+';0');await pg.waitForTimeout(250);
+  eq(await pg.evaluate(()=>{const {seen,contrast,behind}=LOOKS,out=[],w=document.createTreeWalker(document.body,4);while(w.nextNode()){const e=w.currentNode.parentElement,t=w.currentNode.data.trim();if(!t||e.closest('script,style,option,.sr,.leaflet-tile-pane,:disabled')||!seen(e))continue;const b=behind(e);if(!b)continue;const s=getComputedStyle(e),big=parseFloat(s.fontSize)>=24||parseFloat(s.fontSize)>=18.6&&+s.fontWeight>=600,c=contrast(s.color,b);if(c<(big?3:4.5))out.push(`${t.slice(0,24)} ${c.toFixed(1)}`)}return[...new Set(out)]}),[],js)}},{fx:years});
 test('R31','an arrow marks a row that opens something, and never decorates a button',async pg=>{
  const d=await pg.evaluate(()=>icon('right',18).match(/<path[^>]*>/)[0]),n=()=>pg.evaluate(d=>[...document.querySelectorAll('.txt,.btn,.hero em')].filter(e=>e.innerHTML.replace(/><\/path>/g,'/>').includes(d)).map(e=>e.textContent),d);
  eq(await n(),[],'Ideas');await go(pg);eq(await n(),[],'Dates');yes(await btn(pg,'See 2025').isVisible(),'no way to the year before')},{fx:years});
