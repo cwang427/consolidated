@@ -12,7 +12,7 @@
 <meta name="theme-color" content="#a3d0d1">
 <!-- Bump this on every deploy. Settings reads it, and compares it against the copy
      live on Pages, so you can tell whether your phone is showing the latest. -->
-<meta name="build" content="2026-12-25.2">
+<meta name="build" content="2026-12-30.1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&display=swap" rel="stylesheet">
@@ -154,12 +154,17 @@ code{background:var(--fill);padding:1px 5px;border-radius:4px;font-size:var(--fs
 .month>header{background:var(--red);color:#fff;margin:0 -12px 14px;padding:0 16px;height:44px}
 .month>header small{color:#fff}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 10px}
+.dates{grid-template-columns:repeat(2,1fr);gap:18px 12px}
 .cell,.coll{display:flex;flex-direction:column;width:100%}
 .cell .ph,.coll .ph{aspect-ratio:1}
+/* a date's cover has no white edge: on a month's paper, white on white, it only cost the photo room */
+.dates .ph{width:100%;border:0;box-shadow:none}
+.dates .ph img{border-radius:4px}
 .when{display:flex;align-items:baseline;gap:5px;margin-top:7px;font-size:var(--fs-s);line-height:1;color:var(--soft)}
 .when b{font-size:var(--fs-l);color:var(--red)}
 #hits .when b{font-size:var(--fs-m);color:var(--red-deep)}
 .cell strong,.coll strong{font-size:var(--fs-s);font-weight:var(--w-normal);line-height:1.22;margin-top:4px;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.dates strong{font-size:var(--fs-m)}
 .coll strong{margin-top:9px}
 .end{text-align:center;color:var(--soft);padding:4px 0 10px}
 #pages>.txt{display:flex;margin:4px auto 10px}
@@ -624,7 +629,7 @@ function holdSheet(box,draw){
 // Fresh markup names its photos by id; this supplies the thumbnails and sharp copies.
 function wake(root){
   const all=s=>[...(root.matches(s)?[root]:[]),...root.querySelectorAll(s)],imgs=all('img[data-t]');
-  if(imgs.length){const by=new Map(S.photos.map(p=>[p.id,p]));imgs.forEach(i=>{const p=by.get(i.dataset.t);if(p)i.src=p.thumb})}
+  if(imgs.length){const by=new Map(S.photos.map(p=>[p.id,p]));imgs.forEach(i=>{const p=by.get(i.dataset.t);if(p)i.src=((i.closest('[data-cut]')&&cuts.get(p.fullId))||{src:p.thumb}).src})}
   if(sharpIO)all('[data-sharp]').forEach(b=>sharpIO.observe(b));
 }
 
@@ -659,11 +664,15 @@ function rowsOf(list,per){
 // full-size copy as they come near and drop it again once well past: a long scroll never
 // holds more than a few. Same reads as the viewer (loadFull: on-disk copy first), and a
 // photo that can't be read simply stays as its thumbnail.
+// A date's cover in a list (data-cut) is on a page of dozens, so its sharp copy is cut to the square
+// it is shown in: whole photos would fill a phone's memory. Those are small enough to keep, so coming
+// back shows them at once.
 const sharpIO=window.IntersectionObserver?new IntersectionObserver(es=>es.forEach(e=>sharpen(e.target,e.isIntersecting)),{rootMargin:'70% 0px'}):null;
 async function sharpen(box,near){
   box._near=near;
   if(!box.isConnected)return sharpIO.unobserve(box);
   const p=S.photos.find(x=>x.id===box.dataset.sharp);if(!p||p.kind==='clip')return;
+  if('cut' in box.dataset)return near&&cutIn(box,p);
   if(!near){if(box._sharp){box._sharp=false;await swapPic(box,p.thumb)}return}
   if(box._sharp||box._busy)return;
   box._busy=true;
@@ -674,6 +683,32 @@ async function sharpen(box,near){
   }catch(e){}
   box._busy=false;
 }
+const cuts=new Map(),CUTS_KEEP=200;       // fullId → {src, px it was cut for}
+async function cutIn(box,p){
+  const px=Math.round(box.clientWidth*devicePixelRatio),had=cuts.get(p.fullId);
+  if(box._busy||!p.fullId)return;
+  if(had&&had.px>=px){if((box.querySelector('img')||had).src!==had.src)swapPic(box,had.src).catch(()=>{});return}
+  box._busy=true;
+  try{
+    await new Promise(r=>setTimeout(r,120));    // flung past? don't bother
+    const d=box._near&&await loadFull(p),src=d&&await cutSquare(d,px);
+    if(src){
+      cuts.delete(p.fullId);cuts.set(p.fullId,{src,px});
+      if(cuts.size>CUTS_KEEP)cuts.delete(cuts.keys().next().value);
+      if(box.isConnected)await swapPic(box,src);
+    }
+  }catch(e){}
+  box._busy=false;
+}
+// One at a time: each has to be opened whole to be cut, and a screenful at once is over 100 MB.
+let cutting=Promise.resolve();
+const cutSquare=(data,px)=>cutting=cutting.catch(()=>{}).then(async()=>{
+  const i=new Image();i.src=data;await i.decode();
+  const w=i.naturalWidth,h=i.naturalHeight,side=Math.min(w,h),c=document.createElement('canvas');
+  c.width=c.height=Math.min(px,side);
+  const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(i,(w-side)/2,(h-side)/2,side,side,0,0,c.width,c.width);
+  return c.toDataURL('image/jpeg',.82);
+});
 // a fresh element, never a second src on one that has painted (see vShow)
 async function swapPic(box,src){
   const now=box.querySelector('img');if(!now)return;
@@ -685,7 +720,7 @@ async function swapPic(box,src){
 const secsTag=p=>p.kind==='clip'?`<span class="tag">${p.secs?p.secs+'s ':''}clip</span>`:'';
 const shape=(p,flex)=>`style="${flex?`flex:${ratioOf(p).toFixed(3)} 1 0;`:''}aspect-ratio:${ratioOf(p).toFixed(3)}"`;
 const pic=p=>`<img alt="" data-t="${p.id}">`;
-const print=(p,none)=>p?`<span class="ph">${pic(p)}</span>`:`<span class="ph none">${none}</span>`;
+const print=(p,none,cut)=>p?`<span class="ph"${cut?` data-sharp="${p.id}" data-cut`:''}>${pic(p)}</span>`:`<span class="ph none">${none}</span>`;
 
 function toast(msg,ms=1800){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),ms)}
 function pname(k){return PARTNERS[k].name}
@@ -813,7 +848,8 @@ function boot(){
   // no network (and no read quota) next time — this is what made every app restart start
   // the downloads over. Must be called before anything else touches Firestore. Fails
   // harmlessly on browsers that don't support it or when another tab holds the lock.
-  try{db.enablePersistence({synchronizeTabs:true}).catch(()=>{kept=false})}catch(e){kept=false}
+  // Left alone it keeps only 40 MB, about 45 photos, then drops the oldest to download again.
+  try{db.settings({cacheSizeBytes:300*1048576,merge:true});db.enablePersistence({synchronizeTabs:true}).catch(()=>{kept=false})}catch(e){kept=false}
   firebase.auth().onAuthStateChanged(async u=>{S.authKnown=true;S.user=u;if(u){await applyIdentity(u);subscribe()}render()});
 }
 // A listener that errors is finished: it never reports again. If that comes before its first
@@ -1338,7 +1374,7 @@ function ideaHits(q){
 // every year at once, so each result says which day; then any collection that matches
 function dateHits(q){
   const l=liveDates().filter(d=>hits(memHay(d),q)),c=S.colls.filter(c=>hits([c.title,c.desc,...photosOf(c.id).map(p=>p.caption)],q));
-  return (l.length?`<section class="open"><header><h2>Dates</h2><small>${l.length} found</small></header><div class="grid">${l.slice(0,SHOWN).map(d=>dateCell(d,true)).join('')}</div>${l.length>SHOWN?`<p class="note" style="margin-top:14px">Showing the newest ${SHOWN}</p>`:''}</section>`:'')
+  return (l.length?`<section class="open"><header><h2>Dates</h2><small>${l.length} found</small></header><div class="grid dates">${l.slice(0,SHOWN).map(d=>dateCell(d,true)).join('')}</div>${l.length>SHOWN?`<p class="note" style="margin-top:14px">Showing the newest ${SHOWN}</p>`:''}</section>`:'')
     +(c.length?`<section class="open"><header><h2>Collections</h2><small>${c.length} found</small></header><div class="grid">${c.map(collCardHTML).join('')}</div></section>`:'');
 }
 const count=(n,one,many)=>`${n} ${n===1?one:many||one+'s'}`;
@@ -1620,10 +1656,10 @@ function paintJournal(){
   else if(onMap){put($('mapkeys'),mapKeysHTML());setTimeout(drawBigMap,30)}
   else paintAlbum();
 }
-// a date as a small print with its day under it; in a search or on the map it needs the month and year too
+// a date as its cover with its day under it; in a search or on the map it needs the month and year too
 function dateCell(d,far,js=''){
   const b=dayBits(d.day);
-  return `<button class="cell" data-mem="${d.id}" onclick="${js}openDate('${d.id}')">${print(coverOf(d),'No photos yet')}<span class="when">${far?`<b>${b.mon} ${b.d}</b> ${b.y}`:`<b>${b.d}</b> ${b.wd}`}</span><strong>${esc(d.title)}</strong></button>`;
+  return `<button class="cell" data-mem="${d.id}" onclick="${js}openDate('${d.id}')">${print(coverOf(d),'No photos yet',true)}<span class="when">${far?`<b>${b.mon} ${b.d}</b> ${b.y}`:`<b>${b.d}</b> ${b.wd}`}</span><strong>${esc(d.title)}</strong></button>`;
 }
 function monthsOf(y){
   const by=new Map();
@@ -1632,7 +1668,7 @@ function monthsOf(y){
 }
 function yearParts(y){
   const older=yearsOf().find(o=>o<y);
-  return [...monthsOf(y)].map(([k,l])=>`<section class="card month" data-m="${k}"><header><h2>${dayBits(k+'-01').month}</h2><small>${count(l.length,'date')}</small></header><div class="grid">${l.map(d=>dateCell(d)).join('')}</div></section>`)
+  return [...monthsOf(y)].map(([k,l])=>`<section class="card month" data-m="${k}"><header><h2>${dayBits(k+'-01').month}</h2><small>${count(l.length,'date')}</small></header><div class="grid dates">${l.map(d=>dateCell(d)).join('')}</div></section>`)
     .concat(older?`<button class="txt" onclick="setYear('${older}')">See ${older}</button>`:'<p class="end">That’s the beginning</p>');
 }
 // The month button names the month you're looking at. Near the end of the page the line it reads
@@ -2530,7 +2566,7 @@ function ideaPopup(id){
 }
 function openPlace(name,ids){
   const l=ids.map(id=>S.dates.find(d=>d.id===id)).filter(Boolean).sort((a,b)=>(b.day||'').localeCompare(a.day||''));
-  openOverlay(`${lowHead(esc(name))}<div class="sheet-body pad"><div class="grid" style="padding-top:4px">${l.map(d=>dateCell(d,true,'closeTop();')).join('')}</div></div>`,name,'low');
+  openOverlay(`${lowHead(esc(name))}<div class="sheet-body pad"><div class="grid dates" style="padding-top:4px">${l.map(d=>dateCell(d,true,'closeTop();')).join('')}</div></div>`,name,'low');
 }
 
 // ══════════ settings ══════════

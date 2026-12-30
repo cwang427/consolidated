@@ -67,9 +67,32 @@ test('D5','the month button leads to any month of any year; empty months say so'
  await dlg(pg).getByRole('button',{name:'2025'}).click();await dlg(pg).getByRole('button',{name:/^Mar.*3 dates/s}).click();await pg.waitForTimeout(200);
  eq(await pg.getByRole('dialog').count(),0);yes(/Mar 2025/.test(await jump(pg).innerText()),'says '+await jump(pg).innerText());
  const y=await pg.evaluate(()=>[...document.querySelectorAll('.month')].find(e=>/March/.test(e.textContent)).getBoundingClientRect().top);yes(y>50&&y<110,'March starts at '+y)},{fx:years});
-test('D6','the cover on a date’s page sharpens to the full-size photo; the months never download one',async pg=>{
- await pg.evaluate(()=>{fullCache.clear();window.reads=0;const w=loadFull;loadFull=p=>{reads++;return w(p)}});await go(pg);await pg.waitForTimeout(600);eq(await pg.evaluate(()=>reads),0,'full-size reads in Dates:');
- await btn(pg,/Garden Lights/).click();await pg.waitForFunction(()=>{const i=document.querySelector('#plead img');return i&&i.naturalWidth>400},null,{timeout:4000})});
+test('D6','covers sharpen as you reach them, in Dates and on a date’s page',async pg=>{
+ await pg.evaluate(()=>{fullCache.clear();window.reads=[];const w=loadFull;loadFull=p=>{reads.push(p.id);return w(p)}});await go(pg);
+ const cells=()=>pg.evaluate(()=>[...document.querySelectorAll('#pages .cell .ph:not(.none)')].map(e=>{const i=e.querySelector('img'),b=e.getBoundingClientRect(),p=S.photos.find(p=>p.id===i.dataset.t);return{id:p.id,seen:b.top<innerHeight&&b.bottom>0,far:b.top>innerHeight*2,sharp:i.src!==p.thumb,w:i.naturalWidth,h:i.naturalHeight,need:Math.round(e.clientWidth*devicePixelRatio)}}));
+ await pg.waitForFunction(()=>{const l=[...document.querySelectorAll('#pages .cell .ph:not(.none) img')].filter(i=>i.getBoundingClientRect().top<innerHeight);return l.length>2&&l.every(i=>i.src!==S.photos.find(p=>p.id===i.dataset.t).thumb)},null,{timeout:5000});
+ await pg.waitForTimeout(900);const c=await cells();yes(c.some(x=>x.far),'nothing far away to check');eq(c.filter(x=>x.far&&x.sharp).map(x=>x.id),[],'loaded before you were near:');
+ // no bigger than it is shown, or a page of them fills a phone's memory
+ eq(c.filter(x=>x.sharp&&(x.w!==x.h||x.w>x.need)).map(x=>[x.id,x.w,x.h,x.need]),[],'held bigger than shown:');
+ // coming back shows them sharp at once, with nothing read again
+ const n=await pg.evaluate(()=>{setView('album');reads.length=0;fullCache.clear();setView('dates');return[...document.querySelectorAll('#pages .cell .ph:not(.none) img')].slice(0,3).filter(i=>i.src===S.photos.find(p=>p.id===i.dataset.t).thumb).length});
+ await pg.waitForTimeout(500);eq([n,await pg.evaluate(ids=>reads.filter(i=>ids.includes(i)),c.filter(x=>x.sharp).map(x=>x.id))],[0,[]],'soft, or read again:');
+ await btn(pg,/Garden Lights/).click();await pg.waitForFunction(()=>{const i=document.querySelector('#plead img');return i&&i.naturalWidth>400},null,{timeout:4000})},{fx:years});
+test('D12','dates look the same wherever they are listed: two across, with no white edge',async pg=>{
+ const look=s=>pg.evaluate(s=>{const c=[...document.querySelectorAll(s+' .cell')],x=c.map(e=>Math.round(e.getBoundingClientRect().left)),p=[...document.querySelectorAll(s+' .cell .ph')];
+  return{across:new Set(x).size,edge:[...new Set(p.map(e=>getComputedStyle(e).borderTopWidth))].join(),square:p.every(e=>Math.abs(e.offsetWidth-e.offsetHeight)<=1),fills:p.every(e=>Math.abs(e.offsetWidth-e.parentElement.offsetWidth)<=1)}},s);
+ await go(pg);eq(await look('#pages'),{across:2,edge:'0px',square:true,fills:true},'Dates');
+ await find(pg).fill('a');eq(await look('#hits'),{across:2,edge:'0px',square:true,fills:true},'search');await btn(pg,'Clear search').click();
+ await pg.evaluate(()=>openPlace('Old mill',S.dates.filter(d=>!d.trash).slice(0,5).map(d=>d.id)));
+ eq(await look('.low'),{across:2,edge:'0px',square:true,fills:true},'a place')},{fx:years});
+test('D14','a cover sharpened in a search is sharp in Dates too',async pg=>{
+ const soft=s=>pg.evaluate(s=>{const i=document.querySelector(s+' .cell[data-mem=m1] img');return i.src===S.photos.find(p=>p.id===i.dataset.t).thumb},s);
+ await pg.evaluate(()=>{const w=loadFull;window.hold=true;loadFull=async p=>{if(hold)throw 0;return w(p)}});await go(pg);await pg.waitForTimeout(400);eq(await soft('#pages'),true,'soft to begin with');
+ await pg.evaluate(()=>{hold=false});await find(pg).fill('garden lights');await pg.waitForTimeout(700);eq(await soft('#hits'),false,'soft in the search');
+ await btn(pg,'Clear search').click();await pg.evaluate(()=>{hold=true});await pg.waitForTimeout(500);eq(await soft('#pages'),false,'soft in Dates')});
+test('D13','a cover in Dates that cannot load stays as its small copy, with no error',async(pg,errors)=>{
+ await pg.evaluate(()=>{fullCache.clear();for(const k in FULLS)delete FULLS[k];LOAD_TRIES.splice(0,3,50)});await go(pg);await pg.waitForTimeout(900);
+ eq(await pg.evaluate(()=>[...document.querySelectorAll('#pages .cell .ph:not(.none) img')].filter(i=>!i.complete||!i.naturalWidth||i.src!==S.photos.find(p=>p.id===i.dataset.t).thumb).length),0,'covers lost:');eq(errors,[])});
 test('D7','a cover that cannot load stays as its small copy, with no error',async(pg,errors)=>{
  await pg.evaluate(()=>{fullCache.clear();for(const k in FULLS)delete FULLS[k];LOAD_TRIES.splice(0,3,50)});await go(pg);await btn(pg,/Garden Lights/).click();await pg.waitForTimeout(800);
  yes(await pg.evaluate(()=>{const i=document.querySelector('#plead img');return i.complete&&i.naturalWidth>0&&i.naturalWidth<=400}),'cover vanished');eq(errors,[])});

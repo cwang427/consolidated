@@ -365,6 +365,12 @@ for(const [who,deny] of [['settings',['meta/settings']],['ideas',['ideas']],['da
     await p.evaluate(()=>{db.doc('ideas/x').set({title:'Back',category:'Other',created:1})});await until(p,()=>lastScreen==='main','the journal');
   });
 }
+// the SDK's own limit is 40 MB, about 45 photos: past that it drops the oldest, and scrolling the
+// journal would download the same covers again and again
+test('loading keeps hundreds of photos on the phone, not the 45 the SDK allows by default',async open=>{
+  const p=await open();const mb=await p.evaluate(()=>db._delegate._getSettings().cacheSizeBytes/1048576);
+  if(mb!==-1/1048576&&mb<300)throw new Error('keeps only '+mb+' MB');
+});
 test('loading not recognised as either of you: still says it couldn’t load',async open=>{
   const p=await open({ready:false,me:'',deny:['meta/settings']});
   await until(p,()=>/couldn’t load/i.test(document.querySelector('#app').textContent),'“couldn’t load”',null,6000);

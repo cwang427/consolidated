@@ -49,7 +49,7 @@ All of these are variables in `:root` at the top of `index.html`. Change them th
 | `--fs-xl` | 29px | a page's own name |
 | `--fs-l` | 21.5px | headings, day numbers under photos |
 | `--fs-m` | 17.5px | everything you read |
-| `--fs-s` | 14.5px | names under small prints, facts, counts |
+| `--fs-s` | 14.5px | names of collections, facts, counts |
 
 One family, `--font`: **Fredoka** (Google Fonts), in 400 and 600. It is round and even, with no
 thin strokes or curled ends. Buttons are 16 to 17.5px.
@@ -69,7 +69,7 @@ thin strokes or curled ends. Buttons are 16 to 17.5px.
 | Ticket, with two bites and a tear line | going out on an idea: picking one, or having done it. Nothing else |
 | Calendar page with a red band | a month of dates, the next dated idea, or JUL 19 |
 | Nail and string | what hangs from it is the one thing to look at: the next date, or the idea just picked |
-| White print | a photo, or a map |
+| White print | a photo on its own (Album, or an open page), or a map. A date in a list has no white edge: on a month's paper it only cost the photo room |
 | Print with kraft corners | the photo that leads a page |
 | Small pile of prints | a collection |
 | Kraft envelope | your partner has written; share yours to open it |
@@ -90,7 +90,9 @@ Search is always at the top and covers every year. The middle button adds whatev
 an idea, a date, or photos.
 
 On a page, photos are never cropped (`rowsOf()`): each row is cut to the photos' own shapes. Small
-prints are square, as are map pins and arrange mode.
+ones are square, as are map pins and arrange mode. Dates stand two across wherever they're listed
+(a month, a search, a place on the map), so you can find one by what it looked like. Collections
+stand three across.
 
 ## On the map
 
