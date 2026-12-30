@@ -12,7 +12,7 @@
 <meta name="theme-color" content="#a3d0d1">
 <!-- Bump this on every deploy. Settings reads it, and compares it against the copy
      live on Pages, so you can tell whether your phone is showing the latest. -->
-<meta name="build" content="2026-12-30.1">
+<meta name="build" content="2026-12-30.2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&display=swap" rel="stylesheet">
@@ -1349,7 +1349,12 @@ async function importSeed(){
 // every word must appear somewhere in the entry, so "hike trail" narrows rather than widens
 function hits(hay,q){
   const h=hay.filter(Boolean).join(' ').toLowerCase();
-  return q.split(/\s+/).every(w=>h.includes(w));
+  return q.split(/\s+/).every(w=>starts(h,w));
+}
+// Only where a word begins, or “park” finds “sparklers”. A loop because iOS before 16.4 can't read a lookbehind.
+function starts(h,w){
+  for(let i=h.indexOf(w);i>=0;i=h.indexOf(w,i+1))if(!i||!w||!/[\p{L}\p{N}\p{M}]/u.test(h[i-1])||!/[\p{L}\p{N}]/u.test(w[0]))return true;
+  return false;
 }
 const ideaHay=i=>[i.title,i.desc,i.category,i.loc&&labelOf(i.loc),i.loc&&i.loc.addr,
                   i.notes&&i.notes.A,i.notes&&i.notes.B];

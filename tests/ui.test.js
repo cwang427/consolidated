@@ -41,6 +41,13 @@ test('N4','a tab tap works while the search field has focus, and leaves the sear
 test('N5','journal search covers every year from any view, says which day, and opens the date',async pg=>{
  for(const v of['Dates','Album','Map']){await go(pg,v);await find(pg).fill('very first');const b=btn(pg,/The very first one/);yes(/Jun 8/.test(await b.innerText())&&/2024/.test(await b.innerText()),'day not shown: '+await b.innerText());await btn(pg,'Clear search').click();eq(await b.count(),0,v)}
  await find(pg).fill('very first');await btn(pg,/The very first one/).click();yes(await pg.getByRole('dialog',{name:'The very first one'}).isVisible(),'did not open')},{fx:years});
+test('N8','search matches the start of a word, never its middle: ideas, dates, and collections',async pg=>{
+ const n=(tab,q)=>pg.evaluate(([t,q])=>{setTab(t);const f=document.querySelector('input[type=search]');f.value=q;f.dispatchEvent(new Event('input',{bubbles:true}));return[...document.querySelectorAll('#hits .cell strong,#hits .coll strong,#hits .li .t')].map(e=>e.firstChild.textContent)},[tab,q]);
+ await pg.evaluate(()=>{const d=(id,title,x)=>({id,title,day:'2026-07-0'+id,locs:[],refl:{A:'',B:''},created:1,trash:null,...x});
+  S.dates=[d(5,'Two-park day'),d(4,'Été à Paris'),d(3,'Fireworks (parking was bad)'),d(2,'Grant Park'),d(1,'Backyard sparklers')];
+  S.colls=[{id:'k',title:'Ballpark drawings',desc:'',coverId:null,created:1}];S.ideas=[{id:'x',title:'Spark show',category:'Other',desc:'',notes:{A:'',B:''},created:1},{id:'y',title:'Dog park',category:'Other',desc:'',notes:{A:'',B:''},created:1}]});
+ for(const[q,want]of[['park',['Two-park day','Fireworks (parking was bad)','Grant Park']],['PARK gra',['Grant Park']],['(parking',['Fireworks (parking was bad)']],['arklers',[]],['té',[]],['été',['Été à Paris']],['draw',['Ballpark drawings']]])eq(await n('journal',q),want,q);
+ eq(await n('ideas','park'),['Dog park'],'ideas')});
 test('N6','settings open from either tab and close back to where you were',async pg=>{
  await go(pg);await btn(pg,/^See 2025/).click();await pg.getByRole('button',{name:/^Settings/}).click();yes(await pg.getByRole('heading',{name:'Settings'}).isVisible(),'no settings');
  for(const t of['Homes','Backup','Account','Version'])yes(await pg.getByRole('heading',{name:t}).isVisible(),t+' missing');
@@ -383,8 +390,9 @@ test('R24','the search field keeps its focus after photos have been ticked',asyn
  await go(pg,'Album');await btn(pg,'Select').click();const c=pg.locator('#wall [role=checkbox]');await c.nth(0).click();await c.nth(1).click();await find(pg).fill('gar');await hers(pg,more(1));
  yes(await find(pg).evaluate(e=>e===document.activeElement&&e.value==='gar'),'typing interrupted')});
 test('R25','results stay where they are when the other phone adds some',async pg=>{
+ await pg.evaluate(()=>{for(let i=0;i<12;i++)S.ideas.push({id:'spare'+i,title:'A spare idea '+i,category:'Other',desc:'',when:null,loc:null,notes:{A:'',B:''},created:i})});
  for(const [tab,q,add]of[['Journal','day',more(6,{title:'Day trip'})],['Ideas','a',"S.ideas.unshift({id:'zi',title:'A new idea',category:'Adventure',desc:'',when:null,loc:null,notes:{A:'',B:''},created:9e12})"]]){
-  await bar(pg).getByRole('button',{name:tab}).click();await find(pg).fill(q);await pg.evaluate(()=>scrollTo(0,500));
+  await bar(pg).getByRole('button',{name:tab}).click();await find(pg).fill(q);yes(await pg.evaluate(()=>{scrollTo(0,500);return scrollY})>200,tab+': too short to scroll');
   const at=()=>pg.evaluate(id=>{const l=[...document.querySelectorAll('#hits .cell,#hits .li')],e=id?l.find(x=>x.getAttribute('onclick')===id):l.find(x=>x.getBoundingClientRect().top>80);return[e.getAttribute('onclick'),Math.round(e.getBoundingClientRect().top)]},was&&was[0]);
   let was=null;was=await at();await hers(pg,add);eq(await at(),was,tab)}},{fx:years});
 test('R26','a year stays on screen while you read it, whatever the other phone does',async pg=>{
