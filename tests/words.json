@@ -3,6 +3,10 @@
   "# date",
   "# dates",
   "# found",
+  "# goals",
+  "# of #",
+  "# of # done",
+  "# of # months",
   "# photos",
   "# selected",
   "#s clip",
@@ -10,6 +14,7 @@
   "Account",
   "Add",
   "Add from Gallery",
+  "Add goal",
   "Add idea",
   "Add photos",
   "Add photos or a clip",
@@ -37,10 +42,12 @@
   "Delete",
   "Delete collection",
   "Delete forever",
+  "Delete goal",
   "Delete idea",
   "Description",
   "Details",
   "Done",
+  "Done (month) #",
   "Done twice",
   "Edit",
   "Email",
@@ -53,21 +60,30 @@
   "Import our list of #",
   "JUL",
   "Journal",
+  "Kind",
   "Last day",
+  "List",
   "Log a date",
   "Map",
+  "Mark not done",
+  "Miles hiked",
+  "Monthly",
   "Move",
   "Move to trash",
   "Mr. Soccerboy",
   "Ms. Chairgirl",
   "Name",
   "New collection",
+  "New goal for #",
   "New idea",
   "No dates",
   "No dates yet",
   "No ideas",
   "No ideas yet",
   "No photos yet",
+  "Number",
+  "Number to reach",
+  "Once",
   "Open",
   "Other",
   "Outdoors",
@@ -79,6 +95,7 @@
   "Save",
   "Search",
   "Search ideas",
+  "See #",
   "See this one",
   "Select",
   "Select all",
@@ -87,6 +104,7 @@
   "Sign out",
   "Someday",
   "Stops along the way",
+  "Take off the last #",
   "Title",
   "Trash # for you to decide",
   "Undo last time",
@@ -99,6 +117,8 @@
   "Where",
   "Who are you?",
   "Your home",
+  "done",
+  "none yet",
   "once",
   "twice",
   "was (month) #",
@@ -107,11 +127,11 @@
   "… , Outdoors"
  ],
  "lines": {
-  "# of #": {
+  "# is the most a year holds": {
    "on": [
-    "a photo"
+    "ten goals"
    ],
-   "lost": "how many photos there are, and where you are among them"
+   "lost": "why there is no Add goal any more"
   },
   "#-#-#, up to date": {
    "on": [
@@ -138,6 +158,12 @@
    ],
    "lost": "what kind of idea it is, and when"
   },
+  "Cook something new": {
+   "on": [
+    "a goal form, every month"
+   ],
+   "lost": "what Monthly is for, and that the title needn’t say so"
+  },
   "Dated (month) #, trashed by Ms. Chairgirl": {
    "on": [
     "settings"
@@ -149,6 +175,12 @@
     "settings"
    ],
    "lost": "why you can't delete it yourself"
+  },
+  "Learn to dance salsa": {
+   "on": [
+    "a goal form"
+   ],
+   "lost": "what Once is for: the name of the kind doesn’t show it"
   },
   "Links, cravings, plans…": {
    "on": [
@@ -184,6 +216,12 @@
     "an idea already done"
    ],
    "lost": "that the box is empty, rather than that something failed to load"
+  },
+  "One on each line": {
+   "on": [
+    "a goal form, list"
+   ],
+   "lost": "how the list is split into things to tick"
   },
   "Or tap the map to drop a pin": {
    "on": [
@@ -242,6 +280,12 @@
     "an idea"
    ],
    "lost": "that ticked items are kept, and where"
+  },
+  "Watch these films": {
+   "on": [
+    "a goal form, list"
+   ],
+   "lost": "what List is for, and that the films themselves go below"
   },
   "What do you remember?": {
    "on": [

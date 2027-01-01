@@ -12,7 +12,7 @@
 <meta name="theme-color" content="#a3d0d1">
 <!-- Bump this on every deploy. Settings reads it, and compares it against the copy
      live on Pages, so you can tell whether your phone is showing the latest. -->
-<meta name="build" content="2026-12-30.2">
+<meta name="build" content="2027-01-01.1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&display=swap" rel="stylesheet">
@@ -105,6 +105,16 @@ code{background:var(--fill);padding:1px 5px;border-radius:4px;font-size:var(--fs
 .part>header{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:30px}
 .part>header+*{margin-top:6px}
 .set .stop{border:0;min-height:52px}
+/* a goal: how far along it is, and its months */
+.ring circle{fill:none;stroke:var(--edge);stroke-width:2}
+.ring .far{stroke:var(--red);stroke-width:4.5}
+.ring.full circle{fill:var(--red);stroke:none}
+.ring path{fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.card>.far-head{justify-content:flex-start}
+.chips.mons{display:grid;grid-template-columns:repeat(4,1fr);margin:0}
+.chips.mons button{justify-content:center;padding:0;gap:3px}
+#goals .btn{margin-bottom:18px}#goals .note{padding:0 4px;margin-bottom:18px}
+#goal>.txt{margin:0 10px 12px 0}
 .card>.list{margin-bottom:-6px}
 .card>.btn,.card>.txt,.card>.acts{margin-top:12px}
 .card.blank{text-align:center;padding:26px 20px 24px}
@@ -424,7 +434,7 @@ const CATS=['Food & drink','Outdoors','Arts & culture','At home','Adventure','Da
 // identity = SHA-256 of the signed-in email; the real addresses live only in the Firebase console
 const PARTNERS={A:{name:'Mr. Soccerboy',emailHash:'9ed83fa4276eb047b246d4ad094cf8daf2bef8187f2c97e98a67c8294c30f929'},B:{name:'Ms. Chairgirl',emailHash:'e8f60b7542c1a41a288c21f2d65ac96ef6c299fa71f1fa8bbce7859cc2e93cd9'}};
 let db=null;
-const S={ready:false,cfgOk:false,authKnown:false,user:null,settings:null,lost:null,places:{},ideas:[],dates:[],photos:[],colls:[],
+const S={ready:false,cfgOk:false,authKnown:false,user:null,settings:null,lost:null,places:{},ideas:[],dates:[],photos:[],colls:[],goals:[],
   me:localStorage.getItem('dj_me')||null,
   tab:'ideas',view:'dates',q:'',year:'',mapYear:'',wall:90,allColls:false,ver:null,backup:null};
 const TITLE_MAX=80;                 // ~3 wrapped lines in a sheet head at 390px
@@ -885,6 +895,7 @@ function subscribe(){
   listen(db.collection('dates'),q=>{S.dates=q.docs.map(d=>({id:d.id,...d.data()}));S.dates.sort((a,b)=>(b.day||'').localeCompare(a.day||'')||(b.created||0)-(a.created||0))},true);
   listen(db.collection('collections'),q=>{S.colls=q.docs.map(d=>({id:d.id,...d.data()}));S.colls.sort((a,b)=>(b.created||0)-(a.created||0))});
   listen(db.collection('photos'),q=>{S.photos=q.docs.map(d=>({id:d.id,...d.data()}));S.photos.sort((a,b)=>(a.created||0)-(b.created||0));refreshPhotoGrid()});
+  listen(db.collection('goals'),q=>{S.goals=q.docs.map(d=>({id:d.id,...d.data()}));S.goals.sort((a,b)=>(a.created||0)-(b.created||0));paintGoals()});
 }
 
 // ══════════ main render ══════════
@@ -1048,10 +1059,10 @@ const lowHead=title=>`<div class="sheet-head"><h2>${title}</h2>${ib('x','Close',
 // The app's own confirm()/prompt(): resolves true or the typed text, or null if dismissed.
 // Whatever was on screen can have changed by the time it answers, so callers look things up
 // again afterwards rather than trusting an object they held before asking.
-function ask(q,yes,{text='',value,label}={}){
+function ask(q,yes,{text='',value,label,keys='text'}={}){
   return new Promise(res=>{
     const typed=value!==undefined;
-    const el=openOverlay(`<form><h2>${esc(q)}</h2>${text?`<p>${esc(text)}</p>`:''}${typed?`<input value="${esc(value)}" aria-label="${esc(label||q)}" enterkeyhint="done">`:''}
+    const el=openOverlay(`<form><h2>${esc(q)}</h2>${text?`<p>${esc(text)}</p>`:''}${typed?`<input value="${esc(value)}" aria-label="${esc(label||q)}" inputmode="${keys}" enterkeyhint="done">`:''}
       <div class="pair"><button type="button" class="btn ghost" data-no>Cancel</button><button type="submit" class="btn" data-yes>${esc(yes)}</button></div></form>`,q,'low over ask');
     el._gone=()=>res(null);
     const inp=el.querySelector('input');
@@ -1405,13 +1416,13 @@ function heroHTML(i){
     <small>${ideaEnd(i)>i.when?whenLine(i):`${b.weekday}${r?', '+r:''}`}</small><span class="big">${esc(i.title)}</span>${i.loc?`<small>${esc(labelOf(i.loc))}</small>`:''}<em>Open</em></button>`;
 }
 function ideasHTML(){
-  if(!S.ideas.length)return `<section class="card blank"><h2>No ideas yet</h2><button class="btn" onclick="importSeed()">Import our list of ${SEED.length}</button></section>`;
+  if(!S.ideas.length)return goalsRow()+`<section class="card blank"><h2>No ideas yet</h2><button class="btn" onclick="importSeed()">Import our list of ${SEED.length}</button></section>`;
   // dated ideas that haven't passed come first, soonest first, and the very next one hangs on
   // the wall, so a time-bound idea can't quietly scroll out of mind. Done ideas go last.
   const done=S.ideas.filter(i=>didOf(i).length).sort((a,b)=>lastDid(b)-lastDid(a));
   const soon=S.ideas.filter(i=>!didOf(i).length&&ahead(i)).sort((a,b)=>a.when.localeCompare(b.when));
   const some=someday(),kinds=CATS.filter(k=>some.some(i=>kindOf(i)===k));
-  return (soon.length?`<h2>Coming up</h2>${heroHTML(soon[0])}`:'')
+  return goalsRow()+(soon.length?`<h2>Coming up</h2>${heroHTML(soon[0])}`:'')
     +(soon.length>1?`<div class="card list">${soon.slice(1).map(i=>ideaRow(i)).join('')}</div>`:'')
     +(some.length?`<header class="head"><h2>Someday</h2>${pickable().length>1?'<button class="txt ticket" onclick="pickIdea()">Pick one for us</button>':''}</header>`:'')
     +kinds.map(k=>`<section class="card group"><h3>${icon(k,22)}${k}</h3><div class="list">${some.filter(i=>kindOf(i)===k).map(i=>ideaRow(i,true)).join('')}</div></section>`).join('')
@@ -1501,6 +1512,138 @@ function pruneDone(id,desc){
   if(Object.keys(done).length===Object.keys(i.done).length)return;
   i.done=done;
   return db.collection('ideas').doc(id).update({done});
+}
+
+// ══════════ goals ══════════
+// A handful of things to get done together in one calendar year. Unlike an idea, a goal has a finish,
+// so there is no kind without one: `once`; `number` (add amounts until `target`); `monthly`; `list`.
+// Progress is `ticks` {what: when} (what: 'done', a month's number, or the item's own text), or for a
+// number `log` [{t,n}]. Each tap writes only its own part, so both phones can tap at once.
+const GOALS_MAX=10;
+const KINDS={once:['Once','Learn to dance salsa'],number:['Number','Miles hiked'],monthly:['Monthly','Cook something new'],list:['List','Watch these films']};
+const goalOf=id=>S.goals.find(g=>g.id===id);
+const goalsIn=y=>S.goals.filter(g=>g.year===y);
+const nowYear=()=>new Date().getFullYear(),nowMonth=()=>new Date().getMonth()+1;
+// resolutions are made in December too, so next year opens then, and takes over if this one has none
+const goalYear=()=>nowMonth()===12&&!goalsIn(nowYear()).length?nowYear()+1:nowYear();
+const goalYears=()=>[...new Set([...S.goals.map(g=>g.year),nowYear(),nowMonth()===12&&nowYear()+1])].filter(Boolean).sort();
+const fmtN=n=>n.toLocaleString(undefined,{maximumFractionDigits:2});
+const toN=t=>{const n=Number(t.replace(/[$,\s]/g,''));return n>0&&isFinite(n)?n:0};
+// months before the goal was set don't count, or one set in June could never be finished
+const goalMonths=g=>{const c=new Date(g.created),from=c.getFullYear()===g.year?c.getMonth()+1:1;return Array.from({length:13-from},(_,i)=>from+i)};
+const ticksOf=g=>g.kind==='monthly'?goalMonths(g):g.kind==='list'?g.items:['done'];
+function farOf(g){
+  if(g.kind==='number')return[Math.round(g.log.reduce((n,x)=>n+x.n,0)*100)/100,g.target];
+  const l=ticksOf(g);return[l.filter(k=>g.ticks[k]).length,l.length];
+}
+const metGoal=g=>{const[a,b]=farOf(g);return a>=b};
+const farTxt=g=>g.kind==='once'?(metGoal(g)?'done':''):farOf(g).map(fmtN).join(' of ')+(g.kind!=='monthly'?'':farOf(g)[1]===1?' month':' months');
+const ring=([a,b],s=30)=>{const f=b?Math.min(1,a/b):0;
+  return `<svg class="ring${f===1?' full':''}" width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="${f===1?11:9}"/>${f===1?'<path d="m7 12.4 3.4 3.4L17 9"/>':f?`<circle class="far" cx="12" cy="12" r="9" pathLength="100" stroke-dasharray="${f*100} 100" transform="rotate(-90 12 12)"/>`:''}</svg>`};
+function goalsRow(){
+  const y=goalYear(),l=goalsIn(y),far=[l.filter(metGoal).length,l.length];
+  return `<div class="card list">${row(ring(far),`${y} goals`,`openGoals(${y})`,{end:l.length?far.join(' of ')+' done':'none yet'})}</div>`;
+}
+function openGoals(y){
+  openOverlay(`<div class="sheet-body page">${pageHead(`${y} goals`)}<div id="phead"><h1>${y} goals</h1></div><div id="goals" data-year="${y}"></div></div>`,`${y} goals`);
+  paintGoals();pageStrip();
+}
+function goalsHTML(y){
+  const l=goalsIn(y);
+  return (l.length?`<div class="card list">${l.map(g=>row(ring(farOf(g)),esc(g.title),`openGoal('${g.id}')`,{end:farTxt(g)})).join('')}</div>`:'')
+    +(y<nowYear()?'':l.length<GOALS_MAX?`<button class="btn" onclick="openGoalForm('',${y})">Add goal</button>`:`<p class="note">${GOALS_MAX} is the most a year holds</p>`)
+    +`<div class="acts">${goalYears().filter(x=>x!==y).map(x=>`<button class="txt" onclick="closeTop();openGoals(${x})">See ${x}</button>`).join('')}</div>`;
+}
+function openGoal(id){
+  const g=goalOf(id);if(!g)return;
+  openOverlay(`<div class="sheet-body page">${pageHead(g.title,`openGoalForm('${id}')`)}<div id="phead"><h1>${esc(g.title)}</h1></div><div id="goal" data-id="${id}"></div></div>`,g.title);
+  paintGoals();pageStrip();
+}
+function goalHTML(g){
+  const met=metGoal(g),last=lastAdd(g),y=nowYear(),came=m=>g.year<y||g.year===y&&m<=nowMonth();
+  const head=t=>`<header class="far-head">${ring(farOf(g),40)}<h2>${t}</h2></header>`,card=b=>`<section class="card">${head(farTxt(g))}${b}</section>`;
+  return (g.kind==='once'?met?`<section class="card">${head('Done '+fmtStamp(g.ticks.done))}<button class="txt" onclick="tickGoal('${g.id}','done')">Mark not done</button></section>`
+      :`<button class="btn" style="margin-bottom:18px" onclick="tickGoal('${g.id}','done')">We did it</button>`
+    :g.kind==='number'?card(`<button class="btn" onclick="addToGoal('${g.id}')">Add</button>${last?`<button class="txt" onclick="undoAdd('${g.id}')">Take off the last ${fmtN(last.n)}</button>`:''}`)
+    :g.kind==='monthly'?card(`<div class="chips mons">${goalMonths(g).map(m=>chip(!!g.ticks[m],new Date(2000,m-1).toLocaleDateString(undefined,{month:'short'}),`tickGoal('${g.id}','${m}')`,{at:`role="checkbox" aria-checked="${!!g.ticks[m]}"${came(m)?'':' disabled'}`})).join('')}</div>`)
+    :card(`<ul class="md-list chk" role="group">${g.items.map(x=>`<li${g.ticks[x]?' class="done"':''} role="checkbox" aria-checked="${!!g.ticks[x]}" tabindex="0" data-k="${esc(x)}" onclick="tickGoal('${g.id}',this.dataset.k)"><span>${esc(x)}</span></li>`).join('')}</ul>`))
+    +(!met&&g.year<y&&!S.goals.some(x=>x.from===g.id)?`<button class="txt" onclick="copyGoal('${g.id}')">Copy to ${y}</button>`:'')
+    +`<button class="txt" onclick="delGoal('${g.id}')">Delete goal</button>`;
+}
+// Both pages follow the other phone, since nobody types in them. One she deleted closes.
+function paintGoals(){
+  const l=$('goals'),p=$('goal');
+  if(l)put(l,goalsHTML(+l.dataset.year));
+  if(p){const g=goalOf(p.dataset.id);if(g)put(p,goalHTML(g));else closeOverlay(p.closest('.overlay'))}
+}
+// what you tapped shows at once; it says so only if the server hasn't answered
+function goalMoved(write){paintGoals();render();sent(write).then(ok=>{if(!ok)said('Saved',ok)},()=>{})}
+function tickGoal(id,k){
+  const g=goalOf(id);if(!g)return;               // a merge would bring a deleted one back as a blank
+  const on=!g.ticks[k],t=Date.now();
+  g.ticks={...g.ticks};if(on)g.ticks[k]=t;else delete g.ticks[k];
+  goalMoved(db.collection('goals').doc(id).set({ticks:{[k]:on?t:fieldDelete()}},{merge:true}));
+}
+const lastAdd=g=>g.log.reduce((a,x)=>!a||x.t>a.t?x:a,null);
+async function addToGoal(id){
+  const v=await ask('Amount to add','Add',{value:(goalOf(id)&&lastAdd(goalOf(id))||{n:1}).n,keys:'decimal'}),g=goalOf(id);if(v===null||!g)return;
+  const x={t:Date.now(),n:toN(v)};if(!x.n)return toast('Type a number above 0');
+  g.log=g.log.concat(x);
+  goalMoved(db.collection('goals').doc(id).update({log:firebase.firestore.FieldValue.arrayUnion(x)}));
+}
+function undoAdd(id){
+  const g=goalOf(id),x=g&&lastAdd(g);if(!x)return;
+  g.log=g.log.filter(e=>e!==x);
+  goalMoved(db.collection('goals').doc(id).update({log:firebase.firestore.FieldValue.arrayRemove(x)}));
+}
+// A kind is chosen once: changing it later would leave progress that means nothing
+let GF=null;
+function openGoalForm(id,y){
+  const g=id?goalOf(id):null;if(id&&!g)return;
+  GF={year:g?g.year:y,kind:g?g.kind:'once'};const name=g?'Edit goal':`New goal for ${y}`;
+  openOverlay(`${formHead(name,`saveGoal('${id||''}')`)}
+   <div class="sheet-body pad form">
+     ${g?'':'<div class="lb" id="f-kind-l">Kind</div><div class="chips" id="f-kind" role="radiogroup" aria-labelledby="f-kind-l"></div>'}
+     <label for="f-title">Title<span class="count" id="f-count"></span></label><input id="f-title" maxlength="${TITLE_MAX}" oninput="titleCount()" value="${esc(g?g.title:'')}">
+     <div id="f-number"><label for="f-target">Number to reach</label><input id="f-target" inputmode="decimal" value="${g&&g.target?fmtN(g.target):''}"></div>
+     <div id="f-list"><label for="f-items">List</label><textarea id="f-items" placeholder="One on each line" oninput="autoGrow(this,true)" onfocus="caretAfterKeyboard(this)">${esc(g?g.items.join('\n'):'')}</textarea></div>
+   </div>`,name);
+  goalKind(GF.kind);titleCount();
+}
+function goalKind(k){
+  GF.kind=k;$('f-title').placeholder=KINDS[k][1];$('f-number').hidden=k!=='number';$('f-list').hidden=k!=='list';
+  if($('f-kind'))$('f-kind').innerHTML=Object.entries(KINDS).map(([v,[l]])=>chip(v===k,l,`goalKind('${v}')`,{at:`type="button" role="radio" aria-checked="${v===k}"`})).join('');
+}
+function saveGoal(id){
+  const g=id&&goalOf(id),{year,kind}=GF,data={title:$('f-title').value.trim()};
+  if(id&&!g)return toast('Not saved: this goal has been deleted',4000);
+  if(!data.title)return toast('Give it a title');
+  if(kind==='number'&&!(data.target=toN($('f-target').value)))return toast('Give it a number to reach');
+  if(kind==='list'){
+    data.items=[...new Set($('f-items').value.split('\n').map(l=>l.replace(/^\s*[-*•]\s+/,'').trim()).filter(Boolean))];
+    if(!data.items.length)return toast('List at least one thing');
+  }
+  if(g){
+    // a tick goes with its line, or it would come back if the same words were typed again
+    const gone=Object.keys(g.ticks).filter(k=>kind==='list'&&!data.items.includes(k));
+    if(gone.length)data.ticks=Object.fromEntries(gone.map(k=>[k,fieldDelete()]));
+    return saveForm(db.collection('goals').doc(id).set(data,{merge:true}),page=>{if(goalOf(id)){closeOverlay(page);openGoal(id)}});
+  }
+  if(goalsIn(year).length>=GOALS_MAX)return toast(`A year holds ${GOALS_MAX} goals`);
+  saveForm(db.collection('goals').add(newGoal({...data,kind,year})),()=>paintGoals());
+}
+const newGoal=o=>({target:null,items:[],ticks:{},log:[],created:Date.now(),...o});
+// into this year, from nothing; a list brings only what is left of it
+function copyGoal(id){
+  const g=goalOf(id),year=nowYear();if(!g)return;
+  if(goalsIn(year).length>=GOALS_MAX)return toast(`A year holds ${GOALS_MAX} goals`);
+  const{title,kind,target}=g,items=g.items.filter(x=>!g.ticks[x]);
+  sent(db.collection('goals').add(newGoal({title,kind,target,items,year,from:id}))).then(ok=>said(`Copied to ${year}`,ok));
+}
+async function delGoal(id){
+  if(!await ask('Delete this goal?','Delete')||!goalOf(id))return;
+  closeTop();
+  sent(db.collection('goals').doc(id).delete()).then(ok=>said('Deleted',ok));
 }
 
 // ══════════ location picker ══════════
@@ -1749,7 +1892,7 @@ function saveDate(id){
 // ══════════ memory detail ══════════
 let curDateId=null;
 // Back and Edit stay at the top of a page; its name joins them when the big one has gone by.
-const pageHead=(title,edit,close='closeTop()')=>`<div class="ptop"><button class="txt" onclick="${close}">${icon('left',20)}Back</button><b aria-hidden="true">${esc(title)}</b><button class="txt edit" onclick="${edit}">Edit</button></div>`;
+const pageHead=(title,edit,close='closeTop()')=>`<div class="ptop"><button class="txt" onclick="${close}">${icon('left',20)}Back</button><b aria-hidden="true">${esc(title)}</b>${edit?`<button class="txt edit" onclick="${edit}">Edit</button>`:''}</div>`;
 function pageStrip(){
   const h=$('phead'),b=h&&h.parentElement;if(!h)return;
   const set=()=>{if(h.isConnected)b.classList.toggle('named',h.getBoundingClientRect().bottom<b.getBoundingClientRect().top+68)};
@@ -2643,7 +2786,7 @@ async function makeBackup(){
       if(data)fulls[p.fullId]=data;else missing++;       // a gap is reported, never silently dropped
     }
     const blob=new Blob([JSON.stringify({exported:new Date().toISOString(),build:BUILD,
-      settings:S.settings,ideas:S.ideas,dates:S.dates,collections:S.colls,photos:S.photos,photoFulls:fulls})],
+      settings:S.settings,ideas:S.ideas,dates:S.dates,collections:S.colls,goals:S.goals,photos:S.photos,photoFulls:fulls})],
       {type:'application/json'});
     const name=`consolidated-backup-${todayStr()}.json`;
     backupFile=new File([blob],name,{type:'application/json'});

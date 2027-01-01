@@ -37,13 +37,21 @@ const flows=[
  ['set my home',async g=>{pickHome(0);g('f-hlabel').value='New HQ';addLoc({name:'x',lat:33.7,lng:-84.3,addr:'9 New St'});saveHome()}],
  ['refuse to set my partner’s home',async()=>{pickHome(1)}],
  ['import the starter list',async()=>{importSeed()}],
+ ['add a goal you do once',async g=>{openGoalForm('',2026);g('f-title').value='Learn to salsa';saveGoal('')}],
+ ['add an every-month goal',async g=>{openGoalForm('',2026);g('f-title').value='Cook something new';goalKind('monthly');saveGoal('')}],
+ ['add a list goal',async g=>{openGoalForm('',2026);g('f-title').value='Films';goalKind('list');g('f-items').value='- Coco\nFlipped';saveGoal('')}],
+ ['change a goal’s number',async g=>{openGoalForm('g2');g('f-target').value='15';saveGoal('g2')}],
+ ['mark a goal done',async()=>{S.goals[0].ticks={};openGoal('g1');tickGoal('g1','done')}],
+ ['untick a month',async()=>{openGoal('g3');tickGoal('g3','2')}],
+ ['add to a goal',async(g,say)=>{openGoal('g5');say(()=>addToGoal('g5'),'250')}],
+ ['undo the last add',async()=>{openGoal('g5');undoAdd('g5')}],
  ['back up',async()=>{await makeBackup();const b=JSON.parse(await backupFile.text());delete b.exported;delete b.build;b.photos=b.photos.map(p=>[p.id,p.dateId,p.order]);b.photoFulls=Object.keys(b.photoFulls);W.push(['backup',b])}],
 ];
 const run=async app=>{const {br,pg,errors}=await boot({app});const out={};
- await pg.evaluate(()=>{window.__state=JSON.stringify([S.ideas,S.dates,S.photos,S.colls,S.settings])});
+ await pg.evaluate(()=>{window.__state=JSON.stringify([S.ideas,S.dates,S.photos,S.colls,S.settings,S.goals])});
  for(const[name,f]of flows){
   await pg.evaluate(async f=>{
-    closeAll();if($('viewer'))closeViewer();[S.ideas,S.dates,S.photos,S.colls,S.settings]=JSON.parse(__state);S.places={};S.tab='ideas';W.length=0;render();
+    closeAll();if($('viewer'))closeViewer();[S.ideas,S.dates,S.photos,S.colls,S.settings,S.goals]=JSON.parse(__state);S.places={};S.tab='ideas';W.length=0;render();
     const say=(go,val)=>{window.confirm=()=>true;window.prompt=()=>val;go();
       const a=document.querySelector('.ask');if(a){const i=a.querySelector('input');if(i)i.value=val;a.querySelector('[data-yes]').click()}};
     await eval('('+f+')')($,say);await new Promise(r=>setTimeout(r,60));

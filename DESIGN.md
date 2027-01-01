@@ -72,6 +72,7 @@ thin strokes or curled ends. Buttons are 16 to 17.5px.
 | White print | a photo on its own (Album, or an open page), or a map. A date in a list has no white edge: on a month's paper it only cost the photo room |
 | Print with kraft corners | the photo that leads a page |
 | Small pile of prints | a collection |
+| Ring, filling in red, then a red tick | how far along a goal is, or this year's goals together |
 | Kraft envelope | your partner has written; share yours to open it |
 | Soccer ball, chair | the two of you, by your notes and on your homes |
 
@@ -79,11 +80,12 @@ thin strokes or curled ends. Buttons are 16 to 17.5px.
 
 | Where | What it holds |
 |---|---|
-| **Ideas** | the next dated idea on its calendar page, other dated ones, Someday in groups by kind, with "Pick one for us" beside its name, then Done |
+| **Ideas** | this year's goals as one row, the next dated idea on its calendar page, other dated ones, Someday in groups by kind, with "Pick one for us" beside its name, then Done |
 | **Journal: Dates** | one year of months, newest first; the month button names where you are and goes anywhere else |
 | **Journal: Album** | photos that aren't from a date: collections, then Gallery, which holds the ones in no collection |
 | **Journal: Map** | your places and ideas, and both homes |
-| **A date, an idea, a collection** | full-screen pages with Back and Edit at the top |
+| **Goals** | one year's goals, ten at most, with the other years below |
+| **A date, an idea, a goal, a collection** | full-screen pages with Back and Edit at the top |
 | **Settings** | homes, trash, backup, account, version. A number on the gear is how many deletions wait for your yes |
 
 Search is always at the top and covers every year. The middle button adds whatever the screen holds:

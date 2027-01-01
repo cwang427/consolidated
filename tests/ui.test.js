@@ -257,8 +257,58 @@ test('G6','the map shows every year until you pick one',async pg=>{
  await y.click();eq(await dlg(pg).getByRole('button',{name:/^Mar/}).count(),0,'months offered on the map:');await dlg(pg).getByRole('button',{name:'2025'}).click();await pg.waitForTimeout(200);eq(await names(),['Old mill']);yes(/2025/.test(await y.innerText()),'button did not follow')},{fx:years});
 test('G4','a change from the other phone does not reset the map you are looking at',async pg=>{
  await go(pg,'Map');await pg.waitForTimeout(400);await pg.evaluate(()=>{bigMap.setView([34,-84],13,{animate:false});render()});await pg.waitForTimeout(200);eq(await pg.evaluate(()=>bigMap.getZoom()),13)});
+// ---- goals for the year. The sample year is 2026, and it is December 24.
+const goals=async pg=>{await btn(pg,/^2026 goals/).click();return pg.getByRole('dialog',{name:'2026 goals'})};
+const goal=(pg,id)=>pg.evaluate(id=>S.goals.find(g=>g.id===id),id);
+const says=(pg,t)=>pg.getByText(t,{exact:true}).last().isVisible();
+test('K1','the year’s goals come first on Ideas, and their page shows how far along each one is',async pg=>{
+ const r=btn(pg,/^2026 goals/);yes(/1 of 5 done/.test(await r.innerText()),'says '+await r.innerText());yes((await r.boundingBox()).y<await yb(pg,'Coming up'),'below Coming up');
+ const d=await goals(pg);eq(await d.locator('.li').evaluateAll(e=>e.map(x=>x.innerText.replace(/\s+/g,' ').trim())),['Take a trip abroad done','Try 12 new restaurants 5 of 12','A phone-free date 3 of 12 months','See these parks 1 of 3','Save for the cabin 1,250 of 3,000']);
+ await btn(pg,/Try 12/).click();yes(await pg.getByRole('dialog',{name:'Try 12 new restaurants'}).isVisible(),'did not open')});
+test('K2','a new goal asks only for what its kind needs, and can’t be saved without it',async pg=>{
+ await goals(pg);await btn(pg,'Add goal').click();const d=dlg(pg),kind=n=>d.getByRole('radio',{name:n,exact:true}).click(),f=async()=>[await d.getByLabel('Number to reach').isVisible(),await d.getByLabel('List',{exact:true}).and(pg.locator('textarea')).isVisible()];
+ const no=async(t)=>{await btn(pg,'Save').click();yes(await says(pg,t),'no “'+t+'”');eq((await writes(pg)).length,0,t)};
+ eq(await f(),[false,false],'once');await no('Give it a title');await d.getByLabel(/^Title/).fill('Hike');
+ await kind('Number');eq(await f(),[true,false],'number');for(const v of['','0','-4','lots']){await d.getByLabel('Number to reach').fill(v);await no('Give it a number to reach')}
+ await kind('List');eq(await f(),[false,true],'list');await no('List at least one thing');
+ await kind('Monthly');eq(await f(),[false,false],'monthly');await kind('Number');await d.getByLabel('Number to reach').fill('$3,000.50');await btn(pg,'Save').click();
+ eq((await writes(pg)).map(w=>[w[1],w[2].title,w[2].kind,w[2].target,w[2].year]),[['goals','Hike','number',3000.5,2026]])});
+test('K3','a goal you do once is done with one tap, and can be put back',async pg=>{
+ await goals(pg);await btn(pg,/trip abroad/).click();yes(await says(pg,'Done Mar 3'),'no day');await btn(pg,'Mark not done').click();yes(await btn(pg,'We did it').isVisible(),'not put back');eq((await goal(pg,'g1')).ticks,{});
+ await btn(pg,'We did it').click();yes(await says(pg,'Done Dec 24'),'not done');await btn(pg,'Back').last().click();yes(/1 of 5 done/.test(await btn(pg,/^2026 goals/).innerText()),'Ideas did not follow')});
+test('K4','a number goal adds any amount, takes the last one off, and can go past its number',async pg=>{
+ await goals(pg);await btn(pg,/Save for the cabin/).click();await btn(pg,'Add').click();eq(await pg.locator('.ask input').inputValue(),'250','not the last amount:');await btn(pg,'Cancel').click();const add=async v=>{await btn(pg,'Add').click();await pg.locator('.ask input').fill(v);await pg.locator('.ask [data-yes]').click()};
+ for(const v of['','0','-5','some']){await add(v);yes(await says(pg,'Type a number above 0'),'took “'+v+'”')}eq((await writes(pg)).length,0);
+ await add('1,249.5');yes(await says(pg,'2,499.5 of 3,000'),'not added');await btn(pg,'Take off the last 1,249.5').click();yes(await says(pg,'1,250 of 3,000'),'not taken off');
+ await add('1750');yes(await says(pg,'3,000 of 3,000'),'not reached');await add('1');yes(await says(pg,'3,001 of 3,000'),'stopped at the number');await btn(pg,'Back').last().click();yes(/2 of 5 done/.test(await btn(pg,/^2026 goals/).innerText()),'not done');
+ await btn(pg,/Try 12/).click();await btn(pg,'Add').click();eq(await pg.locator('.ask input').inputValue(),'1','not one at a time by default:')});
+test('K5','an every-month goal has a box for each month that has come, starting with the month you set it',async pg=>{
+ await pg.clock.setSystemTime(new Date('2026-05-10T10:00:00-04:00'));await goals(pg);await btn(pg,/phone-free/).click();const on=()=>dlg(pg).getByRole('checkbox').evaluateAll(e=>e.map(x=>x.textContent.trim()+(x.getAttribute('aria-checked')==='true'?'+':'')+(x.disabled?'-':'')));
+ eq(await on(),['Jan+','Feb+','Mar','Apr+','May','Jun-','Jul-','Aug-','Sep-','Oct-','Nov-','Dec-']);await dlg(pg).getByRole('checkbox',{name:'May'}).click();await dlg(pg).getByRole('checkbox',{name:'Jan'}).click();eq((await on()).slice(0,5),['Jan','Feb+','Mar','Apr+','May+']);yes(await says(pg,'3 of 12 months'),'count');
+ await hers(pg,"closeAll();Object.assign(S.goals.find(g=>g.id==='g3'),{created:Date.UTC(2026,9,5),ticks:{}});openGoal('g3')");eq(await on(),['Oct-','Nov-','Dec-']);yes(await says(pg,'0 of 3 months'),'counts months before it was set')});
+test('K6','a list goal is ticked off thing by thing, and done when nothing is left',async pg=>{
+ await goals(pg);await btn(pg,/these parks/).click();const t=n=>dlg(pg).getByRole('checkbox',{name:n});await t('Tallulah Gorge').click();yes(await says(pg,'0 of 3'),'not unticked');for(const n of['Providence Canyon','Tallulah Gorge','Sweetwater Creek'])await t(n).click();
+ yes(await says(pg,'3 of 3'),'count');await btn(pg,'Back').last().click();yes(/2 of 5 done/.test(await btn(pg,/^2026 goals/).innerText()),'not done')});
+test('K7','a year holds ten goals: then Add goal gives way to a line that says so, and the other phone can’t be overrun',async pg=>{
+ const d=await goals(pg);await btn(pg,'Add goal').click();await dlg(pg).getByLabel(/^Title/).fill('One more');await hers(pg,"for(let i=0;i<5;i++)S.goals.push({...S.goals[0],id:'x'+i})");await btn(pg,'Save').click();eq((await writes(pg)).length,0,'an eleventh was saved:');yes(await says(pg,'A year holds 10 goals'),'nothing said');
+ await btn(pg,'Cancel').click();await pg.evaluate(()=>paintGoals());eq(await btn(pg,'Add goal').count(),0);yes(await d.getByText('10 is the most a year holds').isVisible(),'no reason given')});
+test('K8','each year keeps its own goals: next year’s can be set from December, and unfinished ones copied into this one',async pg=>{
+ await goals(pg);await btn(pg,'See 2027').click();eq(await dlg(pg).locator('.li').count(),0,'next year starts empty:');await btn(pg,'Add goal').click();yes(await dlg(pg).getByText('New goal for 2027').isVisible(),'which year?');await pg.evaluate(()=>closeAll());
+ const to=async d=>{await pg.clock.setSystemTime(new Date(d));await pg.evaluate(()=>{closeAll();render()})};await to('2026-11-30T10:00:00-05:00');await goals(pg);eq(await btn(pg,'See 2027').count(),0,'offered in November:');
+ await to('2027-01-01T10:00:00-05:00');eq(await btn(pg,/^2026 goals/).count(),0,'still on last year:');yes(/none yet/.test(await btn(pg,/^2027 goals/).innerText()),'an empty year says nothing');await btn(pg,/^2027 goals/).click();await btn(pg,'See 2026').click();eq(await btn(pg,'Add goal').count(),0,'a year that is over takes new goals:');
+ await btn(pg,/trip abroad/).click();eq(await btn(pg,'Copy to 2027').count(),0,'a finished one is offered:');await btn(pg,'Back').last().click();
+ await btn(pg,/these parks/).click();await btn(pg,'Copy to 2027').click();await pg.waitForTimeout(100);const w=(await writes(pg)).at(-1);eq([w[1],w[2].year,w[2].items,w[2].ticks,w[2].from],['goals',2027,['Providence Canyon','Sweetwater Creek'],{},'g4']);
+ await hers(pg,"S.goals.push({...S.goals[3],id:'n',year:2027,from:'g4'});paintGoals()");eq(await btn(pg,'Copy to 2027').count(),0,'offered twice:')});
+test('K9','editing keeps the progress, and its kind stays as it was made',async pg=>{
+ await goals(pg);await btn(pg,/these parks/).click();await btn(pg,'Edit').click();const d=dlg(pg);eq(await d.getByRole('radio').count(),0);eq(await d.locator('textarea').inputValue(),'Providence Canyon\nTallulah Gorge\nSweetwater Creek');
+ await d.locator('textarea').fill('- Providence Canyon\n\nCloudland Canyon\nCloudland Canyon ');await btn(pg,'Save').click();await pg.waitForTimeout(100);eq((await writes(pg)).at(-1).slice(1),['goals','g4',{title:'See these parks',items:['Providence Canyon','Cloudland Canyon'],ticks:{'Tallulah Gorge':'<FieldValue.delete>'}},{merge:true}])});
+test('K10','a goal can be deleted, after a question',async pg=>{
+ await goals(pg);await btn(pg,/trip abroad/).click();await btn(pg,'Delete goal').click();await pg.locator('.ask [data-yes]').click();await pg.waitForTimeout(100);eq((await writes(pg)).at(-1),['delete','goals','g1']);eq(await pg.getByRole('dialog').count(),1,'not back at the goals:')});
+test('K11','a goal the other phone deleted closes, and nothing you do brings it back as a blank',async pg=>{
+ await goals(pg);await btn(pg,/these parks/).click();await btn(pg,'Edit').click();await hers(pg,"S.goals=S.goals.filter(g=>g.id!=='g4');paintGoals()");await btn(pg,'Save').click();await pg.waitForTimeout(100);eq((await writes(pg)).length,0);yes(await says(pg,'Not saved: this goal has been deleted'),'nothing said');
+ await btn(pg,'Cancel').click();eq(await pg.getByRole('dialog').evaluateAll(e=>e.map(x=>x.getAttribute('aria-label'))),['2026 goals'])});
 // every screen: size of targets, contrast, names, overflow
-const screens={ideas:"setTab('ideas')",'ideas search':"setTab('ideas');search('a')",'an idea':"setTab('ideas');openIdea('i3')",'idea with a place':"openIdea('i5')",'idea form':"openIdeaForm('i5')",'date form':"openDateForm('m2')",pick:"setTab('ideas');pickIdea()",
+const screens={ideas:"setTab('ideas')",'ideas search':"setTab('ideas');search('a')",'an idea':"setTab('ideas');openIdea('i3')",'idea with a place':"openIdea('i5')",'idea form':"openIdeaForm('i5')",'date form':"openDateForm('m2')",pick:"setTab('ideas');pickIdea()",goals:"openGoals(2026)",'goal once':"openGoals(2026);openGoal('g1')",'goal number':"openGoal('g5')",'goal monthly':"openGoal('g3')",'goal list':"openGoal('g4')",'goal form':"openGoalForm('',2026);goalKind('number')",'goal form list':"openGoalForm('',2026);goalKind('list')",'no goals':"S.goals=[];render();openGoals(2026)",
  dates:"setTab('journal');setView('dates')",'dates, further down':"setView('dates');scrollTo(0,900)",'go to a month':"setView('dates');openJump()",album:"setView('album')",'album selecting':"setView('album');selStart(ALBUM)",map:"setView('map')",'map years':"setView('map');openJump()",'journal search':"setView('dates');search('a')",'nothing found':"setView('dates');search('zzz')",
  'a date':"setView('dates');openDate('m1')",'a date, end':"openDate('m2');document.querySelector('.sheet-body').scrollTop=9999",'date without photos':"openDate('np')",'date arranging':"openDate('m2');toggleArrange()",'date selecting':"openDate('m2');selStart('m2')",
  collection:"openColl('c1')",'collection form':"openCollForm('c1')",'add to collection':"openCollPick('c1')",'move sheet':"openMoveSheet(['p38'],ALBUM)",ask:"openDate('m2');delDate('m2')",viewer:"openViewer(ALBUM,0)",settings:"setTab('settings')",'home form':"pickHome(0)",
@@ -278,8 +328,8 @@ const probe=()=>{const out=[];const top=[...document.querySelectorAll('.overlay,
   if(parseFloat(getComputedStyle(e).fontSize)<13)out.push(`tiny text ${getComputedStyle(e).fontSize}: ${n.data.trim().slice(0,30)}`)}
  for(const f of top.querySelectorAll('input:not([type=range]):not([type=file]),textarea,select'))if(vis(f)&&parseFloat(getComputedStyle(f).fontSize)<16)out.push('field under 16px: '+f.id);
  const sw=Math.max(document.documentElement.scrollWidth,...[...top.querySelectorAll('.sheet-body')].map(b=>b.scrollWidth-b.clientWidth+Wd));if(sw>Wd)out.push('sideways scroll '+sw);return[...new Set(out)]};
-const sweep=vp=>async(pg,errors)=>{const bad=[];await pg.evaluate(()=>{window.__s=JSON.stringify([S.ideas,S.dates,S.photos,S.colls])});
- for(const[n,js]of Object.entries(screens)){await pg.evaluate(js=>{closeAll();if($('viewer'))closeViewer();[S.ideas,S.dates,S.photos,S.colls]=JSON.parse(__s);S.user={email:'you@example.com'};S.me='A';SEL=null;S.q='';S.year='';S.mapYear='';render();eval(js)},js);await pg.waitForTimeout(450);
+const sweep=vp=>async(pg,errors)=>{const bad=[];await pg.evaluate(()=>{window.__s=JSON.stringify([S.ideas,S.dates,S.photos,S.colls,S.goals])});
+ for(const[n,js]of Object.entries(screens)){await pg.evaluate(js=>{closeAll();if($('viewer'))closeViewer();[S.ideas,S.dates,S.photos,S.colls,S.goals]=JSON.parse(__s);S.user={email:'you@example.com'};S.me='A';SEL=null;S.q='';S.year='';S.mapYear='';render();eval(js)},js);await pg.waitForTimeout(450);
   if(process.env.SHOTS)await pg.screenshot({path:`${process.env.SHOTS}/${n.replace(/\W+/g,'-')}${vp||''}.png`});const r=await pg.evaluate(probe);if(r.length)bad.push(n+'\n      '+r.slice(0,8).join('\n      '))}
  if(bad.length)throw Error('\n    '+bad.join('\n    '));eq(errors,[])};
 // ---- found in review: the other phone changing things at the wrong moment. SAFARI imitates a browser that doesn't hold your place for you.
@@ -333,7 +383,7 @@ test('R16','a memory, collection, or idea opens at its top',async pg=>{
  for(const js of ["openDate('m2')","openDate('m1')","openColl(S.colls[0].id)","openIdea(S.ideas[0].id)"]){
   await pg.evaluate(js+';0');await pg.waitForTimeout(350);eq([js,await pg.evaluate(()=>document.querySelector('.sheet-body').scrollTop)],[js,0]);await pg.evaluate(()=>closeAll())}});
 // How much a thing stands out from what is behind it (WCAG: 3 to 1 for a button's edge or face).
-const SCREENS=["setTab('ideas')","openIdea('i5')","closeAll();setTab('journal');setView('dates')","openDate('m2')","closeAll();setView('album')","openMoveSheet(['p38'],ALBUM)","closeAll();setView('map')","openJump()","closeAll();setTab('settings')","openIdeaForm('i5')"];
+const SCREENS=["setTab('ideas')","openGoals(2026)","closeAll();openGoal('g1')","closeAll();openGoal('g5')","closeAll();openGoal('g3')","closeAll();openGoal('g4')","closeAll();openGoalForm('',2026)","closeAll()","openIdea('i5')","closeAll();setTab('journal');setView('dates')","openDate('m2')","closeAll();setView('album')","openMoveSheet(['p38'],ALBUM)","closeAll();setView('map')","openJump()","closeAll();setTab('settings')","openIdeaForm('i5')"];
 const looks=()=>{const p=c=>{const m=(c.match(/[\d.]+/g)||[]).map(Number);return m.length<4?[...m,1]:m},lum=c=>{const v=p(c).slice(0,3).map(x=>(x/=255)<=.04045?x/12.92:((x+.055)/1.055)**2.4);return .2126*v[0]+.7152*v[1]+.0722*v[2]};
  const solid=e=>{const s=getComputedStyle(e),t=s.backgroundImage.match(/radial-gradient\([^)]*?\)[^)]*?(rgb\(\d+, \d+, \d+\))/);return t?t[1]:p(s.backgroundColor)[3]>.95?s.backgroundColor:null};
  window.LOOKS={contrast:(a,b)=>{const x=lum(a),y=lum(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)},solid,behind:e=>{for(;e;e=e.parentElement){if(/linear-gradient/.test(getComputedStyle(e).backgroundImage))return null;const c=solid(e);if(c)return c}return'rgb(255, 255, 255)'},

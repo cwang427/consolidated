@@ -30,7 +30,7 @@ async function boot(opt={}){const vp=opt.vp||{width:390,height:844};const FX=opt
    // the samples are small, so a full-size copy is the same picture enlarged
    const big=async d=>{const i=new Image();i.src=d;await i.decode();const c=document.createElement('canvas');c.width=i.width*2.5;c.height=i.height*2.5;c.getContext('2d').drawImage(i,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.6)};
    S.photos=[];for(const p of ph){const{data,f,...r}=p;S.photos.push({...r,thumb:data});p.data=await big(data);cacheFull(p.fullId,p.data)}
-   Object.assign(S,{authKnown:true,user:{email:'you@example.com'},ready:true,me:'A',settings:fx.settings,ideas:fx.ideas,dates:fx.dates,colls:fx.colls});
+   Object.assign(S,{authKnown:true,user:{email:'you@example.com'},ready:true,me:'A',settings:fx.settings,ideas:fx.ideas,dates:fx.dates,colls:fx.colls,goals:fx.goals});
    window.subscribe=()=>{};
    // stand-in database: records every write, serves full-size photos from the sample set
    window.W=[];let n=0;const F=Object.fromEntries(ph.map(p=>[p.fullId,p.data]));window.FULLS=F;
@@ -40,7 +40,7 @@ async function boot(opt={}){const vp=opt.vp||{width:390,height:844};const FX=opt
    db={collection:c=>({doc:id=>ref(c,id||'auto'+(++n)),add:async d=>{const id='new'+(++n);W.push(['add',c,ser(d)]);return ref(c,id)}}),
      batch:()=>{const q=[];return{set:(r,d,o)=>q.push(['set',r.c,r.id,ser(d),o||null]),delete:r=>q.push(['delete',r.c,r.id]),commit:async()=>{W.push(...q)}}}};
    render();if(typeof initCalMonth==='function')initCalMonth();render();
- },{fx:{settings:FX.settings,ideas:FX.ideas,dates:FX.dates,colls:FX.colls},ph});
+ },{fx:{settings:FX.settings,ideas:FX.ideas,dates:FX.dates,colls:FX.colls,goals:FX.goals},ph});
  await pg.evaluate(()=>document.fonts.ready);await pg.waitForTimeout(150);
  return {br,ctx,pg,errors};
 }

@@ -115,6 +115,12 @@ for(const n of ['offline','ack']){
     await btn(p,'Edit','.ptop');await p.fill('#f-title','Letters');await click(p,'.save');
     await until(p,()=>!document.querySelector('.overlay .form')&&/Letters/.test((document.querySelector('#phead')||{}).textContent),'the page of Letters');
   });
+  test(`saving ${n}: a goal is added once, adds up, and is listed on Ideas`,async open=>{
+    const p=await open({net:n});await p.evaluate(()=>openGoals(goalYear()));await btn(p,'Add goal');await p.fill('#f-title','Hike');await p.evaluate(()=>goalKind('number'));await p.fill('#f-target','6');await click(p,'.save');
+    await until(p,()=>!document.querySelector('.overlay .form')&&/Hike\s*0 of 6/.test(document.querySelector('.overlay').innerText),'the goal in the list');
+    await btn(p,'Hike','.overlay');for(const v of ['1','2.5']){await p.locator('.overlay .btn',{hasText:/^Add$/}).click();await p.fill('.ask input',v);await click(p,'[data-yes]')}
+    await until(p,()=>S.goals.length===1&&S.goals[0].log.length===2&&/3.5 of 6/.test([...document.querySelectorAll('.overlay')].pop().innerText),'both amounts');
+  });
   test(`saving ${n}: home base`,async open=>{
     const p=await open({net:n});await p.evaluate(()=>{setTab('settings');pickHome(0);addLoc({name:'1 Example St',lat:33.7,lng:-84.3,addr:'1 Example St'})});
     await click(p,'.save');await until(p,noSheet,'the form to close');
@@ -352,8 +358,15 @@ test('saving ack: “Delete forever” deletes nothing if the server says it was
   eq(await p.evaluate(()=>[S.dates.length,photosOf('mem1').length]),[2,4],'memories, its photos');
 });
 
+test('saving offline: both phones tick the same goal, and neither tick is lost; a goal she deletes stays deleted',async open=>{
+  const p=await open();await p.evaluate(()=>{db.doc('goals/g').set({title:'Parks',kind:'list',year:+todayStr().slice(0,4),items:['a.b','c/d','e'],ticks:{},log:[],target:null,created:1})});await until(p,()=>S.goals.length===1,'the goal');
+  await p.evaluate(()=>{openGoal('g');db.doc('goals/g').set({ticks:{e:5}},{merge:true});tickGoal('g','a.b');tickGoal('g','c/d')});await p.waitForTimeout(300);
+  eq(await p.evaluate(()=>Object.keys(S.goals[0].ticks).sort()),['a.b','c/d','e'],'ticks');await p.evaluate(()=>tickGoal('g','a.b'));await p.waitForTimeout(300);eq(await p.evaluate(()=>Object.keys(S.goals[0].ticks).sort()),['c/d','e'],'after unticking');
+  await p.evaluate(()=>{db.doc('goals/g').delete()});await until(p,()=>!S.goals.length&&!document.querySelector('.overlay'),'its page to close');await p.evaluate(()=>tickGoal('g','e'));await p.waitForTimeout(300);eq(await p.evaluate(()=>S.goals.length),0,'goals');
+});
+
 // ── loading: a listener that never answers is not an empty journal ──
-for(const [who,deny] of [['settings',['meta/settings']],['ideas',['ideas']],['dates',['dates']],['collections',['collections']],['photos',['photos']],['every listener',['meta/settings','meta/places','ideas','dates','collections','photos']]]){
+for(const [who,deny] of [['settings',['meta/settings']],['ideas',['ideas']],['dates',['dates']],['collections',['collections']],['photos',['photos']],['goals',['goals']],['every listener',['meta/settings','meta/places','ideas','dates','collections','photos','goals']]]){
   test(`loading ${who} refused: says it couldn’t load, offers no empty list, no bar`,async open=>{
     const p=await open({ready:false,deny});
     await until(p,()=>/couldn’t load/i.test(document.querySelector('#app').textContent),'“couldn’t load”',null,6000);

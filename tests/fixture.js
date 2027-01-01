@@ -40,4 +40,13 @@ const ideas=[
  D('i14','Paris Banh Mi','Food & drink'),D('i15','Arabia Mountain hike','Outdoors',{loc:L('Arabia Mountain',33.664,-84.116)}),
  D('i16','SCAD','Arts & culture'),D('i17','Flying Biscuit','Food & drink'),D('i18','Bagels','At home'),
 ];
-module.exports={dates,photos,ideas,b64,settings:{homes:[{label:'Soccerboy HQ',lat:33.7600,lng:-84.3500,addr:null},{label:'Chair Palace',lat:33.8000,lng:-84.4200,addr:null}]},colls:[{id:'c1',title:'Drawings from the dream',desc:'',coverId:null,created:1}]};
+const at=(m,d=1)=>Date.UTC(2026,m-1,d,17);
+const G=(id,title,kind,o={})=>({id,title,kind,year:2026,target:null,items:[],ticks:{},log:[],created:at(1,+id.slice(1)),...o});
+const goals=[
+ G('g1','Take a trip abroad','once',{ticks:{done:at(3,3)}}),
+ G('g2','Try 12 new restaurants','number',{target:12,log:[1,2,4,7,10].map(m=>({t:at(m,9),n:1}))}),
+ G('g3','A phone-free date','monthly',{ticks:{1:at(1,20),2:at(2,20),4:at(4,20)}}),
+ G('g4','See these parks','list',{items:['Providence Canyon','Tallulah Gorge','Sweetwater Creek'],ticks:{'Tallulah Gorge':at(5,5)}}),
+ G('g5','Save for the cabin','number',{target:3000,log:[{t:at(2),n:1000},{t:at(6),n:250}]}),
+];
+module.exports={dates,photos,ideas,goals,b64,settings:{homes:[{label:'Soccerboy HQ',lat:33.7600,lng:-84.3500,addr:null},{label:'Chair Palace',lat:33.8000,lng:-84.4200,addr:null}]},colls:[{id:'c1',title:'Drawings from the dream',desc:'',coverId:null,created:1}]};
